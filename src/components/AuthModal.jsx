@@ -52,7 +52,7 @@ export default function AuthModal({ mode = "login", onClose }) {
           throw new Error("This account is not active. Please contact Biz3X support.");
         }
         setMessage("Signed in successfully. Your secure client workspace is being prepared.");
-        window.location.assign("/portal");
+        // The authenticated portal will be added in the next phase.
       }
     } catch (error) {
       setMessage(error.message || "Something went wrong. Please try again.");
