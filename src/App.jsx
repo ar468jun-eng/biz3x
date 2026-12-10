@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import AuthModal from "./components/AuthModal.jsx";
 import ClientDashboard from "./components/ClientDashboard.jsx";
+import ServiceDetailPage, { servicePages } from "./ServiceDetailPage.jsx";
 import { supabase } from "./lib/supabase";
 import {
   ArrowRight, ArrowUpRight, Menu, X, Check, Sparkles, Globe2,
@@ -73,6 +74,9 @@ const process = [
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [currentPath, setCurrentPath] = useState(window.location.pathname);
+  useEffect(() => { const onPopState = () => setCurrentPath(window.location.pathname); window.addEventListener("popstate", onPopState); return () => window.removeEventListener("popstate", onPopState); }, []);
+  const navigateHome = () => { window.history.pushState({}, "", "/#services"); setCurrentPath("/"); };
   const [faqOpen, setFaqOpen] = useState(0);
   const [form, setForm] = useState({ name: "", business: "", email: "", phone: "", service: "Not sure yet", message: "" });
   const [submitted, setSubmitted] = useState(false);
@@ -206,7 +210,7 @@ function App() {
     setSubmitted(true);
   };
 
-  const faqs = [
+  const activeService = servicePages.find((item) => currentPath.replace(/\\/$/, "") === `/services/${item.slug}`);\n\n  const faqs = [
     ["What does Biz3X help with?", "We bring remote business support and digital solutions together—from administration and reporting to websites, marketing and e-commerce operations."],
     ["How does pricing work?", "We learn about your goals and requirements first, then prepare a tailored proposal and quotation. We do not publish one-size-fits-all prices."],
     ["Can I choose only the services I need?", "Yes. We shape the scope around your business priorities and the support you actually need."],
@@ -278,10 +282,10 @@ function App() {
 
         <section className="section section-wrap" id="services">
           <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> WHAT WE BRING TO THE TABLE</div><h2>Good businesses need<br /><span>good systems.</span></h2></div><p>From the work behind the scenes to the experience customers see, we connect the pieces that help your business run better.</p></div>
-          <div className="service-category"><div className="category-heading"><span className="category-icon"><Layers /></span><div><small>01 / THE FOUNDATION</small><h3>Remote Business Support</h3></div><p>More order behind the scenes.<br />More time for what matters.</p></div>
-            <div className="service-grid">{services.slice(0,4).map((s) => <article className="service-card" key={s.number}><div className="service-card-top"><span>{s.number}</span><s.icon size={22} strokeWidth={1.6} /></div><h4>{s.title}</h4><p>{s.text}</p><a href="#contact" aria-label={`Ask about ${s.title}`}>Discuss this service <ArrowUpRight size={16} /></a></article>)}</div>
+          <div className="service-category"><div className="category-heading"><span className="category-icon"><Layers /></span><div><h3>Remote Business Support</h3></div><p>More order behind the scenes.<br />More time for what matters.</p></div>
+            <div className="service-grid">{services.slice(0,4).map((s) => <article className="service-card" key={s.number}><div className="service-card-top"><s.icon size={22} strokeWidth={1.6} /></div><h4>{s.title}</h4><p>{s.text}</p><a href={`/services/${servicePages.find((page) => page.title === s.title)?.slug}`} aria-label={`Learn about ${s.title}`}>Explore this service <ArrowUpRight size={16} /></a></article>)}</div>
           </div>
-          <div className="service-category digital-category"><div className="category-heading"><span className="category-icon cyan-icon"><Sparkles /></span><div><small>02 / THE NEXT STEP</small><h3>Digital Solutions</h3></div><p>Stronger online experiences.<br />Smarter ways to scale.</p></div>
+          <div className="service-category digital-category"><div className="category-heading"><span className="category-icon cyan-icon"><Sparkles /></span><div><h3>Digital Solutions</h3></div><p>Stronger online experiences.<br />Smarter ways to scale.</p></div>
             <div className="service-grid three-grid">{services.slice(4).map((s) => <article className="service-card" key={s.number}><div className="service-card-top"><span>{s.number}</span><s.icon size={22} strokeWidth={1.6} /></div><h4>{s.title}</h4><p>{s.text}</p><a href="#contact" aria-label={`Ask about ${s.title}`}>Discuss this service <ArrowUpRight size={16} /></a></article>)}</div>
           </div>
           <p className="service-note">Our support is tailored to your goals, priorities and agreed scope. Accounting administration is limited to structured record entry and organization; it is not licensed public accounting, statutory auditing, legal advice or tax advisory work.</p>
