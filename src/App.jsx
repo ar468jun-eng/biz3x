@@ -254,7 +254,15 @@ function App() {
     return (
       <>
         {profileLoading && <div className="biz-dashboard-loading"><div className="biz-dashboard-spinner" /><p>Loading your Biz3X workspace…</p></div>}
-        {!profileLoading && profile && <ClientDashboard profile={profile} user={session.user} onSignOut={signOut} />}
+        {!profileLoading && profile && profile.account_status === "active" && <ClientDashboard profile={profile} user={session.user} onSignOut={signOut} />}
+        {!profileLoading && profile && profile.account_status !== "active" && (
+          <div className="biz-dashboard-loading"><div className="biz-dashboard-message">
+            <strong>Your Biz3X account is not active.</strong>
+            <p>This account is currently {profile.account_status}. Workspace access is disabled. Please contact Biz3X support if you believe this is a mistake.</p>
+            <button type="button" onClick={signOut}>Sign out</button>
+            <a href="mailto:biz3xofficial@gmail.com">Contact Biz3X support</a>
+          </div></div>
+        )}
         {!profileLoading && !profile && (
           <div className="biz-dashboard-loading"><div className="biz-dashboard-message">
             <strong>We couldn't open your workspace.</strong><p>{profileError || "Your account profile is not available."}</p>
