@@ -80,6 +80,7 @@ function App() {
   const [faqOpen, setFaqOpen] = useState(0);
   const [form, setForm] = useState({ name: "", business: "", email: "", phone: "", service: "Not sure yet", message: "" });
   const [submitted, setSubmitted] = useState(false);
+  const [emailNotice, setEmailNotice] = useState("");
   const [authMode, setAuthMode] = useState(null);
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -195,19 +196,18 @@ function App() {
   const update = (key) => (event) => setForm((old) => ({ ...old, [key]: event.target.value }));
   const submitEnquiry = async (event) => {
     event.preventDefault();
-    if (!supabase) return;
+    if (!supabase) { window.alert("The enquiry service is temporarily unavailable. Please email biz3xofficial@gmail.com."); return; }
     const { data: { user } } = await supabase.auth.getUser();
-    const { error } = await supabase.from("enquiries").insert({
-      client_id: user?.id ?? null,
-      contact_name: form.name.trim(),
-      business_name: form.business.trim() || null,
-      email: form.email.trim(),
-      phone: form.phone.trim() || null,
-      interested_services: [form.service],
-      message: form.message.trim() || null
-    });
-    if (error) { window.alert("We could not submit your enquiry. Please email biz3xofficial@gmail.com."); return; }
-    setSubmitted(true);
+    const enquiry = { client_id: user?.id ?? null, contact_name: form.name.trim(), business_name: form.business.trim() || null, email: form.email.trim(), phone: form.phone.trim() || null, interested_services: [form.service], message: form.message.trim() || null };
+    const { error } = await supabase.from("enquiries").insert(enquiry);
+    if (error) { console.error("Biz3X enquiry save failed:", error); window.alert("We could not save your enquiry. Please try again or email biz3xofficial@gmail.com."); return; }
+    setSubmitted(true); setEmailNotice("Your enquiry is saved. Sending an email notification…");
+    try {
+      const response = await fetch("https://formsubmit.co/ajax/biz3xofficial@gmail.com", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify({ _subject: "New Biz3X website enquiry", _template: "table", _replyto: enquiry.email, name: enquiry.contact_name, business: enquiry.business_name || "Not provided", email: enquiry.email, phone: enquiry.phone || "Not provided", service: form.service, message: enquiry.message || "No additional message" }) });
+      const result = await response.json();
+      if (!response.ok || String(result.success) !== "true") throw new Error(result.message || "FormSubmit did not accept the notification.");
+      setEmailNotice("Your enquiry has been saved and the Biz3X team has been notified by email.");
+    } catch (notificationError) { console.error("Biz3X email notification failed:", notificationError); setEmailNotice("Your enquiry is safely saved in Biz3X. The email notification could not be sent, but your submission is in the Owner Module."); }
   };
 
   const activeService = servicePages.find((item) => currentPath === `/services/${item.slug}`);
