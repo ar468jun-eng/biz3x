@@ -267,7 +267,7 @@ function App() {
 
       setSubmitted(true);
       if (notificationError) setSubmitError(notificationError);
-      setForm({ name: "", business: "", email: "", phone: "", phoneCountryCode: "+91", service: "Not sure yet", message: "", website: "" });
+      setForm({ name: "", business: "", email: "", phone: "", phoneCountryCode: "+1", service: "Not sure yet", message: "", website: "" });
     } catch (error) {
       console.error("Biz3X enquiry submission failed:", error);
       setSubmitError("We couldn't submit your enquiry. Please try again or email biz3xofficial@gmail.com.");
