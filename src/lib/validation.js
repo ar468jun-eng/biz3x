@@ -13,7 +13,7 @@ export function validateEnquiry(form) {
   const phoneDigits = String(form.phone).replace(/\D/g, "");
   if (phoneDigits.length < 6 || phoneDigits.length > 15) return "Please enter a valid phone number (6–15 digits).";
   if (!/^\+\d{1,4}$/.test(String(form.phoneCountryCode || ""))) return "Please select a valid country calling code.";
-  if (!String(form?.service || "").trim()) return "Please select the service you need.";
+  if (form?.projectDetails !== undefined && !String(form.projectDetails || "").trim()) return "Please describe your project requirements.";\n  if (!String(form?.service || "").trim()) return "Please select the service you need.";
   return "";
 }
 
