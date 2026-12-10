@@ -289,7 +289,28 @@ function App() {
 
         <section className="industries-section" id="industries"><div className="section-wrap"><div className="section-heading light-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> WHO WE HELP</div><h2>Built around the way<br /><span>your business works.</span></h2></div><p>Every industry has its own moving parts. We bring practical support that fits the day-to-day realities of your business.</p></div><div className="industry-grid">{industries.map(([name, desc], i) => <a href="#contact" className="industry-card" key={name}><span className="industry-index">0{i+1}</span><h3>{name}</h3><p>{desc}</p><span className="industry-link">Explore support <ArrowUpRight size={16} /></span></a>)}</div><p className="industry-disclaimer">Industry examples describe the types of operational support we offer. They do not imply regulatory licensing, government endorsement or legal compliance representation in regulated sectors.</p></div></section>
 
-        <section className="section section-wrap about-section" id="about"><div className="about-art"><div className="about-art-ring" /><div className="about-art-core"><span>3X</span><small>MOVE FORWARD</small></div><div className="about-sticker"><Target size={20} /><span>Progress,<br />with purpose.</span></div><div className="about-art-caption">BUSINESS GROWTH<br />IS A TEAM EFFORT.</div></div><div className="about-copy"><div className="eyebrow"><span className="eyebrow-line" /> A LITTLE ABOUT US</div><h2>Not just another<br /><span>service provider.</span></h2><p className="about-lede">We're a connected growth partner for small businesses that want to spend less time juggling and more time moving forward.</p><p>Biz3X brings business support and digital expertise into one practical relationship. We believe the right systems, thoughtful execution and clear communication can make ambitious goals feel more achievable.</p><div className="values-list"><div><ShieldCheck /><span><b>Reliable by design</b><small>Consistent work and clear follow-through.</small></span></div><div><Globe2 /><span><b>Transparent always</b><small>Open communication and straightforward scope.</small></span></div><div><Layers /><span><b>Built for partnership</b><small>Professional support that grows with you.</small></span></div></div><a className="text-link" href="#contact">Get to know us <ArrowUpRight size={17} /></a></div></section>
+        <section className="section section-wrap about-section" id="about">
+          <div className="about-story-visual">
+            <div className="about-photo-main" role="img" aria-label="Small business team collaborating around a table" />
+            <div className="about-photo-detail" role="img" aria-label="Creative workspace with planning materials" />
+            <div className="about-stamp"><span>3X</span><small>BUSINESS<br/>GROWTH.<br/>SIMPLIFIED.</small></div>
+            <div className="about-visual-caption"><span>01 / OUR APPROACH</span><b>Good work happens<br/>when the pieces connect.</b></div>
+            <div className="about-side-note">THOUGHTFUL SUPPORT · PRACTICAL DIGITAL</div>
+          </div>
+          <div className="about-copy">
+            <div className="eyebrow"><span className="eyebrow-line" /> A LITTLE ABOUT BIZ3X</div>
+            <h2>Big-picture thinking.<br/><span>Hands-on support.</span></h2>
+            <p className="about-lede">Growing a business takes more than one thing done well. It takes the right people, practical systems and consistent attention to the details.</p>
+            <p>Biz3X brings remote business support and digital solutions together, giving small businesses one connected place to get help with the work happening behind the scenes and the experiences customers see.</p>
+            <div className="about-belief"><span>OUR BELIEF</span><b>Make the complicated feel manageable—and make progress easier to sustain.</b></div>
+            <div className="values-list">
+              <div><ShieldCheck /><span><b>Reliable by design</b><small>Clear expectations, careful execution and follow-through.</small></span></div>
+              <div><Globe2 /><span><b>Open by nature</b><small>Honest communication and straightforward scope.</small></span></div>
+              <div><Layers /><span><b>Connected thinking</b><small>Business operations and digital work, moving together.</small></span></div>
+            </div>
+            <a className="text-link" href="#contact">Let's talk about your next step <ArrowUpRight size={17} /></a>
+          </div>
+        </section>
 
         <section className="process-section"><div className="section-wrap"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> HOW WE WORK</div><h2>Simple steps.<br /><span>Meaningful progress.</span></h2></div><p>A clear, collaborative process keeps the work focused and makes it easier to see what comes next.</p></div><div className="process-grid">{process.map(([num,title,desc]) => <article className="process-card" key={num}><span>{num}</span><div className="process-line" /><h3>{title}</h3><p>{desc}</p></article>)}</div></div></section>
 
