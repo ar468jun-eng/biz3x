@@ -542,3 +542,5 @@ h1,h2,h3,h4,h5,h6,
  .about-stamp small{font-size:8px}
  .about-side-note{font-size:8px}
 }
+
+.form-submit:disabled{opacity:.65;cursor:wait}.form-feedback-error{color:#a13c3c;background:#fff0f0;border-radius:8px;padding:10px 12px}
