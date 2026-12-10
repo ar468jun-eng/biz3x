@@ -544,3 +544,43 @@ h1,h2,h3,h4,h5,h6,
 }
 
 .form-submit:disabled{opacity:.65;cursor:wait}.form-feedback-error{color:#a13c3c;background:#fff0f0;border-radius:8px;padding:10px 12px}
+
+
+/* BIZ3X SELECTED WORK — responsive portfolio cards */
+.work-section{padding-top:112px;padding-bottom:112px}
+.work-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:48px}
+.work-card{overflow:hidden;border:1px solid #e7eaf1;border-radius:18px;background:#fff;box-shadow:0 14px 40px rgba(18,31,58,.055);transition:transform .25s ease,box-shadow .25s ease}
+.work-card:hover{transform:translateY(-5px);box-shadow:0 22px 48px rgba(18,31,58,.11)}
+.work-art{height:238px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:24px}
+.work-vasati .work-art{background:linear-gradient(135deg,#dce9e8,#b5ccc6 52%,#809e96)}
+.work-wages .work-art{background:radial-gradient(circle at 80% 10%,#394b83,#151d3b 60%,#10172c)}
+.work-retail .work-art{background:linear-gradient(135deg,#f0e7dc,#d7c4ac 55%,#9d8065)}
+.work-browser{width:76%;height:160px;border-radius:9px;background:#f8faf8;box-shadow:0 18px 40px #193d3433;padding:14px 17px;position:relative;color:#25443e}
+.work-browser>span{display:inline-block;width:6px;height:6px;border-radius:50%;background:#b8c8c2;margin-right:4px}
+.work-art-title{font-family:Georgia,serif;font-size:21px;line-height:.88;letter-spacing:.12em;margin:18px 0 8px}
+.work-art-title b{font-size:28px;letter-spacing:.04em}
+.work-browser small{font-size:8px;letter-spacing:.1em;color:#72867e}
+.work-art-tag{position:absolute;bottom:17px;left:20px;font-size:9px;font-weight:700;letter-spacing:.15em;color:#fff;background:#17233ac9;padding:8px 10px;border-radius:3px}
+.wages-window{width:83%;height:166px;display:flex;background:#f7f8fc;border:5px solid #ffffff22;border-radius:10px;box-shadow:0 18px 40px #0005;overflow:hidden}
+.wages-sidebar{width:32px;background:#202b50;display:flex;flex-direction:column;align-items:center;gap:13px;padding-top:17px}
+.wages-sidebar i{width:10px;height:10px;border-radius:3px;background:#8290b9}
+.wages-content{padding:16px;flex:1;color:#1d2947}
+.wages-content small{display:block;font-size:7px;letter-spacing:.13em;color:#75809a}
+.wages-content>b{display:block;font-size:13px;margin-top:5px}
+.wages-stats{display:flex;gap:7px;margin-top:12px}
+.wages-stats i{height:27px;flex:1;border-radius:4px;background:linear-gradient(135deg,#e2e7fa,#c8d2f0)}
+.wages-chart{height:42px;margin-top:8px;border-radius:4px;background:linear-gradient(160deg,transparent 45%,#7788d5 46%,#7788d5 49%,transparent 50%),linear-gradient(180deg,#edf0fb,#f8f9fc)}
+.retail-panel{width:75%;height:158px;background:#f8f3eb;box-shadow:0 18px 40px #503a2733;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#40372d}
+.retail-mark{width:39px;height:39px;border:1px solid #98836b;border-radius:50%;display:grid;place-items:center;font-family:Georgia,serif;font-size:24px;margin-bottom:9px}
+.retail-panel>b{font-family:Georgia,serif;text-align:center;font-size:18px;line-height:1.05;letter-spacing:.1em}
+.retail-panel small{font-size:6px;letter-spacing:.12em;margin-top:10px}
+.work-card-copy{padding:23px 23px 20px}
+.work-meta{display:flex;justify-content:space-between;gap:10px;color:#777f91;font-size:9px;font-weight:700;letter-spacing:.13em}
+.work-card-copy h3{font-size:23px;letter-spacing:-.04em;margin:17px 0 9px;color:#17213a}
+.work-card-copy p{font-size:13px;line-height:1.75;color:#687187;min-height:90px;margin:0}
+.work-foot{border-top:1px solid #edf0f4;margin-top:19px;padding-top:15px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.work-foot>span{font-size:10px;color:#858da0}
+.work-foot a{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#5142bd;text-decoration:none;white-space:nowrap}
+.work-note{font-size:11px;color:#8a91a0;line-height:1.6;margin-top:20px}
+@media(max-width:950px){.work-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.work-card:last-child{grid-column:1/-1}.work-card:last-child .work-art{height:210px}}
+@media(max-width:650px){.work-section{padding-top:76px;padding-bottom:76px}.work-grid{grid-template-columns:1fr;gap:18px;margin-top:30px}.work-card:last-child{grid-column:auto}.work-art{height:210px}.work-card-copy{padding:20px}.work-card-copy p{min-height:0}.work-foot{align-items:flex-start;flex-direction:column}}
