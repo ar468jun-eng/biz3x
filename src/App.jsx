@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import {
   ArrowRight, ArrowUpRight, Menu, X, Check, Sparkles, Globe2,
   Code2, Megaphone, ShoppingBag, ClipboardList, BarChart3,
