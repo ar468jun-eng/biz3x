@@ -4,7 +4,7 @@ import ClientDashboard from "./components/ClientDashboard.jsx";
 import { supabase } from "./lib/supabase";
 import { buildEnquiryPayload, validateEnquiry } from "./lib/validation.js";
 import {
-  ArrowRight, ArrowUpRight, Menu, X, Check, Sparkles, Globe2,
+  ArrowRight, ArrowUpRight, Menu, X, Check, Sparkles, Globe2, Briefcase, Store,
   Code2, Megaphone, ShoppingBag, ClipboardList, BarChart3,
   Boxes, Headphones, Search, Zap, ShieldCheck, Target, Layers,
   ChevronDown, Mail, MessageCircle, CalendarDays
@@ -284,7 +284,7 @@ function App() {
         </a>
         <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X /> : <Menu />}</button>
         <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          {[["Services", "#services"], ["Industries", "#industries"], ["About", "#about"], ["Insights", "#insights"], ["Contact", "#contact"]].map(([label, href]) => <a key={label} href={href} onClick={closeMenu}>{label}</a>)}
+          {[["Services", "#services"], ["Industries", "#industries"], ["Our Work", "#work"], ["About", "#about"], ["Insights", "#insights"], ["Contact", "#contact"]].map(([label, href]) => <a key={label} href={href} onClick={closeMenu}>{label}</a>)}
           <button className="nav-cta" type="button" onClick={() => { closeMenu(); setAuthMode("login"); }}>Client login <ArrowUpRight size={16} /></button><a className="nav-cta" href="#contact" onClick={closeMenu}>Let's talk <ArrowUpRight size={16} /></a>
         </nav>
       </header>
@@ -293,44 +293,62 @@ function App() {
       <main>
         <section className="hero section-wrap" id="home">
           <div className="hero-copy">
-            <div className="eyebrow"><span className="eyebrow-line" /> YOUR PARTNER IN PROGRESS</div>
-            <h1>Think bigger.<br /><span>Grow faster.</span><br />Work smarter.</h1>
-            <p className="hero-lede">We help small businesses build momentum with practical digital solutions and dependable business support—all working together, under one roof.</p>
+            <div className="eyebrow"><span className="eyebrow-line" /> BUSINESS GROWTH. SIMPLIFIED.</div>
+            <h1>Your Business<br/>Operations & Digital<br/><span>Solutions Partner</span></h1>
+            <p className="hero-lede">We help businesses run efficiently, grow digitally and operate smarter with technology, people and process solutions.</p>
             <div className="hero-actions">
-              <a className="button button-primary" href="#contact">Start a conversation <ArrowRight size={18} /></a>
-              <a className="text-link" href="#services">Explore what we do <ArrowUpRight size={17} /></a>
+              <a className="button button-primary" href="#contact">Get Started <ArrowRight size={18}/></a>
+              <a className="button hero-outline" href="#work">Explore Our Work <ArrowUpRight size={17}/></a>
             </div>
-            <div className="hero-proof"><div className="proof-avatars"><span>B</span><span>3</span><span>X</span></div><p><strong>One connected partner.</strong><br />More room to focus on growth.</p></div>
           </div>
-          <div className="hero-visual" aria-label="Abstract digital business growth illustration">
-            <div className="visual-orbit orbit-one" /><div className="visual-orbit orbit-two" />
-            <div className="visual-glow" />
-            <div className="visual-card card-main">
-              <div className="visual-card-top"><span>YOUR BUSINESS, IN MOTION</span><span className="live-pill"><i /> LIVE</span></div>
-              <div className="visual-chart"><div className="chart-label">Growth is a process.</div><svg viewBox="0 0 440 190" role="img" aria-label="Rising growth line"><defs><linearGradient id="lineFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7c5cff" stopOpacity=".35"/><stop offset="1" stopColor="#7c5cff" stopOpacity="0"/></linearGradient></defs><path d="M8 160 C55 150 66 132 103 139 S160 119 190 126 S250 78 284 91 S335 51 370 57 S405 20 432 14 L432 190 L8 190Z" fill="url(#lineFill)"/><path d="M8 160 C55 150 66 132 103 139 S160 119 190 126 S250 78 284 91 S335 51 370 57 S405 20 432 14" fill="none" stroke="#9d8aff" strokeWidth="4" strokeLinecap="round"/><circle cx="432" cy="14" r="6" fill="#2dd4bf" stroke="#fff" strokeWidth="3"/></svg></div>
-              <div className="visual-metrics"><div><small>FOCUS</small><strong>Clear</strong><span>Priorities</span></div><div><small>SUPPORT</small><strong>Connected</strong><span>Solutions</span></div><div><small>GROWTH</small><strong>Forward</strong><span>Momentum</span></div></div>
+          <div className="hero-visual hero-service-visual" aria-label="Biz3X business solutions overview">
+            <div className="hero-visual-glow"/>
+            <div className="hero-visual-brand"><span className="hero-brand-mark">Biz<span>3X</span></span><small>Business Growth. Simplified.</small></div>
+            <div className="hero-floating-services">
+              <div><Briefcase/><span>Business Operations</span></div>
+              <div><Megaphone/><span>Digital Growth</span></div>
+              <div><Code2/><span>Technology Solutions</span></div>
+              <div><Store/><span>Retail Operations</span></div>
             </div>
-            <div className="floating-chip chip-top"><span className="chip-icon purple"><Zap size={17} /></span><span><b>Move with clarity</b><small>Less friction. More focus.</small></span></div>
-            <div className="floating-chip chip-bottom"><span className="chip-icon cyan"><Globe2 size={18} /></span><span><b>Built for anywhere</b><small>Support without borders</small></span></div>
-            <div className="visual-cross cross-a">✳</div><div className="visual-cross cross-b">✳</div>
           </div>
-          <div className="hero-bottom-note"><span>01 / 04</span><span>BUSINESS SUPPORT <i /> DIGITAL SOLUTIONS <i /> SUSTAINABLE GROWTH</span><span>SCROLL TO EXPLORE ↓</span></div>
         </section>
 
         <section className="trust-strip"><div className="section-wrap trust-inner"><span>ONE PARTNER FOR THE WORK THAT MOVES YOU FORWARD</span><div><b>Strategy</b><i /> <b>Execution</b><i /> <b>Consistency</b><i /> <b>Growth</b></div></div></section>
 
-        <section className="section section-wrap" id="services">
-          <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> WHAT WE BRING TO THE TABLE</div><h2>Good businesses need<br /><span>good systems.</span></h2></div><p>From the work behind the scenes to the experience customers see, we connect the pieces that help your business run better.</p></div>
-          <div className="service-category"><div className="category-heading"><span className="category-icon"><Layers /></span><div><small>01 / THE FOUNDATION</small><h3>Remote Business Support</h3></div><p>More order behind the scenes.<br />More time for what matters.</p></div>
-            <div className="service-grid">{services.slice(0,4).map((s) => <article className="service-card" key={s.number}><div className="service-card-top"><span>{s.number}</span><s.icon size={22} strokeWidth={1.6} /></div><h4>{s.title}</h4><p>{s.text}</p><a href="#contact" aria-label={`Ask about ${s.title}`}>Discuss this service <ArrowUpRight size={16} /></a></article>)}</div>
+        <section className="section section-wrap services-showcase" id="services">
+          <div className="showcase-heading"><span className="blue-rule"/><h2>Our Services</h2><span className="blue-rule"/></div>
+          <p className="showcase-subtitle">End-to-end business support and digital solutions tailored to your needs.</p>
+          <div className="showcase-service-grid">
+            <a href="#contact" className="showcase-service service-blue"><Briefcase/><h3>Business Operations</h3><p>Back-office support, invoicing, administration & virtual assistance.</p></a>
+            <a href="#contact" className="showcase-service service-purple"><Megaphone/><h3>Digital Growth</h3><p>Social media, SEO, content and online brand presence.</p></a>
+            <a href="#contact" className="showcase-service service-green"><Code2/><h3>Technology Solutions</h3><p>Websites, business applications, dashboards and automation.</p></a>
+            <a href="#contact" className="showcase-service service-orange"><Store/><h3>Retail Operations</h3><p>Inventory, POS support, product management & reporting.</p></a>
           </div>
-          <div className="service-category digital-category"><div className="category-heading"><span className="category-icon cyan-icon"><Sparkles /></span><div><small>02 / THE NEXT STEP</small><h3>Digital Solutions</h3></div><p>Stronger online experiences.<br />Smarter ways to scale.</p></div>
-            <div className="service-grid three-grid">{services.slice(4).map((s) => <article className="service-card" key={s.number}><div className="service-card-top"><span>{s.number}</span><s.icon size={22} strokeWidth={1.6} /></div><h4>{s.title}</h4><p>{s.text}</p><a href="#contact" aria-label={`Ask about ${s.title}`}>Discuss this service <ArrowUpRight size={16} /></a></article>)}</div>
-          </div>
-          <p className="service-note">Our support is tailored to your goals, priorities and agreed scope. Accounting administration is limited to structured record entry and organization; it is not licensed public accounting, statutory auditing, legal advice or tax advisory work.</p>
         </section>
 
         <section className="industries-section" id="industries"><div className="section-wrap"><div className="section-heading light-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> WHO WE HELP</div><h2>Built around the way<br /><span>your business works.</span></h2></div><p>Every industry has its own moving parts. We bring practical support that fits the day-to-day realities of your business.</p></div><div className="industry-grid">{industries.map(([name, desc], i) => <a href="#contact" className="industry-card" key={name}><span className="industry-index">0{i+1}</span><h3>{name}</h3><p>{desc}</p><span className="industry-link">Explore support <ArrowUpRight size={16} /></span></a>)}</div><p className="industry-disclaimer">Industry examples describe the types of operational support we offer. They do not imply regulatory licensing, government endorsement or legal compliance representation in regulated sectors.</p></div></section>
+
+        <section className="section section-wrap work-section" id="work">
+          <div className="section-heading">
+            <div><div className="eyebrow"><span className="eyebrow-line" /> SELECTED PROJECTS & SOLUTIONS</div><h2>Ideas turned into<br /><span>real-world experiences.</span></h2></div>
+            <p>From business websites to purpose-built applications, we bring practical ideas to life with thoughtful design and dependable execution.</p>
+          </div>
+          <div className="work-grid">
+            <article className="work-card work-vasati">
+              <div className="work-art"><div className="work-browser"><span /><span /><span /><div className="work-art-title">VASATI<br/><b>GROUP</b></div><small>Spaces shaped around you</small></div><span className="work-art-tag">WEBSITE EXPERIENCE</span></div>
+              <div className="work-card-copy"><div className="work-meta"><span>WEBSITE DEVELOPMENT</span><span>01 / 03</span></div><h3>Vasati Group</h3><p>Website developed and operated by Biz3X, bringing the group's digital presence together in a clear, considered experience.</p><div className="work-foot"><span>Development · Website operations</span><a href="https://www.vasatigroup.in/" target="_blank" rel="noreferrer">Visit website <ArrowUpRight size={16}/></a></div></div>
+            </article>
+            <article className="work-card work-wages">
+              <div className="work-art"><div className="wages-window"><div className="wages-sidebar"><i/><i/><i/><i/></div><div className="wages-content"><small>BUSINESS OVERVIEW</small><b>Business & Wages</b><div className="wages-stats"><i/><i/><i/></div><div className="wages-chart"/></div></div><span className="work-art-tag">BUSINESS APPLICATION</span></div>
+              <div className="work-card-copy"><div className="work-meta"><span>APPLICATION DESIGN</span><span>02 / 03</span></div><h3>Business & Wages</h3><p>A business management application designed by Biz3X, with a focus on bringing workforce and business workflows into one digital experience.</p><div className="work-foot"><span>Product design · Application experience</span><a href="https://business-wages.ai.studio/#/landing" target="_blank" rel="noreferrer">Explore application <ArrowUpRight size={16}/></a></div></div>
+            </article>
+            <article className="work-card work-retail">
+              <div className="work-art"><div className="retail-panel"><div className="retail-mark">M</div><b>RETAIL<br/>OPERATIONS</b><small>PRODUCTS · PEOPLE · PERFORMANCE</small></div><span className="work-art-tag">INDUSTRY SOLUTION</span></div>
+              <div className="work-card-copy"><div className="work-meta"><span>RETAIL OPERATIONS</span><span>03 / 03</span></div><h3>Meg’s Wine & Spirits</h3><p>A retail-sector solutions showcase exploring how digital presence, product administration and back-office support can work together.</p><div className="work-foot"><span>Industry concept · Retail support</span><a href="#contact">Discuss a similar solution <ArrowUpRight size={16}/></a></div></div>
+            </article>
+          </div>
+          <p className="work-note">Project descriptions reflect the scope identified for each example. The Meg’s Wine & Spirits panel is an industry solutions showcase, not a claim of a completed client engagement.</p>
+        </section>
 
         <section className="section section-wrap about-section" id="about">
           <div className="about-story-visual">
