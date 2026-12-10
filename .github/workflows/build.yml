@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -19,8 +19,22 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Generate npm lockfile when absent
+        id: lockfile
+        if: hashFiles('package-lock.json') == ''
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          echo "created=true" >> "$GITHUB_OUTPUT"
+      - name: Commit generated lockfile on branch pushes
+        if: github.event_name == 'push' && steps.lockfile.outputs.created == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "chore: add npm lockfile"
+          git push
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Run regression tests
         run: npm test
       - name: Build production bundle
