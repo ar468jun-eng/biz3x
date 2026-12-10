@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import AuthModal from "./components/AuthModal.jsx";
 import ClientDashboard from "./components/ClientDashboard.jsx";
+import ServiceDetail from "./components/ServiceDetail.jsx";
 import { supabase } from "./lib/supabase";
 import { buildEnquiryPayload, validateEnquiry } from "./lib/validation.js";
 import { countries } from "./data/countries.js";
@@ -75,8 +76,9 @@ const process = [
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeServiceSlug, setActiveServiceSlug] = useState(() => window.location.pathname.match(/^\/services\/([^/]+)/)?.[1] || "");
   const [faqOpen, setFaqOpen] = useState(0);
-  const [form, setForm] = useState({ name: "", business: "", email: "", phone: "", phoneCountryCode: "+1", service: "Not sure yet", message: "", website: "" });
+  const [form, setForm] = useState({ name: "", business: "", email: "", phone: "", phoneCountryCode: "+1", service: "Not sure yet", message: "", projectDetails: "", requestType: "quote", startDate: "", consultationDate: "", budget: "", website: "" });
   const [submitted, setSubmitted] = useState(false);
   const [submitBusy, setSubmitBusy] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -86,6 +88,12 @@ function App() {
   const [profile, setProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileError, setProfileError] = useState("");
+
+  useEffect(() => {
+    const syncServiceRoute = () => setActiveServiceSlug(window.location.pathname.match(/^\/services\/([^/]+)/)?.[1] || "");
+    window.addEventListener("popstate", syncServiceRoute);
+    return () => window.removeEventListener("popstate", syncServiceRoute);
+  }, []);
 
   useEffect(() => {
     if (!supabase) { setAuthLoading(false); return undefined; }
@@ -189,6 +197,26 @@ function App() {
   }, [session?.user?.id]);
 
   const closeMenu = () => setMenuOpen(false);
+  const navigateToService = (service) => {
+    const slug = service.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    window.history.pushState({}, "", `/services/${slug}`);
+    setActiveServiceSlug(slug);
+    setForm((old) => ({ ...old, service: service.title, requestType: "quote" }));
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+  const returnToServices = () => {
+    window.history.pushState({}, "", "/");
+    setActiveServiceSlug("");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+  const requestMessage = () => [
+    form.requestType === "consultation" ? "REQUEST TYPE: Book a consultation" : form.requestType === "quote" ? "REQUEST TYPE: Request for quotation" : "",
+    form.projectDetails ? `PROJECT REQUIREMENTS:\n${form.projectDetails}` : "",
+    form.startDate ? `EXPECTED START DATE: ${form.startDate}` : "",
+    form.consultationDate ? `${form.requestType === "consultation" ? "PREFERRED CONSULTATION DATE" : "TARGET COMPLETION DATE"}: ${form.consultationDate}` : "",
+    form.budget ? `ESTIMATED BUDGET: ${form.budget}` : "",
+    form.message ? `ADDITIONAL MESSAGE:\n${form.message}` : ""
+  ].filter(Boolean).join("\n\n");
   const signOut = async () => {
     if (!supabase) return;
     const { error } = await supabase.auth.signOut();
@@ -228,7 +256,7 @@ function App() {
       const { data: { session: currentSession }, error: sessionError } = await supabase.auth.getSession();
       if (sessionError) throw sessionError;
       const { error } = await supabase.from("enquiries").insert(
-        buildEnquiryPayload(form, currentSession?.user?.id ?? null)
+        buildEnquiryPayload({ ...form, message: requestMessage() }, currentSession?.user?.id ?? null)
       );
       if (error) throw error;
 
@@ -252,7 +280,11 @@ function App() {
             phone: `${form.phoneCountryCode} ${form.phone}`,
             country_calling_code: form.phoneCountryCode,
             requested_service: form.service,
-            message: form.message || "No additional message provided",
+            message: requestMessage() || "No additional message provided",
+            request_type: form.requestType || "general",
+            expected_start_date: form.startDate || "Not provided",
+            consultation_or_target_date: form.consultationDate || "Not provided",
+            estimated_budget: form.budget || "Not provided",
             source: "https://biz3x.pages.dev/#contact"
           })
         });
@@ -267,7 +299,7 @@ function App() {
 
       setSubmitted(true);
       if (notificationError) setSubmitError(notificationError);
-      setForm({ name: "", business: "", email: "", phone: "", phoneCountryCode: "+1", service: "Not sure yet", message: "", website: "" });
+      setForm({ name: "", business: "", email: "", phone: "", phoneCountryCode: "+1", service: "Not sure yet", message: "", projectDetails: "", requestType: "quote", startDate: "", consultationDate: "", budget: "", website: "" });
     } catch (error) {
       console.error("Biz3X enquiry submission failed:", error);
       setSubmitError("We couldn't submit your enquiry. Please try again or email biz3xofficial@gmail.com.");
@@ -308,6 +340,12 @@ function App() {
         {authMode === "recovery" && <AuthModal mode="recovery" onClose={() => setAuthMode(null)} />}
       </>
     );
+  }
+
+  const activeService = services.find((service) => service.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") === activeServiceSlug);
+
+  if (activeService) {
+    return <ServiceDetail service={activeService} onBack={returnToServices} form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />;
   }
 
   return (
@@ -358,10 +396,10 @@ function App() {
         <section className="section section-wrap" id="services">
           <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> WHAT WE BRING TO THE TABLE</div><h2>Good businesses need<br /><span>good systems.</span></h2></div><p>From the work behind the scenes to the experience customers see, we connect the pieces that help your business run better.</p></div>
           <div className="service-category"><div className="category-heading"><span className="category-icon"><Layers /></span><div><small>01 / THE FOUNDATION</small><h3>Remote Business Support</h3></div><p>More order behind the scenes.<br />More time for what matters.</p></div>
-            <div className="service-grid">{services.slice(0,4).map((s) => <article className="service-card" key={s.number}><div className="service-card-top"><span>{s.number}</span><s.icon size={22} strokeWidth={1.6} /></div><h4>{s.title}</h4><p>{s.text}</p><a href="#contact" aria-label={`Ask about ${s.title}`}>Discuss this service <ArrowUpRight size={16} /></a></article>)}</div>
+            <div className="service-grid">{services.slice(0,4).map((s) => <article className="service-card" key={s.number}><div className="service-card-top"><span>{s.number}</span><s.icon size={22} strokeWidth={1.6} /></div><h4>{s.title}</h4><p>{s.text}</p><button type="button" className="service-discuss-button" onClick={() => navigateToService(s)} aria-label={`Discuss ${s.title}`}>Discuss this service <ArrowUpRight size={16} /></button></article>)}</div>
           </div>
           <div className="service-category digital-category"><div className="category-heading"><span className="category-icon cyan-icon"><Sparkles /></span><div><small>02 / THE NEXT STEP</small><h3>Digital Solutions</h3></div><p>Stronger online experiences.<br />Smarter ways to scale.</p></div>
-            <div className="service-grid three-grid">{services.slice(4).map((s) => <article className="service-card" key={s.number}><div className="service-card-top"><span>{s.number}</span><s.icon size={22} strokeWidth={1.6} /></div><h4>{s.title}</h4><p>{s.text}</p><a href="#contact" aria-label={`Ask about ${s.title}`}>Discuss this service <ArrowUpRight size={16} /></a></article>)}</div>
+            <div className="service-grid three-grid">{services.slice(4).map((s) => <article className="service-card" key={s.number}><div className="service-card-top"><span>{s.number}</span><s.icon size={22} strokeWidth={1.6} /></div><h4>{s.title}</h4><p>{s.text}</p><button type="button" className="service-discuss-button" onClick={() => navigateToService(s)} aria-label={`Discuss ${s.title}`}>Discuss this service <ArrowUpRight size={16} /></button></article>)}</div>
           </div>
           <p className="service-note">Our support is tailored to your goals, priorities and agreed scope. Accounting administration is limited to structured record entry and organization; it is not licensed public accounting, statutory auditing, legal advice or tax advisory work.</p>
         </section>
