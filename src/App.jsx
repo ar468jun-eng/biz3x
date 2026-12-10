@@ -230,7 +230,41 @@ function App() {
         buildEnquiryPayload(form, currentSession?.user?.id ?? null)
       );
       if (error) throw error;
+
+      // Keep Supabase as the system of record and send a separate email notification.
+      // FormSubmit requires a one-time recipient activation after the first real submission.
+      let notificationError = "";
+      try {
+        const emailResponse = await fetch("https://formsubmit.co/ajax/biz3xofficial@gmail.com", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            name: form.name,
+            email: form.email,
+            _replyto: form.email,
+            _subject: `New Biz3X website enquiry — ${form.name}`,
+            _template: "table",
+            business: form.business || "Not provided",
+            phone: form.phone || "Not provided",
+            requested_service: form.service,
+            message: form.message || "No additional message provided",
+            source: "https://biz3x.pages.dev/#contact"
+          })
+        });
+        const emailResult = await emailResponse.json();
+        if (String(emailResult?.success) !== "true") {
+          throw new Error(emailResult?.message || "Email notification was not accepted.");
+        }
+      } catch (emailError) {
+        console.error("Biz3X enquiry email notification failed:", emailError);
+        notificationError = " Your enquiry is saved, but the email notification could not be sent. Please also email biz3xofficial@gmail.com.";
+      }
+
       setSubmitted(true);
+      if (notificationError) setSubmitError(notificationError);
       setForm({ name: "", business: "", email: "", phone: "", service: "Not sure yet", message: "", website: "" });
     } catch (error) {
       console.error("Biz3X enquiry submission failed:", error);
