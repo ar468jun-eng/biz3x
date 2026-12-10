@@ -210,7 +210,9 @@ function App() {
     setSubmitted(true);
   };
 
-  const activeService = servicePages.find((item) => currentPath.replace(/\\/$/, "") === `/services/${item.slug}`);\n\n  const faqs = [
+  const activeService = servicePages.find((item) => currentPath === `/services/${item.slug}`);
+
+  const faqs = [
     ["What does Biz3X help with?", "We bring remote business support and digital solutions together—from administration and reporting to websites, marketing and e-commerce operations."],
     ["How does pricing work?", "We learn about your goals and requirements first, then prepare a tailored proposal and quotation. We do not publish one-size-fits-all prices."],
     ["Can I choose only the services I need?", "Yes. We shape the scope around your business priorities and the support you actually need."],
@@ -234,6 +236,8 @@ function App() {
       </>
     );
   }
+
+  if (activeService) return <ServiceDetailPage service={activeService} onBack={navigateHome} />;
 
   return (
     <div className="site-shell">
