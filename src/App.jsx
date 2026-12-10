@@ -115,7 +115,7 @@ function App() {
         <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X /> : <Menu />}</button>
         <nav className={menuOpen ? "nav nav-open" : "nav"}>
           {[["Services", "#services"], ["Industries", "#industries"], ["About", "#about"], ["Insights", "#insights"], ["Contact", "#contact"]].map(([label, href]) => <a key={label} href={href} onClick={closeMenu}>{label}</a>)}
-          <a className="nav-cta" href="#contact" onClick={closeMenu}>Let's talk <ArrowUpRight size={16} /></a>
+          <button className="nav-cta" type="button" onClick={() => { closeMenu(); setAuthMode("login"); }}>Client login <ArrowUpRight size={16} /></button><a className="nav-cta" href="#contact" onClick={closeMenu}>Let's talk <ArrowUpRight size={16} /></a>
         </nav>
       </header>
 
