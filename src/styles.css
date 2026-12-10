@@ -544,3 +544,82 @@ h1,h2,h3,h4,h5,h6,
 }
 
 .form-submit:disabled{opacity:.65;cursor:wait}.form-feedback-error{color:#a13c3c;background:#fff0f0;border-radius:8px;padding:10px 12px}
+
+/* Service detail and RFQ pages */
+.service-discuss-button{margin-top:auto;display:inline-flex;align-items:center;gap:6px;width:max-content;padding:0;border:0;background:transparent;font:700 10px Manrope,sans-serif;color:#6d56df;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.service-discuss-button:hover{color:#4932bd}
+.service-detail-header{position:sticky;top:0}
+.service-back-link{display:inline-flex;align-items:center;gap:9px;border:1px solid #e7e7ef;background:#fff;color:#33364c;padding:11px 16px;border-radius:6px;font:700 11px Manrope,sans-serif;cursor:pointer}
+.service-back-link:hover{border-color:#a99af4;color:#6d56df}
+.service-detail-hero{padding-top:88px;padding-bottom:36px}
+.service-detail-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;margin-top:24px}
+.service-detail-title-row h1{font:800 clamp(34px,5vw,62px)/1.08 Manrope,sans-serif;letter-spacing:-.055em;color:#17192e;max-width:850px;margin:0 0 20px}
+.service-detail-title-row p{max-width:790px;font-size:16px;line-height:1.8;color:#777b8d}
+.service-detail-icon{display:grid;place-items:center;flex:0 0 86px;height:86px;border-radius:22px;background:#edebff;color:#7960ed}
+.service-detail-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.button-secondary{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 22px;border:1px solid #deddea;border-radius:6px;background:#fff;color:#262940;font-size:12px;font-weight:700;transition:.2s}
+.button-secondary:hover{border-color:#9d8aff;color:#6d56df;transform:translateY(-2px)}
+.service-detail-meta{display:flex;gap:30px;flex-wrap:wrap;border-top:1px solid #e9e8ef;margin-top:54px;padding-top:18px;color:#9698a7;font-size:9px;font-weight:800;letter-spacing:.13em}
+.service-detail-content{display:grid;grid-template-columns:.9fr 1.1fr;gap:80px;padding-top:72px;padding-bottom:85px}
+.service-detail-overview h2,.service-request-copy h2{font:800 clamp(30px,4vw,46px)/1.12 Manrope,sans-serif;letter-spacing:-.05em;color:#17192e;margin:20px 0}
+.service-detail-overview h2 span,.service-request-copy h2 span,.service-custom-inner h2 span{background:linear-gradient(100deg,#8162f3 10%,#27bfd3 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.service-detail-overview>p,.service-request-copy>p{font-size:13px;line-height:1.9;color:#777b8d}
+.service-fit{margin-top:34px;padding:22px;border-left:3px solid #8d78f5;background:#f6f5ff}
+.service-fit b{font-size:11px;color:#252840}
+.service-fit p{font-size:11px;line-height:1.7;color:#777b8d;margin:8px 0 0}
+.service-deliverables{padding:30px;background:#f7f7f3;border:1px solid #ecece5;border-radius:10px}
+.service-deliverables h3{font:800 22px Manrope,sans-serif;color:#202239;margin:18px 0 24px}
+.service-deliverables ul{list-style:none;margin:0;padding:0;display:grid;gap:15px}
+.service-deliverables li{display:flex;gap:11px;align-items:flex-start;font-size:12px;line-height:1.65;color:#565a6e}
+.service-deliverables li svg{flex:0 0 auto;color:#7960ed;margin-top:1px}
+.service-boundary{display:flex;gap:11px;margin-top:28px;padding-top:20px;border-top:1px solid #e2e2da;color:#85889a}
+.service-boundary svg{flex:0 0 auto;color:#8a79e8}
+.service-boundary p{font-size:10px;line-height:1.7;margin:0}
+.service-custom-band{background:#0c0f25;color:white;padding:78px 0}
+.service-custom-inner{display:grid;grid-template-columns:1.1fr .9fr;gap:80px;align-items:center}
+.service-custom-inner h2{font:800 clamp(32px,4vw,48px)/1.1 Manrope,sans-serif;letter-spacing:-.05em;margin:20px 0}
+.service-custom-inner>div:first-child>p{max-width:620px;color:#b1b4c6;font-size:12px;line-height:1.9}
+.custom-points{display:grid;gap:22px}
+.custom-points>div,.service-request-points>div{display:flex;gap:13px;align-items:flex-start}
+.custom-points svg{color:#50d7c5;flex:0 0 auto}
+.custom-points span,.service-request-points span{display:flex;flex-direction:column;gap:5px}
+.custom-points b,.service-request-points b{font-size:12px;color:#f4f3ff}
+.custom-points small,.service-request-points small{font-size:10px;line-height:1.6;color:#a4a7ba}
+.service-request-section{background:#f1f1ed;padding:95px 0}
+.service-request-layout{display:grid;grid-template-columns:.85fr 1.15fr;gap:70px;align-items:start}
+.service-request-copy{position:sticky;top:120px}
+.service-request-points{display:grid;gap:22px;margin-top:35px}
+.service-request-points svg{color:#7960ed;flex:0 0 auto}
+.service-request-points b{color:#292c44}
+.service-request-points small{color:#85889a}
+.service-rfq-form{padding:34px}
+.request-type-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:22px}
+.request-type-toggle button{border:1px solid #e5e4ed;background:#fafafd;padding:13px 10px;border-radius:5px;font-size:10px;font-weight:700;color:#696d80;cursor:pointer}
+.request-type-toggle button.request-type-active{border-color:#8d79f1;background:#f0edff;color:#5c43d0}
+.service-rfq-form .phone-input-group select{max-width:210px;flex:0 0 210px}
+.service-rfq-form .phone-input-group input{min-width:0}
+.service-detail-shell .footer-bottom{align-items:center}
+.service-detail-shell .footer-bottom button{border:0;background:transparent;color:#a7a9b8;font-size:9px;cursor:pointer}
+@media(max-width:800px){
+ .service-detail-hero{padding-top:55px}
+ .service-detail-title-row{gap:15px}
+ .service-detail-icon{flex-basis:60px;height:60px;border-radius:16px}
+ .service-detail-content,.service-custom-inner,.service-request-layout{grid-template-columns:1fr;gap:35px}
+ .service-request-copy{position:static}
+ .service-detail-content{padding-top:48px;padding-bottom:55px}
+ .service-custom-band,.service-request-section{padding:60px 0}
+ .service-rfq-form{padding:24px 18px}
+}
+@media(max-width:520px){
+ .service-detail-title-row{display:block}
+ .service-detail-icon{display:none}
+ .service-detail-meta{gap:12px;font-size:8px}
+ .service-detail-cta{display:grid}
+ .service-detail-cta .button{width:100%;justify-content:center}
+ .service-rfq-form .form-row{grid-template-columns:1fr;gap:0}
+ .service-rfq-form .phone-input-group{flex-wrap:wrap!important}
+ .service-rfq-form .phone-input-group select{max-width:100%;flex:1 1 100%}
+ .service-rfq-form .phone-input-group input{flex:1 1 100%}
+ .request-type-toggle{grid-template-columns:1fr}
+ .service-back-link{padding:9px 11px}
+}
