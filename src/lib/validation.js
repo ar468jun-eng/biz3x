@@ -1,10 +1,6 @@
 export function validatePasswordReset(password, confirmation) {
-  if (typeof password !== "string" || password.length < 8) {
-    return "Your new password must contain at least 8 characters.";
-  }
-  if (password !== confirmation) {
-    return "The passwords do not match. Please check both fields.";
-  }
+  if (typeof password !== "string" || password.length < 8) return "Your new password must contain at least 8 characters.";
+  if (password !== confirmation) return "The passwords do not match. Please check both fields.";
   return "";
 }
 
@@ -13,6 +9,10 @@ export function validateEnquiry(form) {
   if (!String(form?.email || "").trim()) return "Please enter your email address.";
   const email = String(form.email).trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "Please enter a valid email address.";
+  if (!String(form?.phone || "").trim()) return "Please enter your phone number.";
+  const phoneDigits = String(form.phone).replace(/\D/g, "");
+  if (phoneDigits.length < 6 || phoneDigits.length > 15) return "Please enter a valid phone number (6–15 digits).";
+  if (!/^\+\d{1,4}$/.test(String(form.phoneCountryCode || ""))) return "Please select a valid country calling code.";
   if (!String(form?.service || "").trim()) return "Please select the service you need.";
   return "";
 }
@@ -23,7 +23,7 @@ export function buildEnquiryPayload(form, clientId = null) {
     contact_name: String(form.name || "").trim(),
     business_name: String(form.business || "").trim() || null,
     email: String(form.email || "").trim(),
-    phone: String(form.phone || "").trim() || null,
+    phone: [String(form.phoneCountryCode || "+91").trim(), String(form.phone || "").replace(/\s+/g, "").trim()].join(" "),
     interested_services: [String(form.service || "").trim()],
     message: String(form.message || "").trim() || null
   };
