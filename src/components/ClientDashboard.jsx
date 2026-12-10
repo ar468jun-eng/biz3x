@@ -1,113 +1,124 @@
-import React from "react";
-import { ArrowUpRight, LogOut, ShieldCheck, UserRound, BriefcaseBusiness, ClipboardList, FileText, CreditCard, Headphones, Users, BarChart3, Settings, Globe, LifeBuoy, Bell } from "lucide-react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowUpRight, LogOut, ShieldCheck, Users, FileText, CreditCard, BarChart3, LayoutDashboard, Search, Plus, RefreshCw, CheckCircle2, Clock3, AlertCircle, X, UserCog } from "lucide-react";
+import { supabase } from "../lib/supabase";
 import "./dashboard.css";
 
-const roleLabels = {
-  owner: "Owner / Super Admin",
-  admin: "Administrator",
-  sales: "Sales Team",
-  client: "Client"
-};
+const roleLabels={owner:"Owner / Super Admin",admin:"Administrator",sales:"Sales Team",client:"Client"};
+const money=(amount,currency="USD")=>new Intl.NumberFormat("en-US",{style:"currency",currency,maximumFractionDigits:2}).format(Number(amount||0));
+const date=(value)=>value?new Date(value+"T00:00:00").toLocaleDateString():"—";
+const errorText=(e)=>e?.message||"Something went wrong. Please try again.";
 
-const workspaces = {
-  owner: [
-    ["Business overview", "Monitor business activity and key performance.", BarChart3],
-    ["Enquiries & clients", "Review incoming enquiries and manage client records.", Users],
-    ["Proposals & agreements", "Prepare proposals and manage accepted agreements.", FileText],
-    ["Invoices & payments", "Review invoices and payment verification.", CreditCard],
-    ["Service delivery", "Manage active services, assignments and completion.", BriefcaseBusiness],
-    ["Support & feedback", "Oversee support tickets and client feedback.", LifeBuoy],
-    ["Team & access", "Manage staff accounts, roles and permissions.", ShieldCheck],
-    ["Website & insights", "Manage website content, SEO and published insights.", Globe],
-    ["Analytics & audit", "Review business reports and administrative activity.", ClipboardList],
-    ["System settings", "Manage workspace configuration and notifications.", Settings]
-  ],
-  admin: [
-    ["Business overview", "Monitor day-to-day business activity.", BarChart3],
-    ["Enquiries & clients", "Review enquiries and manage client records.", Users],
-    ["Proposals & agreements", "Prepare proposals and manage agreements.", FileText],
-    ["Invoices & payments", "Manage invoices and payment records.", CreditCard],
-    ["Service delivery", "Coordinate active services and assignments.", BriefcaseBusiness],
-    ["Support & feedback", "Manage support tickets and client feedback.", LifeBuoy],
-    ["Sales team", "Manage authorized Sales Team accounts.", ShieldCheck],
-    ["Website & insights", "Manage website content and SEO.", Globe]
-  ],
-  sales: [
-    ["Enquiries & clients", "Follow up on enquiries and client conversations.", Users],
-    ["Proposals", "Prepare and track client proposals.", FileText],
-    ["Service coordination", "Coordinate agreed work and delivery updates.", BriefcaseBusiness],
-    ["Support tickets", "Respond to client support requests.", LifeBuoy],
-    ["Website & insights", "Prepare and publish approved website content.", Globe],
-    ["Notifications", "Review assigned follow-ups and updates.", Bell]
-  ],
-  client: [
-    ["My enquiries", "View the enquiries you've submitted.", ClipboardList],
-    ["My proposals", "Review proposals and respond to offers.", FileText],
-    ["Agreements", "Access your accepted service agreements.", ShieldCheck],
-    ["Invoices & payments", "Review invoices and submit payment details.", CreditCard],
-    ["My services", "View active services, progress and documents.", BriefcaseBusiness],
-    ["Support", "Create and follow support requests.", Headphones],
-    ["My profile", "Manage your personal and business details.", UserRound]
-  ]
-};
-
-export default function ClientDashboard({ profile, user, onSignOut }) {
-  const role = workspaces[profile.role] ? profile.role : "client";
-  const name = profile.full_name || user?.user_metadata?.full_name || user?.email?.split("@")[0] || "there";
-  const sections = workspaces[role];
-
-  return (
-    <main className="biz-workspace">
-      <header className="biz-workspace-header">
-        <a className="biz-workspace-brand" href="/"><span>Biz</span><b>3X</b><small>BUSINESS GROWTH. SIMPLIFIED.</small></a>
-        <div className="biz-workspace-actions">
-          <a href="/" className="biz-workspace-site-link">Visit website <ArrowUpRight size={15}/></a>
-          <button type="button" onClick={onSignOut}><LogOut size={16}/> Sign out</button>
-        </div>
-      </header>
-
-      <section className="biz-workspace-content">
-        <div className="biz-workspace-welcome">
-          <div>
-            <p className="biz-workspace-eyebrow">YOUR BIZ3X WORKSPACE</p>
-            <h1>Welcome, {name}.</h1>
-            <p>Here's your account workspace and the tools assigned to your role.</p>
-          </div>
-          <div className="biz-role-pill"><ShieldCheck size={16}/>{roleLabels[role]}</div>
-        </div>
-
-        <section className="biz-account-card">
-          <div className="biz-account-avatar">{name.slice(0,1).toUpperCase()}</div>
-          <div className="biz-account-details">
-            <strong>{name}</strong>
-            <span>{user?.email}</span>
-            {profile.business_name && <span>{profile.business_name}</span>}
-          </div>
-          <div className={profile.account_status === "active" ? "biz-account-status active" : "biz-account-status"}>
-            {profile.account_status === "active" ? "Account active" : "Access restricted"}
-          </div>
-        </section>
-
-        {profile.account_status !== "active" ? (
-          <div className="biz-workspace-notice"><strong>Your account is not active.</strong><p>Please contact Biz3X support for assistance. Workspace tools are unavailable until access is restored.</p><a href="mailto:biz3xofficial@gmail.com">Contact support</a></div>
-        ) : (
-          <>
-            <div className="biz-section-heading"><div><h2>Your workspace</h2><p>Tools and areas assigned to your account.</p></div><span>{sections.length} sections</span></div>
-            <div className="biz-workspace-grid">
-              {sections.map(([title, description, Icon]) => (
-                <article className="biz-workspace-tile" key={title}>
-                  <div className="biz-tile-icon"><Icon size={20}/></div>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
-                  <span className="biz-tile-status">Workspace module rollout in progress</span>
-                </article>
-              ))}
-            </div>
-            <p className="biz-workspace-footnote">Your sign-in is active. Individual workspace modules will become available as they are implemented. Your role and access are determined by your Biz3X account profile.</p>
-          </>
-        )}
-      </section>
-      <footer className="biz-workspace-footer">© {new Date().getFullYear()} Biz3X · Secure account workspace · <a href="mailto:biz3xofficial@gmail.com">Support</a></footer>
-    </main>
-  );
+export default function ClientDashboard({profile,user,onSignOut}){
+ const [tab,setTab]=useState("overview");
+ const [busy,setBusy]=useState(false);
+ const [error,setError]=useState("");
+ const [notice,setNotice]=useState("");
+ const [search,setSearch]=useState("");
+ const [data,setData]=useState({enquiries:[],profiles:[],proposals:[],invoices:[],payments:[]});
+ const [form,setForm]=useState(null);
+ const role=profile.role||"client";
+ const isStaff=["owner","admin","sales"].includes(role);
+ const isOwner=role==="owner";
+ const name=profile.full_name||user?.user_metadata?.full_name||user?.email?.split("@")[0]||"there";
+ const tabs=[
+  {id:"overview",label:"Business overview",icon:LayoutDashboard},
+  {id:"enquiries",label:"Enquiries & clients",icon:Users},
+  {id:"team",label:"Team & access",icon:UserCog},
+  {id:"proposals",label:"Proposals & agreements",icon:FileText},
+  {id:"billing",label:"Invoices & payments",icon:CreditCard}
+ ];
+ const load=useCallback(async()=>{
+  if(!supabase)return;
+  setBusy(true);setError("");
+  try{
+   const requests=[
+    supabase.from("enquiries").select("*").order("created_at",{ascending:false}).limit(200),
+    supabase.from("profiles").select("id,full_name,business_name,phone,role,account_status,created_at").order("created_at",{ascending:false}).limit(300),
+    supabase.from("proposals").select("*,client:profiles!proposals_client_id_fkey(full_name,business_name,email:id)").order("created_at",{ascending:false}).limit(200),
+    supabase.from("invoices").select("*,client:profiles!invoices_client_id_fkey(full_name,business_name)").order("created_at",{ascending:false}).limit(200),
+    supabase.from("payments").select("*,invoice:invoices(invoice_number),client:profiles!payments_client_id_fkey(full_name,business_name)").order("created_at",{ascending:false}).limit(200)
+   ];
+   const results=await Promise.all(requests);
+   const failure=results.find(x=>x.error);
+   if(failure)throw failure.error;
+   setData({enquiries:results[0].data||[],profiles:results[1].data||[],proposals:results[2].data||[],invoices:results[3].data||[],payments:results[4].data||[]});
+  }catch(e){setError(errorText(e));}
+  finally{setBusy(false);}
+ },[]);
+ useEffect(()=>{load();},[load]);
+ const clients=useMemo(()=>data.profiles.filter(p=>p.role==="client"),[data.profiles]);
+ const visible=(rows,fields)=>rows.filter(row=>fields.some(f=>String(row[f]??"").toLowerCase().includes(search.toLowerCase())));
+ const stats=[
+  ["Open enquiries",data.enquiries.filter(x=>!["converted","closed"].includes(x.status)).length],
+  ["Active clients",clients.filter(x=>x.account_status==="active").length],
+  ["Open proposals",data.proposals.filter(x=>["draft","sent"].includes(x.status)).length],
+  ["Outstanding invoices",data.invoices.filter(x=>!["paid","void"].includes(x.status)).length]
+ ];
+ const updateEnquiry=async(id,patch)=>{
+  setBusy(true);setError("");setNotice("");
+  const {error:e}=await supabase.from("enquiries").update({...patch,updated_at:new Date().toISOString()}).eq("id",id);
+  if(e)setError(errorText(e));else{setNotice("Enquiry updated.");await load();}
+  setBusy(false);
+ };
+ const saveRecord=async()=>{
+  if(!form)return;
+  setBusy(true);setError("");setNotice("");
+  try{
+   const {kind,...values}=form;
+   let table=kind;
+   if(kind==="proposal"||kind==="invoice"){
+    values.client_id=values.client_id||null;
+    values.created_by=user.id;
+   }
+   if(kind==="invoice"&&!values.invoice_number)values.invoice_number="B3X-"+Date.now().toString().slice(-8);
+   const {error:e}=await supabase.from(table==="proposal"?"proposals":table==="invoice"?"invoices":table).insert(values);
+   if(e)throw e;
+   setForm(null);setNotice("Record created successfully.");await load();
+  }catch(e){setError(errorText(e));}
+  finally{setBusy(false);}
+ };
+ const updateTeam=async(member,nextRole,nextStatus)=>{
+  setBusy(true);setError("");setNotice("");
+  const {error:e}=await supabase.rpc("owner_update_team_member",{target_user_id:member.id,new_role:nextRole,new_status:nextStatus});
+  if(e)setError(errorText(e));else{setNotice("Team access updated and recorded in the audit log.");await load();}
+  setBusy(false);
+ };
+ const verifyPayment=async(payment,status)=>{
+  setBusy(true);setError("");setNotice("");
+  const patch={status,verified_by:user.id,verified_at:new Date().toISOString()};
+  const {error:e}=await supabase.from("payments").update(patch).eq("id",payment.id);
+  if(e)setError(errorText(e));else{setNotice("Payment review saved.");await load();}
+  setBusy(false);
+ };
+ const pageTitle=tabs.find(t=>t.id===tab)?.label||"Business overview";
+ const statusClass=s=>"biz-status status-"+String(s||"new").replaceAll("_","-");
+ const field=(label,key,props={})=><label className="biz-field">{label}{props.type==="textarea"?<textarea required={props.required} value={form?.[key]??""} onChange={e=>setForm(v=>({...v,[key]:e.target.value}))} placeholder={props.placeholder||""}/>:props.type==="select"?<select value={form?.[key]??props.options?.[0]?.[0]??""} onChange={e=>setForm(v=>({...v,[key]:e.target.value}))}>{props.options.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select>:<input required={props.required} type={props.type||"text"} min={props.min} step={props.step} value={form?.[key]??""} onChange={e=>setForm(v=>({...v,[key]:e.target.value}))} placeholder={props.placeholder||""}/>}</label>;
+ const renderForm=()=>{
+  if(!form)return null;
+  return <div className="biz-modal-backdrop" onMouseDown={e=>e.target===e.currentTarget&&setForm(null)}><section className="biz-module-modal"><button className="biz-modal-close" onClick={()=>setForm(null)}><X size={18}/></button><h2>{form.kind==="proposal"?"New proposal":form.kind==="invoice"?"Create invoice":"New payment record"}</h2><div className="biz-form-grid">
+   {field("Client","client_id",{type:"select",options:clients.map(c=>[c.id,c.business_name||c.full_name||c.id])})}
+   {form.kind==="proposal"&&<>{field("Proposal title","title",{required:true})}{field("Description","description",{type:"textarea"})}{field("Amount","amount",{type:"number",min:"0",step:"0.01",required:true})}{field("Currency","currency",{type:"select",options:[["USD","USD"],["GBP","GBP"],["INR","INR"]]})}{field("Valid until","valid_until",{type:"date"})}</>}
+   {form.kind==="invoice"&&<>{field("Invoice number","invoice_number",{placeholder:"Auto-generated if blank"})}{field("Description","description",{required:true})}{field("Amount","amount",{type:"number",min:"0.01",step:"0.01",required:true})}{field("Currency","currency",{type:"select",options:[["USD","USD"],["GBP","GBP"],["INR","INR"]]})}{field("Due date","due_at",{type:"date"})}{field("Status","status",{type:"select",options:[["draft","Draft"],["sent","Sent"]]})}</>}
+   {form.kind==="payments"&&<>{field("Invoice","invoice_id",{type:"select",options:data.invoices.map(i=>[i.id,i.invoice_number+" · "+money(i.amount,i.currency)])})}{field("Amount","amount",{type:"number",min:"0.01",step:"0.01",required:true})}{field("Currency","currency",{type:"select",options:[["USD","USD"],["GBP","GBP"],["INR","INR"]]})}{field("Payment date","payment_date",{type:"date"})}{field("Method","method")}{field("Reference","reference")}</>}
+  </div><div className="biz-modal-actions"><button className="biz-btn secondary" onClick={()=>setForm(null)}>Cancel</button><button className="biz-btn primary" disabled={busy||!form.client_id} onClick={saveRecord}>{busy?"Saving…":"Save record"}</button></div></section></div>;
+ };
+ return <main className="biz-workspace">
+  <header className="biz-workspace-header"><a className="biz-workspace-brand" href="/"><span>Biz</span><b>3X</b><small>BUSINESS GROWTH. SIMPLIFIED.</small></a><div className="biz-workspace-actions"><a href="/">Visit website <ArrowUpRight size={15}/></a><button onClick={onSignOut}><LogOut size={16}/> Sign out</button></div></header>
+  <div className="biz-app-layout">
+   <aside className="biz-sidebar"><div className="biz-sidebar-label">WORKSPACE</div>{tabs.filter(t=>isStaff||["overview","enquiries","proposals","billing"].includes(t.id)).map(t=><button key={t.id} className={tab===t.id?"active":""} onClick={()=>{setTab(t.id);setSearch("");setError("");}}><t.icon size={17}/>{t.label}</button>)}<div className="biz-sidebar-profile"><div className="biz-account-avatar">{name.slice(0,1).toUpperCase()}</div><div><strong>{name}</strong><span>{roleLabels[role]}</span></div></div></aside>
+   <section className="biz-main-panel">
+    <div className="biz-page-top"><div><p className="biz-workspace-eyebrow">BIZ3X MANAGEMENT CONSOLE</p><h1>{pageTitle}</h1><p>Welcome back, {name}. Manage your business from one place.</p></div><button className="biz-btn secondary" onClick={load} disabled={busy}><RefreshCw size={15}/> Refresh</button></div>
+    {error&&<div className="biz-alert error"><AlertCircle size={17}/>{error}</div>}{notice&&<div className="biz-alert success"><CheckCircle2 size={17}/>{notice}</div>}
+    {busy&&<div className="biz-loading-line"/>}
+    {tab==="overview"&&<><div className="biz-stat-grid">{stats.map(([label,value])=><article className="biz-stat-card" key={label}><span>{label}</span><strong>{value}</strong></article>)}</div><div className="biz-panel"><div className="biz-panel-heading"><div><h2>Recent activity</h2><p>Latest enquiries, proposals and invoices.</p></div></div><div className="biz-activity-list">{[...data.enquiries.map(x=>({...x,_type:"Enquiry",_label:x.contact_name,_date:x.created_at})),...data.proposals.map(x=>({...x,_type:"Proposal",_label:x.title,_date:x.created_at})),...data.invoices.map(x=>({...x,_type:"Invoice",_label:x.invoice_number,_date:x.created_at}))].sort((a,b)=>new Date(b._date)-new Date(a._date)).slice(0,8).map(x=><div className="biz-activity-row" key={x._type+x.id}><span className="biz-activity-type">{x._type}</span><strong>{x._label}</strong><small>{new Date(x._date).toLocaleDateString()}</small><span className={statusClass(x.status)}>{x.status}</span></div>)}{!data.enquiries.length&&!data.proposals.length&&!data.invoices.length&&<p className="biz-empty">No business activity yet. New enquiries and records will appear here.</p>}</div></div></>}
+    {tab==="enquiries"&&<><div className="biz-toolbar"><div className="biz-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search enquiries or clients"/></div><span>{data.enquiries.length} enquiries · {clients.length} clients</span></div><div className="biz-panel"><h2>Enquiries</h2><div className="biz-table-wrap"><table><thead><tr><th>Contact</th><th>Business</th><th>Interested in</th><th>Received</th><th>Status</th></tr></thead><tbody>{visible(data.enquiries,["contact_name","business_name","email","message"]).map(x=><tr key={x.id}><td><strong>{x.contact_name}</strong><small>{x.email}</small></td><td>{x.business_name||"—"}</td><td>{(x.interested_services||[]).join(", ")||"—"}</td><td>{new Date(x.created_at).toLocaleDateString()}</td><td>{isStaff?<select className="biz-inline-select" value={x.status} onChange={e=>updateEnquiry(x.id,{status:e.target.value})}>{["new","contacted","in_progress","converted","closed"].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select>:<span className={statusClass(x.status)}>{x.status}</span>}</td></tr>)}</tbody></table>{!data.enquiries.length&&<p className="biz-empty">No enquiries have been received yet.</p>}</div></div><div className="biz-panel"><h2>Client directory</h2><div className="biz-table-wrap"><table><thead><tr><th>Client</th><th>Business</th><th>Phone</th><th>Account</th><th>Joined</th></tr></thead><tbody>{visible(clients,["full_name","business_name","phone"]).map(c=><tr key={c.id}><td>{c.full_name||"—"}</td><td>{c.business_name||"—"}</td><td>{c.phone||"—"}</td><td><span className={statusClass(c.account_status)}>{c.account_status}</span></td><td>{date(c.created_at?.slice(0,10))}</td></tr>)}</tbody></table>{!clients.length&&<p className="biz-empty">No client accounts yet.</p>}</div></div></>}
+    {tab==="team"&&<><div className="biz-toolbar"><div className="biz-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search team members"/></div><span>{data.profiles.filter(p=>p.role!=="client").length} team accounts</span></div><div className="biz-panel"><div className="biz-panel-heading"><div><h2>Team & access</h2><p>Owner-only role and account-status controls. Account invitations are managed through Supabase Auth.</p></div></div><div className="biz-table-wrap"><table><thead><tr><th>Team member</th><th>Role</th><th>Status</th><th>Access controls</th></tr></thead><tbody>{visible(data.profiles.filter(p=>p.role!=="client"),["full_name","role","account_status"]).map(m=><tr key={m.id}><td><strong>{m.full_name||"Team member"}</strong><small>{m.id===user.id?user.email:m.id}</small></td><td>{roleLabels[m.role]||m.role}</td><td><span className={statusClass(m.account_status)}>{m.account_status}</span></td><td>{isOwner&&m.id!==user.id?<div className="biz-team-controls"><select value={m.role} onChange={e=>updateTeam(m,e.target.value,m.account_status)}>{["owner","admin","sales","client"].map(r=><option key={r} value={r}>{roleLabels[r]}</option>)}</select><select value={m.account_status} onChange={e=>updateTeam(m,m.role,e.target.value)}>{["active","suspended","invited"].map(s=><option key={s}>{s}</option>)}</select></div>:<span className="biz-muted">{m.id===user.id?"Current account": "View only"}</span>}</td></tr>)}</tbody></table></div>{!isOwner&&<p className="biz-empty">Only an Owner / Super Admin can change team roles or account status.</p>}</div></>}
+    {tab==="proposals"&&<><div className="biz-toolbar"><div className="biz-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search proposals"/></div>{isStaff&&<button className="biz-btn primary" onClick={()=>setForm({kind:"proposal",currency:"USD",status:"draft"})}><Plus size={16}/> New proposal</button>}</div><div className="biz-panel"><h2>Proposals & agreements</h2><div className="biz-table-wrap"><table><thead><tr><th>Proposal</th><th>Client</th><th>Value</th><th>Valid until</th><th>Status</th></tr></thead><tbody>{visible(data.proposals,["title","description","status"]).map(p=><tr key={p.id}><td><strong>{p.title}</strong><small>{p.description||"—"}</small></td><td>{p.client?.business_name||p.client?.full_name||"—"}</td><td>{money(p.amount,p.currency)}</td><td>{date(p.valid_until)}</td><td><span className={statusClass(p.status)}>{p.status}</span></td></tr>)}</tbody></table>{!data.proposals.length&&<p className="biz-empty">No proposals yet. Create the first proposal when a client is ready.</p>}</div></div></>}
+    {tab==="billing"&&<><div className="biz-toolbar"><div className="biz-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search invoices or payments"/></div>{isStaff&&<div className="biz-toolbar-actions"><button className="biz-btn secondary" onClick={()=>setForm({kind:"payments",currency:"USD",payment_date:new Date().toISOString().slice(0,10)})}><Plus size={15}/> Add payment</button><button className="biz-btn primary" onClick={()=>setForm({kind:"invoice",currency:"USD",status:"draft"})}><Plus size={15}/> Create invoice</button></div>}</div><div className="biz-panel"><h2>Invoices</h2><div className="biz-table-wrap"><table><thead><tr><th>Invoice</th><th>Client</th><th>Amount</th><th>Issued / Due</th><th>Status</th></tr></thead><tbody>{visible(data.invoices,["invoice_number","description","status"]).map(i=><tr key={i.id}><td><strong>{i.invoice_number}</strong><small>{i.description}</small></td><td>{i.client?.business_name||i.client?.full_name||"—"}</td><td>{money(i.amount,i.currency)}</td><td>{date(i.issued_at)} / {date(i.due_at)}</td><td><span className={statusClass(i.status)}>{i.status}</span></td></tr>)}</tbody></table>{!data.invoices.length&&<p className="biz-empty">No invoices have been created.</p>}</div></div><div className="biz-panel"><h2>Payments</h2><div className="biz-table-wrap"><table><thead><tr><th>Invoice</th><th>Client</th><th>Amount</th><th>Date / Reference</th><th>Review</th></tr></thead><tbody>{visible(data.payments,["reference","method","status"]).map(p=><tr key={p.id}><td>{p.invoice?.invoice_number||"—"}</td><td>{p.client?.business_name||p.client?.full_name||"—"}</td><td>{money(p.amount,p.currency)}</td><td>{date(p.payment_date)}<small>{p.reference||p.method||"—"}</small></td><td>{isStaff&&p.status==="submitted"?<div className="biz-team-controls"><button className="biz-btn mini primary" onClick={()=>verifyPayment(p,"verified")}>Verify</button><button className="biz-btn mini danger" onClick={()=>verifyPayment(p,"rejected")}>Reject</button></div>:<span className={statusClass(p.status)}>{p.status}</span>}</td></tr>)}</tbody></table>{!data.payments.length&&<p className="biz-empty">No payment records yet.</p>}</div></div></>}
+    <p className="biz-workspace-footnote">Access is enforced by Supabase Row Level Security. Financial records are administrative records; payment verification does not process card or bank transactions.</p>
+   </section>
+  </div>
+  <footer className="biz-workspace-footer">© {new Date().getFullYear()} Biz3X · Secure account workspace · <a href="mailto:biz3xofficial@gmail.com">Support</a></footer>
+  {renderForm()}
+ </main>;
 }
