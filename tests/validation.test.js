@@ -5,35 +5,27 @@ import { buildEnquiryPayload, validateEnquiry, validatePasswordReset } from "../
 test("password reset rejects passwords shorter than eight characters", () => {
   assert.match(validatePasswordReset("short", "short"), /at least 8 characters/);
 });
-
 test("password reset rejects mismatched confirmation", () => {
   assert.match(validatePasswordReset("long-enough-password", "different-password"), /do not match/);
 });
-
 test("password reset accepts matching passwords of sufficient length", () => {
   assert.equal(validatePasswordReset("long-enough-password", "long-enough-password"), "");
 });
-
-test("enquiry validation requires a contact name and valid email", () => {
-  assert.match(validateEnquiry({ name: "", email: "person@example.com", service: "Support" }), /name/);
-  assert.match(validateEnquiry({ name: "Alex", email: "not-an-email", service: "Support" }), /valid email/);
+test("enquiry validation requires a contact name, valid email and phone", () => {
+  assert.match(validateEnquiry({ name: "", email: "person@example.com", phone: "1234567890", phoneCountryCode: "+91", service: "Support" }), /name/);
+  assert.match(validateEnquiry({ name: "Alex", email: "not-an-email", phone: "1234567890", phoneCountryCode: "+91", service: "Support" }), /valid email/);
+  assert.match(validateEnquiry({ name: "Alex", email: "alex@example.com", phone: "", phoneCountryCode: "+91", service: "Support" }), /phone number/);
 });
-
-test("enquiry validation accepts a valid enquiry", () => {
-  assert.equal(validateEnquiry({ name: " Alex ", email: "alex@example.com", service: "Support" }), "");
+test("enquiry validation accepts valid international phone and rejects short phone", () => {
+  assert.equal(validateEnquiry({ name: " Alex ", email: "alex@example.com", phone: "9876543210", phoneCountryCode: "+91", service: "Support" }), "");
+  assert.match(validateEnquiry({ name: "Alex", email: "alex@example.com", phone: "123", phoneCountryCode: "+91", service: "Support" }), /valid phone number/);
 });
-
-test("enquiry payload trims fields and supports anonymous submissions", () => {
+test("enquiry payload stores country calling code with phone number", () => {
   assert.deepEqual(buildEnquiryPayload({
     name: " Alex ", business: " Acme ", email: " alex@example.com ",
-    phone: " 123 ", service: " Support ", message: " Hello "
+    phone: " 987 654 3210 ", phoneCountryCode: "+91", service: " Support ", message: " Hello "
   }), {
-    client_id: null,
-    contact_name: "Alex",
-    business_name: "Acme",
-    email: "alex@example.com",
-    phone: "123",
-    interested_services: ["Support"],
-    message: "Hello"
+    client_id: null, contact_name: "Alex", business_name: "Acme", email: "alex@example.com",
+    phone: "+91 9876543210", interested_services: ["Support"], message: "Hello"
   });
 });
