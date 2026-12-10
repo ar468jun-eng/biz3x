@@ -542,3 +542,58 @@ h1,h2,h3,h4,h5,h6,
  .about-stamp small{font-size:8px}
  .about-side-note{font-size:8px}
 }
+
+
+/* Dedicated service landing pages */
+.service-detail-page{background:#f7f7f1;color:#20251f;min-height:100vh}
+.service-detail-top{max-width:1240px;margin:auto;padding:26px 30px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #dfe2d8;color:#777f71;font-size:9px;letter-spacing:.13em;font-weight:700;gap:20px}
+.service-back{display:inline-flex;align-items:center;gap:9px;border:0;background:transparent;color:#20251f;font:700 12px "Plus Jakarta Sans",sans-serif;cursor:pointer}
+.service-detail-hero{max-width:1240px;margin:auto;padding:100px 30px 90px;position:relative;overflow:hidden}
+.service-detail-eyebrow{display:block;color:#7159d9;font-size:10px;letter-spacing:.17em;font-weight:800;text-transform:uppercase}
+.service-detail-hero h1{font:700 clamp(48px,7vw,92px)/.98 "Syne",sans-serif;letter-spacing:-.075em;max-width:900px;margin:24px 0}
+.service-detail-hero>p{font:400 18px/1.8 "Plus Jakarta Sans",sans-serif;color:#646b61;max-width:720px}
+.service-detail-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.service-detail-actions button{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:17px 22px;border:1px solid #20251f;font:700 12px "Plus Jakarta Sans",sans-serif;cursor:pointer}
+.service-detail-primary{background:#c8f169;color:#20251f}
+.service-detail-secondary{background:transparent;color:#20251f}
+.service-detail-image{height:230px;margin-top:70px;background:linear-gradient(110deg,#20251f,#30392d 60%,#7159d9);display:flex;align-items:center;justify-content:space-between;padding:40px;color:#c8f169;position:relative;overflow:hidden}
+.service-detail-image:after{content:"";position:absolute;width:330px;height:330px;border:1px solid #ffffff35;border-radius:50%;right:16%;top:-65px;box-shadow:0 0 0 35px #ffffff0b,0 0 0 75px #ffffff08}
+.service-detail-image span{font-size:10px;letter-spacing:.2em;font-weight:800;z-index:1}
+.service-detail-image b{font:800 130px/.8 "Syne",sans-serif;letter-spacing:-.12em;z-index:1}
+.service-detail-content,.service-detail-benefits,.service-detail-process,.service-detail-faq{max-width:1240px;margin:auto;padding:85px 30px}
+.service-detail-content{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+.service-detail-content h2,.service-detail-benefits h2,.service-detail-process h2,.service-detail-faq h2,.service-enquiry-copy h2{font:650 clamp(34px,4vw,54px)/1.05 "Syne",sans-serif;letter-spacing:-.06em;margin:18px 0}
+.service-detail-content p,.service-detail-process>p,.service-enquiry-copy>p{font:400 15px/1.85 "Plus Jakarta Sans",sans-serif;color:#687064}
+.service-deliverables{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.service-deliverables li{display:flex;align-items:flex-start;gap:13px;font:600 14px/1.6 "Plus Jakarta Sans",sans-serif}
+.service-deliverables svg,.service-benefit-grid svg{color:#7159d9;flex:none;margin-top:2px}
+.service-detail-benefits{background:#eceee6;max-width:none;padding-left:max(30px,calc((100% - 1180px)/2));padding-right:max(30px,calc((100% - 1180px)/2))}
+.service-benefit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:32px}
+.service-benefit-grid>div{display:flex;gap:12px;align-items:flex-start;padding:20px 0;border-top:1px solid #cdd2c5;font:600 14px/1.6 "Plus Jakarta Sans",sans-serif}
+.service-detail-process>p{max-width:760px;font-size:17px}
+.service-detail-faq details{border-bottom:1px solid #d9ded3;padding:22px 0}
+.service-detail-faq summary{list-style:none;display:flex;justify-content:space-between;gap:20px;cursor:pointer;font:700 15px "Plus Jakarta Sans",sans-serif}
+.service-detail-faq summary::-webkit-details-marker{display:none}
+.service-detail-faq details p{max-width:800px;color:#687064;font:400 14px/1.8 "Plus Jakarta Sans",sans-serif}
+.service-detail-enquiry{background:#20251f;color:#fff;padding:90px max(30px,calc((100% - 1180px)/2));display:grid;grid-template-columns:.9fr 1.1fr;gap:75px;align-items:start}
+.service-enquiry-copy h2{color:#fff}
+.service-enquiry-copy>p{color:#c2c9bb}
+.service-enquiry-copy>a{display:flex;align-items:center;gap:10px;color:#c8f169;text-decoration:none;margin-top:18px;font:600 13px "Plus Jakarta Sans",sans-serif}
+.service-enquiry-form{background:#f7f7f1;color:#20251f;padding:32px;display:grid;gap:16px}
+.service-enquiry-form label{display:grid;gap:8px;font:700 11px "Plus Jakarta Sans",sans-serif}
+.service-enquiry-form input,.service-enquiry-form select,.service-enquiry-form textarea{width:100%;padding:13px;border:1px solid #d9ded3;background:#fff;color:#20251f;font:400 13px "Plus Jakarta Sans",sans-serif;border-radius:0}
+.service-enquiry-form button{display:flex;align-items:center;justify-content:center;gap:10px;background:#c8f169;color:#20251f;border:0;padding:16px;font:800 12px "Plus Jakarta Sans",sans-serif;cursor:pointer}
+.service-enquiry-form>small{font-size:10px;line-height:1.6;color:#687064}
+.service-detail-bottom{max-width:1240px;margin:auto;padding:25px 30px;display:flex;justify-content:space-between}
+.service-detail-bottom>a{font:700 12px "Plus Jakarta Sans",sans-serif;color:#20251f;display:flex;align-items:center;gap:8px}
+@media(max-width:760px){
+ .service-detail-top{padding:20px;align-items:flex-start}.service-detail-top>span{max-width:45%;text-align:right;font-size:8px}
+ .service-detail-hero{padding:65px 22px 55px}.service-detail-hero h1{font-size:clamp(43px,12vw,64px)}.service-detail-hero>p{font-size:15px}
+ .service-detail-image{height:160px;margin-top:45px;padding:22px}.service-detail-image b{font-size:90px}
+ .service-detail-content,.service-detail-benefits,.service-detail-process,.service-detail-faq{padding:60px 22px}
+ .service-detail-content{grid-template-columns:1fr;gap:30px}
+ .service-benefit-grid{grid-template-columns:1fr;gap:5px}
+ .service-detail-enquiry{grid-template-columns:1fr;gap:35px;padding:65px 22px}
+ .service-enquiry-form{padding:22px 17px}
+ .service-detail-bottom{padding:22px;gap:15px}
+}
