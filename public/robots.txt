@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://biz3x.pages.dev/sitemap.xml
