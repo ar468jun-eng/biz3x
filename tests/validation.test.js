@@ -29,3 +29,9 @@ test("enquiry payload stores country calling code with phone number", () => {
     phone: "+91 9876543210", interested_services: ["Support"], message: "Hello"
   });
 });
+
+test("service RFQ validation requires project requirements when the RFQ field is present", () => {
+  const base = { name: "Alex", email: "alex@example.com", phone: "2125551234", phoneCountryCode: "+1", service: "Website & Software Solutions", requestType: "quote", projectDetails: "" };
+  assert.match(validateEnquiry(base), /project requirements/);
+  assert.equal(validateEnquiry({ ...base, projectDetails: "Build a customer portal for our team." }), "");
+});
