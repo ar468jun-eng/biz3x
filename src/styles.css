@@ -497,3 +497,48 @@ h1,h2,h3,h4,h5,h6,
  .about-belief{padding:18px}
  .about-belief b{font-size:17px}
 }
+
+
+/* ABOUT SECTION — readability and confident type scale */
+.about-copy .eyebrow{font-size:12px;letter-spacing:.16em}
+.about-copy h2{font-size:clamp(58px,6.1vw,88px);line-height:.98;letter-spacing:-.07em}
+.about-copy .about-lede{font-size:21px;line-height:1.65}
+.about-copy>p:not(.about-lede){font-size:17px;line-height:1.85}
+.about-belief{padding:26px 28px;gap:12px}
+.about-belief span{font-size:11px;letter-spacing:.16em}
+.about-belief b{font-size:23px;line-height:1.35}
+.about-section .values-list>div{gap:18px;padding:18px 0}
+.about-section .values-list svg{width:25px;height:25px}
+.about-section .values-list b{font-size:16px}
+.about-section .values-list small{font-size:14px;line-height:1.65}
+.about-section .text-link{font-size:15px}
+.about-stamp small{font-size:9px}
+.about-visual-caption{max-width:320px;padding:24px 27px}
+.about-visual-caption span{font-size:10px}
+.about-visual-caption b{font-size:25px}
+.about-side-note{font-size:10px}
+@media(max-width:950px){
+ .about-copy h2{font-size:clamp(54px,7vw,72px)}
+ .about-copy .about-lede{font-size:19px}
+ .about-copy>p:not(.about-lede){font-size:16px}
+ .about-belief b{font-size:21px}
+}
+@media(max-width:700px){
+ .about-copy .eyebrow{font-size:11px}
+ .about-copy h2{font-size:clamp(52px,12vw,68px);line-height:1}
+ .about-copy .about-lede{font-size:18px;line-height:1.6}
+ .about-copy>p:not(.about-lede){font-size:16px;line-height:1.8}
+ .about-belief{padding:21px}
+ .about-belief span{font-size:10px}
+ .about-belief b{font-size:20px}
+ .about-section .values-list>div{padding:16px 0}
+ .about-section .values-list svg{width:23px;height:23px}
+ .about-section .values-list b{font-size:15px}
+ .about-section .values-list small{font-size:13px}
+ .about-section .text-link{font-size:14px}
+ .about-visual-caption{max-width:245px;padding:16px 18px}
+ .about-visual-caption span{font-size:9px}
+ .about-visual-caption b{font-size:20px}
+ .about-stamp small{font-size:8px}
+ .about-side-note{font-size:8px}
+}
