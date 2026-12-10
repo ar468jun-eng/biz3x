@@ -78,7 +78,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeServiceSlug, setActiveServiceSlug] = useState(() => window.location.pathname.match(/^\/services\/([^/]+)/)?.[1] || "");
   const [faqOpen, setFaqOpen] = useState(0);
-  const [form, setForm] = useState({ name: "", business: "", email: "", phone: "", phoneCountryCode: "+1", service: "Not sure yet", message: "", projectDetails: "", requestType: "quote", startDate: "", consultationDate: "", budget: "", website: "" });
+  const [form, setForm] = useState({ name: "", business: "", email: "", phone: "", phoneCountryCode: "+1", service: "Not sure yet", message: "", projectDetails: "", requestType: "general", startDate: "", consultationDate: "", budget: "", website: "" });
   const [submitted, setSubmitted] = useState(false);
   const [submitBusy, setSubmitBusy] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -299,7 +299,7 @@ function App() {
 
       setSubmitted(true);
       if (notificationError) setSubmitError(notificationError);
-      setForm({ name: "", business: "", email: "", phone: "", phoneCountryCode: "+1", service: "Not sure yet", message: "", projectDetails: "", requestType: "quote", startDate: "", consultationDate: "", budget: "", website: "" });
+      setForm({ name: "", business: "", email: "", phone: "", phoneCountryCode: "+1", service: "Not sure yet", message: "", projectDetails: "", requestType: "general", startDate: "", consultationDate: "", budget: "", website: "" });
     } catch (error) {
       console.error("Biz3X enquiry submission failed:", error);
       setSubmitError("We couldn't submit your enquiry. Please try again or email biz3xofficial@gmail.com.");
