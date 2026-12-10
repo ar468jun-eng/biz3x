@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import AuthModal from "./components/AuthModal.jsx";
+import { supabase } from "./lib/supabase";
 import {
   ArrowRight, ArrowUpRight, Menu, X, Check, Sparkles, Globe2,
   Code2, Megaphone, ShoppingBag, ClipboardList, BarChart3,
@@ -73,16 +75,24 @@ function App() {
   const [faqOpen, setFaqOpen] = useState(0);
   const [form, setForm] = useState({ name: "", business: "", email: "", phone: "", service: "Not sure yet", message: "" });
   const [submitted, setSubmitted] = useState(false);
+  const [authMode, setAuthMode] = useState(null);
 
   const closeMenu = () => setMenuOpen(false);
   const update = (key) => (event) => setForm((old) => ({ ...old, [key]: event.target.value }));
-  const submitEnquiry = (event) => {
+  const submitEnquiry = async (event) => {
     event.preventDefault();
-    const subject = encodeURIComponent("Biz3X website enquiry");
-    const body = encodeURIComponent(
-      `Name: ${form.name}\nBusiness: ${form.business}\nEmail: ${form.email}\nPhone: ${form.phone}\nInterested in: ${form.service}\n\nMessage:\n${form.message}`
-    );
-    window.location.href = `mailto:biz3xofficial@gmail.com?subject=${subject}&body=${body}`;
+    if (!supabase) return;
+    const { data: { user } } = await supabase.auth.getUser();
+    const { error } = await supabase.from("enquiries").insert({
+      client_id: user?.id ?? null,
+      contact_name: form.name.trim(),
+      business_name: form.business.trim() || null,
+      email: form.email.trim(),
+      phone: form.phone.trim() || null,
+      interested_services: [form.service],
+      message: form.message.trim() || null
+    });
+    if (error) { window.alert("We could not submit your enquiry. Please email biz3xofficial@gmail.com."); return; }
     setSubmitted(true);
   };
 
@@ -162,7 +172,8 @@ function App() {
         <section className="contact-section" id="contact"><div className="section-wrap contact-layout"><div className="contact-copy"><div className="eyebrow"><span className="eyebrow-line" /> YOUR NEXT STEP STARTS HERE</div><h2>Ready to grow<br /><span>your business?</span></h2><p>Let's simplify your operations, strengthen your digital presence and help your business move forward.</p><div className="contact-points"><div><Mail/><span><b>Tell us what you need</b><small>Share a little about your goals and priorities.</small></span></div><div><CalendarDays/><span><b>Let's find a way forward</b><small>We'll review your enquiry and discuss the next step.</small></span></div><div><MessageCircle/><span><b>A real conversation</b><small>Clear communication, from the first hello.</small></span></div></div></div><form className="contact-form" onSubmit={submitEnquiry}><div className="form-heading"><span>LET'S START A CONVERSATION</span><small>Tell us a little about your business.</small></div><div className="form-row"><label>Your name<input required value={form.name} onChange={update("name")} placeholder="Name" /></label><label>Business name<input value={form.business} onChange={update("business")} placeholder="Business name" /></label></div><div className="form-row"><label>Email address<input required type="email" value={form.email} onChange={update("email")} placeholder="you@company.com" /></label><label>Phone number<input value={form.phone} onChange={update("phone")} placeholder="Include country code" /></label></div><label>What can we help with?<select value={form.service} onChange={update("service")}><option>Not sure yet</option><option>Remote Business Support</option><option>Invoice Processing & Accounts Administration</option><option>Inventory & Product Management</option><option>Virtual Assistant & Back-Office Support</option><option>Data Management & Reporting</option><option>Website & Software Solutions</option><option>Digital Marketing & SEO</option><option>E-Commerce & Order Processing Support</option></select></label><label>Anything else we should know?<textarea rows="4" value={form.message} onChange={update("message")} placeholder="Tell us about your goals, challenges or project..." /></label><button className="button button-primary form-submit" type="submit">Send enquiry <ArrowRight size={18}/></button>{submitted&&<p className="form-feedback">Your email app should open with your enquiry. If it doesn't, please contact us by email.</p>}<small className="form-privacy">By submitting, you agree that Biz3X may use these details to respond to your enquiry.</small></form></div></section>
       </main>
 
-      <footer className="footer"><div className="section-wrap"><div className="footer-main"><div className="footer-brand"><a className="brand" href="#home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><p>Practical business support and digital solutions for small businesses ready to move forward.</p></div><div className="footer-links"><div><b>Explore</b><a href="#services">Services</a><a href="#industries">Industries</a><a href="#about">About Biz3X</a><a href="#insights">Insights</a></div><div><b>Get started</b><a href="#contact">Contact us</a><a href="#contact">Request a quote</a><a href="#contact">Book a consultation</a></div><div><b>Information</b><a href="#terms">Terms of service</a><a href="#privacy">Privacy policy</a><a href="#contact">Client login <span className="coming-soon">COMING SOON</span></a></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Made for businesses moving forward <i>✳</i></span><a href="#home">Back to top ↑</a></div></div></footer>
+      <footer className="footer"><div className="section-wrap"><div className="footer-main"><div className="footer-brand"><a className="brand" href="#home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><p>Practical business support and digital solutions for small businesses ready to move forward.</p></div><div className="footer-links"><div><b>Explore</b><a href="#services">Services</a><a href="#industries">Industries</a><a href="#about">About Biz3X</a><a href="#insights">Insights</a></div><div><b>Get started</b><a href="#contact">Contact us</a><a href="#contact">Request a quote</a><a href="#contact">Book a consultation</a></div><div><b>Information</b><a href="#terms">Terms of service</a><a href="#privacy">Privacy policy</a><a href="#contact"><button className="footer-auth-link" onClick={() => setAuthMode("login")}>Client login</button></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Made for businesses moving forward <i>✳</i></span><a href="#home">Back to top ↑</a></div></div></footer>
+      {authMode && <AuthModal mode={authMode} onClose={() => setAuthMode(null)} />}
       <a className="whatsapp-float" href="https://wa.me/918977944703?text=Hello%20Biz3X%20Team%2C%20I%27m%20interested%20in%20your%20services.%20I%27d%20like%20to%20know%20more." target="_blank" rel="noreferrer" aria-label="Chat with Biz3X on WhatsApp"><MessageCircle size={23}/></a>
     </div>
   );
