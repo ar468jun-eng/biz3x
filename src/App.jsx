@@ -86,34 +86,68 @@ function App() {
   useEffect(() => {
     if (!supabase) { setAuthLoading(false); return undefined; }
     let active = true;
-    const cleanAuthUrl = () => {
+
+    const removeAuthParams = () => {
       const url = new URL(window.location.href);
       const hash = new URLSearchParams(url.hash.replace(/^#/, ""));
-      const keys = ["access_token","refresh_token","expires_in","expires_at","token_type","provider_token","provider_refresh_token","error","error_description"];
-      let changed = false;
-      keys.forEach((key) => {
-        if (hash.has(key)) { hash.delete(key); changed = true; }
-        if (url.searchParams.has(key)) { url.searchParams.delete(key); changed = true; }
+      ["access_token", "refresh_token", "expires_in", "expires_at", "token_type", "provider_token", "provider_refresh_token", "error", "error_description", "code"].forEach((key) => {
+        hash.delete(key);
+        url.searchParams.delete(key);
       });
-      if (changed) {
-        const nextHash = hash.toString();
-        window.history.replaceState({}, document.title, url.pathname + url.search + (nextHash ? "#" + nextHash : ""));
-      }
+      const nextHash = hash.toString();
+      window.history.replaceState({}, document.title, url.pathname + url.search + (nextHash ? "#" + nextHash : ""));
     };
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (!active) return;
-      if (error) setProfileError("We couldn't restore your session. Please sign in again.");
-      setSession(data?.session ?? null);
-      setAuthLoading(false);
-      if (data?.session) cleanAuthUrl();
-    });
+
+    // Subscribe before processing the callback so no auth event is missed.
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!active) return;
-      setSession(nextSession);
-      if (nextSession && ["SIGNED_IN","TOKEN_REFRESHED","INITIAL_SESSION"].includes(event)) cleanAuthUrl();
-      if (event === "SIGNED_OUT") { setProfile(null); setProfileError(""); }
+      setSession(nextSession ?? null);
+      if (event === "SIGNED_OUT") {
+        setProfile(null);
+        setProfileError("");
+      }
     });
-    return () => { active = false; subscription.unsubscribe(); };
+
+    const restoreSession = async () => {
+      try {
+        const url = new URL(window.location.href);
+        const hash = new URLSearchParams(url.hash.replace(/^#/, ""));
+        const accessToken = hash.get("access_token");
+        const refreshToken = hash.get("refresh_token");
+        let sessionResult;
+
+        // Support existing Supabase implicit-flow links as well as PKCE callbacks.
+        if (accessToken && refreshToken) {
+          sessionResult = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken
+          });
+          if (!sessionResult.error) removeAuthParams();
+        } else if (url.searchParams.get("code")) {
+          sessionResult = await supabase.auth.exchangeCodeForSession(url.searchParams.get("code"));
+          if (!sessionResult.error) removeAuthParams();
+        } else {
+          sessionResult = await supabase.auth.getSession();
+        }
+
+        if (sessionResult?.error) throw sessionResult.error;
+        if (!active) return;
+        setSession(sessionResult?.data?.session ?? null);
+      } catch (error) {
+        if (!active) return;
+        console.error("Biz3X authentication callback failed:", error);
+        setProfileError(error?.message || "We couldn't complete sign-in. Please try again.");
+        setSession(null);
+      } finally {
+        if (active) setAuthLoading(false);
+      }
+    };
+
+    restoreSession();
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
