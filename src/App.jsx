@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import AuthModal from "./components/AuthModal.jsx";
 import ClientDashboard from "./components/ClientDashboard.jsx";
+import ServiceDetailPage, { servicePages } from "./ServiceDetailPage.jsx";
 import { supabase } from "./lib/supabase";
 import {
   ArrowRight, ArrowUpRight, Menu, X, Check, Sparkles, Globe2,
@@ -73,9 +74,13 @@ const process = [
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [currentPath, setCurrentPath] = useState(window.location.pathname);
+  useEffect(() => { const onPopState = () => setCurrentPath(window.location.pathname); window.addEventListener("popstate", onPopState); return () => window.removeEventListener("popstate", onPopState); }, []);
+  const navigateHome = () => { window.history.pushState({}, "", "/#services"); setCurrentPath("/"); };
   const [faqOpen, setFaqOpen] = useState(0);
   const [form, setForm] = useState({ name: "", business: "", email: "", phone: "", service: "Not sure yet", message: "" });
   const [submitted, setSubmitted] = useState(false);
+  const [emailNotice, setEmailNotice] = useState("");
   const [authMode, setAuthMode] = useState(null);
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -191,20 +196,21 @@ function App() {
   const update = (key) => (event) => setForm((old) => ({ ...old, [key]: event.target.value }));
   const submitEnquiry = async (event) => {
     event.preventDefault();
-    if (!supabase) return;
+    if (!supabase) { window.alert("The enquiry service is temporarily unavailable. Please email biz3xofficial@gmail.com."); return; }
     const { data: { user } } = await supabase.auth.getUser();
-    const { error } = await supabase.from("enquiries").insert({
-      client_id: user?.id ?? null,
-      contact_name: form.name.trim(),
-      business_name: form.business.trim() || null,
-      email: form.email.trim(),
-      phone: form.phone.trim() || null,
-      interested_services: [form.service],
-      message: form.message.trim() || null
-    });
-    if (error) { window.alert("We could not submit your enquiry. Please email biz3xofficial@gmail.com."); return; }
-    setSubmitted(true);
+    const enquiry = { client_id: user?.id ?? null, contact_name: form.name.trim(), business_name: form.business.trim() || null, email: form.email.trim(), phone: form.phone.trim() || null, interested_services: [form.service], message: form.message.trim() || null };
+    const { error } = await supabase.from("enquiries").insert(enquiry);
+    if (error) { console.error("Biz3X enquiry save failed:", error); window.alert("We could not save your enquiry. Please try again or email biz3xofficial@gmail.com."); return; }
+    setSubmitted(true); setEmailNotice("Your enquiry is saved. Sending an email notification…");
+    try {
+      const response = await fetch("https://formsubmit.co/ajax/biz3xofficial@gmail.com", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify({ _subject: "New Biz3X website enquiry", _template: "table", _replyto: enquiry.email, name: enquiry.contact_name, business: enquiry.business_name || "Not provided", email: enquiry.email, phone: enquiry.phone || "Not provided", service: form.service, message: enquiry.message || "No additional message" }) });
+      const result = await response.json();
+      if (!response.ok || String(result.success) !== "true") throw new Error(result.message || "FormSubmit did not accept the notification.");
+      setEmailNotice("Your enquiry has been saved and the Biz3X team has been notified by email.");
+    } catch (notificationError) { console.error("Biz3X email notification failed:", notificationError); setEmailNotice("Your enquiry is safely saved in Biz3X. The email notification could not be sent, but your submission is in the Owner Module."); }
   };
+
+  const activeService = servicePages.find((item) => currentPath === `/services/${item.slug}`);
 
   const faqs = [
     ["What does Biz3X help with?", "We bring remote business support and digital solutions together—from administration and reporting to websites, marketing and e-commerce operations."],
@@ -230,6 +236,8 @@ function App() {
       </>
     );
   }
+
+  if (activeService) return <ServiceDetailPage service={activeService} onBack={navigateHome} />;
 
   return (
     <div className="site-shell">
@@ -278,11 +286,11 @@ function App() {
 
         <section className="section section-wrap" id="services">
           <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> WHAT WE BRING TO THE TABLE</div><h2>Good businesses need<br /><span>good systems.</span></h2></div><p>From the work behind the scenes to the experience customers see, we connect the pieces that help your business run better.</p></div>
-          <div className="service-category"><div className="category-heading"><span className="category-icon"><Layers /></span><div><small>01 / THE FOUNDATION</small><h3>Remote Business Support</h3></div><p>More order behind the scenes.<br />More time for what matters.</p></div>
-            <div className="service-grid">{services.slice(0,4).map((s) => <article className="service-card" key={s.number}><div className="service-card-top"><span>{s.number}</span><s.icon size={22} strokeWidth={1.6} /></div><h4>{s.title}</h4><p>{s.text}</p><a href="#contact" aria-label={`Ask about ${s.title}`}>Discuss this service <ArrowUpRight size={16} /></a></article>)}</div>
+          <div className="service-category"><div className="category-heading"><span className="category-icon"><Layers /></span><div><h3>Remote Business Support</h3></div><p>More order behind the scenes.<br />More time for what matters.</p></div>
+            <div className="service-grid">{services.slice(0,4).map((s) => <article className="service-card" key={s.number}><div className="service-card-top"><s.icon size={22} strokeWidth={1.6} /></div><h4>{s.title}</h4><p>{s.text}</p><a href={`/services/${servicePages.find((page) => page.title === s.title)?.slug}`} aria-label={`Learn about ${s.title}`}>Explore this service <ArrowUpRight size={16} /></a></article>)}</div>
           </div>
-          <div className="service-category digital-category"><div className="category-heading"><span className="category-icon cyan-icon"><Sparkles /></span><div><small>02 / THE NEXT STEP</small><h3>Digital Solutions</h3></div><p>Stronger online experiences.<br />Smarter ways to scale.</p></div>
-            <div className="service-grid three-grid">{services.slice(4).map((s) => <article className="service-card" key={s.number}><div className="service-card-top"><span>{s.number}</span><s.icon size={22} strokeWidth={1.6} /></div><h4>{s.title}</h4><p>{s.text}</p><a href="#contact" aria-label={`Ask about ${s.title}`}>Discuss this service <ArrowUpRight size={16} /></a></article>)}</div>
+          <div className="service-category digital-category"><div className="category-heading"><span className="category-icon cyan-icon"><Sparkles /></span><div><h3>Digital Solutions</h3></div><p>Stronger online experiences.<br />Smarter ways to scale.</p></div>
+            <div className="service-grid three-grid">{services.slice(4).map((s) => <article className="service-card" key={s.number}><div className="service-card-top"><s.icon size={22} strokeWidth={1.6} /></div><h4>{s.title}</h4><p>{s.text}</p><a href={`/services/${servicePages.find((page) => page.title === s.title)?.slug}`} aria-label={`Learn about ${s.title}`}>Explore this service <ArrowUpRight size={16} /></a></article>)}</div>
           </div>
           <p className="service-note">Our support is tailored to your goals, priorities and agreed scope. Accounting administration is limited to structured record entry and organization; it is not licensed public accounting, statutory auditing, legal advice or tax advisory work.</p>
         </section>
@@ -318,7 +326,7 @@ function App() {
 
         <section className="insights-banner"><div className="section-wrap insights-inner"><div><div className="eyebrow"><span className="eyebrow-line" /> IDEAS THAT MOVE BUSINESS FORWARD</div><h2>Fresh thinking for<br /><span>your next big step.</span></h2><p>Practical perspectives on business operations, digital marketing, e-commerce and sustainable growth.</p></div><div className="insights-placeholder"><div className="insights-orb"><Search size={32}/></div><span>INSIGHTS & RESOURCES</span><small>Useful ideas. Clear next steps.</small><a href="#contact">Get in touch for updates <ArrowUpRight size={15}/></a></div></div></section>
 
-        <section className="contact-section" id="contact"><div className="section-wrap contact-layout"><div className="contact-copy"><div className="eyebrow"><span className="eyebrow-line" /> YOUR NEXT STEP STARTS HERE</div><h2>Ready to grow<br /><span>your business?</span></h2><p>Let's simplify your operations, strengthen your digital presence and help your business move forward.</p><div className="contact-points"><div><Mail/><span><b>Tell us what you need</b><small>Share a little about your goals and priorities.</small></span></div><div><CalendarDays/><span><b>Let's find a way forward</b><small>We'll review your enquiry and discuss the next step.</small></span></div><div><MessageCircle/><span><b>A real conversation</b><small>Clear communication, from the first hello.</small></span></div></div></div><form className="contact-form" onSubmit={submitEnquiry}><div className="form-heading"><span>LET'S START A CONVERSATION</span><small>Tell us a little about your business.</small></div><div className="form-row"><label>Your name<input required value={form.name} onChange={update("name")} placeholder="Name" /></label><label>Business name<input value={form.business} onChange={update("business")} placeholder="Business name" /></label></div><div className="form-row"><label>Email address<input required type="email" value={form.email} onChange={update("email")} placeholder="you@company.com" /></label><label>Phone number<input value={form.phone} onChange={update("phone")} placeholder="Include country code" /></label></div><label>What can we help with?<select value={form.service} onChange={update("service")}><option>Not sure yet</option><option>Remote Business Support</option><option>Invoice Processing & Accounts Administration</option><option>Inventory & Product Management</option><option>Virtual Assistant & Back-Office Support</option><option>Data Management & Reporting</option><option>Website & Software Solutions</option><option>Digital Marketing & SEO</option><option>E-Commerce & Order Processing Support</option></select></label><label>Anything else we should know?<textarea rows="4" value={form.message} onChange={update("message")} placeholder="Tell us about your goals, challenges or project..." /></label><button className="button button-primary form-submit" type="submit">Send enquiry <ArrowRight size={18}/></button>{submitted&&<p className="form-feedback">Your email app should open with your enquiry. If it doesn't, please contact us by email.</p>}<small className="form-privacy">By submitting, you agree that Biz3X may use these details to respond to your enquiry.</small></form></div></section>
+        <section className="contact-section" id="contact"><div className="section-wrap contact-layout"><div className="contact-copy"><div className="eyebrow"><span className="eyebrow-line" /> YOUR NEXT STEP STARTS HERE</div><h2>Ready to grow<br /><span>your business?</span></h2><p>Let's simplify your operations, strengthen your digital presence and help your business move forward.</p><div className="contact-points"><div><Mail/><span><b>Tell us what you need</b><small>Share a little about your goals and priorities.</small></span></div><div><CalendarDays/><span><b>Let's find a way forward</b><small>We'll review your enquiry and discuss the next step.</small></span></div><div><MessageCircle/><span><b>A real conversation</b><small>Clear communication, from the first hello.</small></span></div></div></div><form className="contact-form" onSubmit={submitEnquiry}><div className="form-heading"><span>LET'S START A CONVERSATION</span><small>Tell us a little about your business.</small></div><div className="form-row"><label>Your name<input required value={form.name} onChange={update("name")} placeholder="Name" /></label><label>Business name<input value={form.business} onChange={update("business")} placeholder="Business name" /></label></div><div className="form-row"><label>Email address<input required type="email" value={form.email} onChange={update("email")} placeholder="you@company.com" /></label><label>Phone number<input value={form.phone} onChange={update("phone")} placeholder="Include country code" /></label></div><label>What can we help with?<select value={form.service} onChange={update("service")}><option>Not sure yet</option><option>Remote Business Support</option><option>Invoice Processing & Accounts Administration</option><option>Inventory & Product Management</option><option>Virtual Assistant & Back-Office Support</option><option>Data Management & Reporting</option><option>Website & Software Solutions</option><option>Digital Marketing & SEO</option><option>E-Commerce & Order Processing Support</option></select></label><label>Anything else we should know?<textarea rows="4" value={form.message} onChange={update("message")} placeholder="Tell us about your goals, challenges or project..." /></label><button className="button button-primary form-submit" type="submit">Send enquiry <ArrowRight size={18}/></button>{submitted&&<p className="form-feedback" role="status">{emailNotice || "Your enquiry has been saved."}</p>}<small className="form-privacy">By submitting, you agree that Biz3X may use these details to respond to your enquiry.</small></form></div></section>
       </main>
 
       <footer className="footer"><div className="section-wrap"><div className="footer-main"><div className="footer-brand"><a className="brand" href="#home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><p>Practical business support and digital solutions for small businesses ready to move forward.</p></div><div className="footer-links"><div><b>Explore</b><a href="#services">Services</a><a href="#industries">Industries</a><a href="#about">About Biz3X</a><a href="#insights">Insights</a></div><div><b>Get started</b><a href="#contact">Contact us</a><a href="#contact">Request a quote</a><a href="#contact">Book a consultation</a></div><div><b>Information</b><a href="#terms">Terms of service</a><a href="#privacy">Privacy policy</a><button className="footer-auth-link" type="button" onClick={() => setAuthMode("login")}>Client login <ArrowUpRight size={14} /></button></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Made for businesses moving forward <i>✳</i></span><a href="#home">Back to top ↑</a></div></div></footer>
