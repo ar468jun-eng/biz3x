@@ -284,7 +284,7 @@ function App() {
         </a>
         <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X /> : <Menu />}</button>
         <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          {[["Services", "#services"], ["Industries", "#industries"], ["About", "#about"], ["Insights", "#insights"], ["Contact", "#contact"]].map(([label, href]) => <a key={label} href={href} onClick={closeMenu}>{label}</a>)}
+          {[["Services", "#services"], ["Industries", "#industries"], ["Our Work", "#work"], ["About", "#about"], ["Insights", "#insights"], ["Contact", "#contact"]].map(([label, href]) => <a key={label} href={href} onClick={closeMenu}>{label}</a>)}
           <button className="nav-cta" type="button" onClick={() => { closeMenu(); setAuthMode("login"); }}>Client login <ArrowUpRight size={16} /></button><a className="nav-cta" href="#contact" onClick={closeMenu}>Let's talk <ArrowUpRight size={16} /></a>
         </nav>
       </header>
@@ -331,6 +331,28 @@ function App() {
         </section>
 
         <section className="industries-section" id="industries"><div className="section-wrap"><div className="section-heading light-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> WHO WE HELP</div><h2>Built around the way<br /><span>your business works.</span></h2></div><p>Every industry has its own moving parts. We bring practical support that fits the day-to-day realities of your business.</p></div><div className="industry-grid">{industries.map(([name, desc], i) => <a href="#contact" className="industry-card" key={name}><span className="industry-index">0{i+1}</span><h3>{name}</h3><p>{desc}</p><span className="industry-link">Explore support <ArrowUpRight size={16} /></span></a>)}</div><p className="industry-disclaimer">Industry examples describe the types of operational support we offer. They do not imply regulatory licensing, government endorsement or legal compliance representation in regulated sectors.</p></div></section>
+
+        <section className="section section-wrap work-section" id="work">
+          <div className="section-heading">
+            <div><div className="eyebrow"><span className="eyebrow-line" /> SELECTED PROJECTS & SOLUTIONS</div><h2>Ideas turned into<br /><span>real-world experiences.</span></h2></div>
+            <p>From business websites to purpose-built applications, we bring practical ideas to life with thoughtful design and dependable execution.</p>
+          </div>
+          <div className="work-grid">
+            <article className="work-card work-vasati">
+              <div className="work-art"><div className="work-browser"><span /><span /><span /><div className="work-art-title">VASATI<br/><b>GROUP</b></div><small>Spaces shaped around you</small></div><span className="work-art-tag">WEBSITE EXPERIENCE</span></div>
+              <div className="work-card-copy"><div className="work-meta"><span>WEBSITE DEVELOPMENT</span><span>01 / 03</span></div><h3>Vasati Group</h3><p>Website developed and operated by Biz3X, bringing the group's digital presence together in a clear, considered experience.</p><div className="work-foot"><span>Development · Website operations</span><a href="https://www.vasatigroup.in/" target="_blank" rel="noreferrer">Visit website <ArrowUpRight size={16}/></a></div></div>
+            </article>
+            <article className="work-card work-wages">
+              <div className="work-art"><div className="wages-window"><div className="wages-sidebar"><i/><i/><i/><i/></div><div className="wages-content"><small>BUSINESS OVERVIEW</small><b>Business & Wages</b><div className="wages-stats"><i/><i/><i/></div><div className="wages-chart"/></div></div><span className="work-art-tag">BUSINESS APPLICATION</span></div>
+              <div className="work-card-copy"><div className="work-meta"><span>APPLICATION DESIGN</span><span>02 / 03</span></div><h3>Business & Wages</h3><p>A business management application designed by Biz3X, with a focus on bringing workforce and business workflows into one digital experience.</p><div className="work-foot"><span>Product design · Application experience</span><a href="https://business-wages.ai.studio/#/landing" target="_blank" rel="noreferrer">Explore application <ArrowUpRight size={16}/></a></div></div>
+            </article>
+            <article className="work-card work-retail">
+              <div className="work-art"><div className="retail-panel"><div className="retail-mark">M</div><b>RETAIL<br/>OPERATIONS</b><small>PRODUCTS · PEOPLE · PERFORMANCE</small></div><span className="work-art-tag">INDUSTRY SOLUTION</span></div>
+              <div className="work-card-copy"><div className="work-meta"><span>RETAIL OPERATIONS</span><span>03 / 03</span></div><h3>Meg’s Wine & Spirits</h3><p>A retail-sector solutions showcase exploring how digital presence, product administration and back-office support can work together.</p><div className="work-foot"><span>Industry concept · Retail support</span><a href="#contact">Discuss a similar solution <ArrowUpRight size={16}/></a></div></div>
+            </article>
+          </div>
+          <p className="work-note">Project descriptions reflect the scope identified for each example. The Meg’s Wine & Spirits panel is an industry solutions showcase, not a claim of a completed client engagement.</p>
+        </section>
 
         <section className="section section-wrap about-section" id="about">
           <div className="about-story-visual">
