@@ -52,8 +52,8 @@ export default function AuthModal({ mode = "login", onClose }) {
           await supabase.auth.signOut();
           throw new Error("This account is not active. Please contact Biz3X support.");
         }
-        setMessage("Signed in successfully. Your secure client workspace is being prepared.");
-        // The authenticated portal will be added in the next phase.
+        setMessage("Signed in successfully. Opening your Biz3X workspace…");
+        onClose();
       }
     } catch (error) {
       setMessage(error.message || "Something went wrong. Please try again.");
