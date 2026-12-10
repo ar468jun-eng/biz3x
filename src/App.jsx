@@ -246,6 +246,7 @@ function App() {
         </nav>
       </header>
 
+      {profileError && <div role="alert" style={{maxWidth:1000,margin:"12px auto",padding:"14px 18px",border:"1px solid #e7a5a5",borderRadius:12,color:"#8b1e1e",background:"#fff5f5"}}><strong>Sign-in could not be completed.</strong> {profileError} Please click Client login and try again.</div>}
       <main>
         <section className="hero section-wrap" id="home">
           <div className="hero-copy">
