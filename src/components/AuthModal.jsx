@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { supabase } from "../lib/supabase";
+import "./auth.css";
 
 export default function AuthModal({ mode = "login", onClose }) {
   const [view, setView] = useState(mode);
