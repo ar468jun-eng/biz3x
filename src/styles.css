@@ -391,3 +391,40 @@ body{font-family:"DM Sans",sans-serif;background:#f7f7f1;color:#20251f}
  .form-row{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+
+/* BIZ3X TYPOGRAPHY SYSTEM — expressive editorial display + polished UI */
+:root{
+  --font-display:"Syne",sans-serif;
+  --font-body:"Plus Jakarta Sans","DM Sans",sans-serif;
+}
+html,body{font-family:var(--font-body);font-optical-sizing:auto;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,h4,h5,h6,
+.hero h1,.section-heading h2,.about-copy h2,.faq-intro h2,
+.insights-inner h2,.contact-copy h2,.category-heading h3,
+.service-card h4,.industry-card h3,.process-card h3,
+.brand-copy strong,.chart-label{
+ font-family:var(--font-display);font-feature-settings:"ss01" on;
+}
+.hero h1{font-size:clamp(68px,7.8vw,112px);font-weight:700;line-height:.91;letter-spacing:-.085em}
+.section-heading h2,.about-copy h2,.faq-intro h2,.insights-inner h2,.contact-copy h2{
+ font-size:clamp(48px,5.6vw,80px);font-weight:650;line-height:.96;letter-spacing:-.075em;
+}
+.category-heading h3{font-size:clamp(25px,2.6vw,34px);font-weight:650;letter-spacing:-.055em}
+.service-card h4,.industry-card h3,.process-card h3{font-weight:650;letter-spacing:-.045em}
+.hero-lede,.section-heading>p,.service-card p,.industry-card p,
+.about-copy>p,.process-card p,.faq-item p,.contact-copy>p{
+ font-family:var(--font-body);letter-spacing:-.018em;
+}
+.nav,.button,.text-link,.announcement,.eyebrow,.service-card a,
+.industry-link,.form-heading,.contact-form label,.footer{
+ font-family:var(--font-body);letter-spacing:-.015em;
+}
+.brand-copy strong{font-size:24px;font-weight:800;letter-spacing:-.07em}
+.chart-label{font-weight:650;letter-spacing:-.045em}
+@media(max-width:700px){
+ .hero h1{font-size:clamp(58px,14.5vw,82px);letter-spacing:-.08em}
+ .section-heading h2,.about-copy h2,.faq-intro h2,.insights-inner h2,.contact-copy h2{
+  font-size:clamp(43px,11vw,60px);letter-spacing:-.07em;
+ }
+}
