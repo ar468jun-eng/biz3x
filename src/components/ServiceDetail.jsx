@@ -4,6 +4,8 @@ import { countries } from "../data/countries.js";
 
 const details = {
   "01": {
+    image: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=2000&q=88",
+    imageAlt: "Invoice processing and finance administration workspace",
     intro: "Clear, dependable invoice administration that helps you keep supplier records organized and gives your team a more reliable view of what needs attention.",
     overview: "We support the administrative side of your accounts payable workflow. From capturing invoice information to organizing supporting documents and matching invoices against purchase orders, we help make routine finance administration more consistent.",
     deliverables: ["Supplier invoice data entry and indexing", "Purchase-order and delivery-document matching support", "Expense categorization using your existing chart or rules", "Accounts payable trackers and due-date visibility", "Duplicate checks and missing-information flags", "Organized digital folders and periodic status reports"],
@@ -11,6 +13,8 @@ const details = {
     boundary: "Biz3X provides administrative processing and record organization—not statutory accounting, tax advice, audit, payment authorization or regulated financial services."
   },
   "02": {
+    image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=2000&q=88",
+    imageAlt: "Organized warehouse inventory and product storage",
     intro: "Better product information and stock visibility, with practical support for the catalogues, supplier lists and inventory records your team relies on.",
     overview: "We help maintain accurate, consistent product and inventory information across spreadsheets, POS tools and e-commerce platforms. The workflow is shaped around your existing systems and the way your products move.",
     deliverables: ["SKU and product master creation or cleanup", "Product descriptions, attributes and category organization", "Supplier price-list entry and comparison support", "Stock movement and replenishment trackers", "Catalogue uploads and routine listing updates", "Inventory summaries and exception reports"],
@@ -18,6 +22,8 @@ const details = {
     boundary: "Inventory updates depend on the source records and system access you authorize. Physical stock counts and independent verification are scoped separately."
   },
   "03": {
+    image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=2000&q=88",
+    imageAlt: "Remote team collaborating on business operations",
     intro: "A reliable extra pair of hands for the daily coordination tasks that compete with your time and attention.",
     overview: "We provide remote administrative assistance built around agreed priorities. Work can be scheduled as recurring support or arranged for a defined project, with clear task lists and communication routines.",
     deliverables: ["Inbox sorting, drafting and follow-up tracking", "Calendar coordination and appointment scheduling", "Vendor and customer follow-up administration", "Document formatting, filing and data entry", "Research and preparation of routine summaries", "Recurring task lists and weekly activity updates"],
@@ -25,6 +31,8 @@ const details = {
     boundary: "We work within permissions and instructions you provide. Sensitive approvals, financial transactions and legally binding decisions remain with your authorized team."
   },
   "04": {
+    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=2000&q=88",
+    imageAlt: "Business data analytics dashboard on a screen",
     intro: "Turn scattered spreadsheets and operational records into structured information your team can understand and act on.",
     overview: "We clean, organize and consolidate business data, then prepare practical trackers and reports around the questions you need answered. We focus on clarity, consistency and repeatable reporting.",
     deliverables: ["Spreadsheet cleanup, formatting and deduplication", "Data consolidation from agreed source files", "Operational trackers and reusable templates", "Sales, stock, expense or activity summaries", "Dashboard preparation and KPI visualization", "Scheduled reporting packs and data-quality checks"],
@@ -32,6 +40,8 @@ const details = {
     boundary: "Reports are based on the completeness and accuracy of source data supplied. We do not provide statutory audit, assurance or regulated financial advice."
   },
   "05": {
+    image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=2000&q=88",
+    imageAlt: "Web developer workspace with code on a laptop",
     intro: "Build a digital presence and practical business software that make it easier for customers to engage with you and for your team to get work done.",
     overview: "Biz3X plans, designs and develops websites and web-based tools around your business goals. We begin by understanding your audience, workflows and required features, then shape the right solution—from a focused landing page to a multi-page website, e-commerce storefront, customer portal or internal business application. The agreed scope covers the design, development, testing and handover needed for a usable launch.",
     deliverables: [
@@ -48,6 +58,8 @@ const details = {
     boundary: "The proposal will specify pages, features, user roles, integrations, hosting, domain costs, third-party subscriptions, data migration, maintenance and support. Paid services and external platform charges are separate unless expressly included. No feature is treated as included until it is documented in the agreed scope."
   },
   "06": {
+    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=2000&q=88",
+    imageAlt: "Digital marketing analytics and performance dashboard",
     intro: "Make your business easier to find, clearer to understand and more consistent across the digital channels your customers use.",
     overview: "Biz3X helps organize digital marketing around your audience, location and business objectives. We can strengthen the foundations of your website, improve local-search information, plan useful content and coordinate social or paid campaigns. Activities are agreed in advance and reported transparently, with an emphasis on sustainable visibility rather than unrealistic ranking or sales promises.",
     deliverables: [
@@ -64,6 +76,8 @@ const details = {
     boundary: "Advertising budgets, platform subscriptions, premium tools, photography, video and specialist creative production are quoted separately where applicable. Search rankings, reach, leads, sales and advertising performance depend on factors outside Biz3X's control and are not guaranteed. Client approval is required for campaign spend and published claims."
   },
   "07": {
+    image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=2000&q=88",
+    imageAlt: "E-commerce checkout and online order payment",
     intro: "Keep your online store organized and customers informed with dependable remote support for catalogue, order and fulfilment administration.",
     overview: "Biz3X supports the day-to-day operational tasks behind online selling. We can maintain product information, coordinate catalogue changes, monitor order queues, track exceptions and help keep customer communications moving. Work is carried out within the permissions and procedures agreed with you, using your existing e-commerce platform, marketplace and fulfilment partners.",
     deliverables: [
@@ -102,6 +116,7 @@ export default function ServiceDetail({ service, onBack, form, update, onSubmit,
           <div className="eyebrow"><span className="eyebrow-line"/> SERVICE {service.number} / BIZ3X SOLUTIONS</div>
           <div className="service-detail-title-row"><div><h1>{service.title}</h1><p>{detail.intro}</p></div><span className="service-detail-icon"><service.icon size={34}/></span></div>
           <div className="service-detail-cta"><button className="button button-primary" type="button" onClick={() => scrollToForm("quote")}>Request a quotation <ArrowRight size={17}/></button><button className="button button-secondary" type="button" onClick={() => scrollToForm("consultation")}>Book a consultation <CalendarDays size={17}/></button></div>
+          <figure className="service-hero-image"><img src={detail.image} alt={detail.imageAlt} loading="eager" fetchPriority="high" decoding="async"/><figcaption>{service.title} · Biz3X remote business support</figcaption></figure>
           <div className="service-detail-meta"><span>TAILORED TO YOUR BUSINESS</span><span>FLEXIBLE SCOPE</span><span>REMOTE-FIRST SUPPORT</span></div>
         </section>
 
