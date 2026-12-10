@@ -138,6 +138,13 @@ function App() {
         console.error("Biz3X authentication callback failed:", error);
         setProfileError(error?.message || "We couldn't complete sign-in. Please try again.");
         setSession(null);
+        // A failed PKCE exchange cannot reuse the same one-time code.
+        if (new URL(window.location.href).searchParams.has("code")) {
+          const clean = new URL(window.location.href);
+          clean.searchParams.delete("code");
+          window.history.replaceState({}, document.title, clean.pathname + clean.search + clean.hash);
+        }
+        setAuthMode("login");
       } finally {
         if (active) setAuthLoading(false);
       }
