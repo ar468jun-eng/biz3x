@@ -32,25 +32,52 @@ const details = {
     boundary: "Reports are based on the completeness and accuracy of source data supplied. We do not provide statutory audit, assurance or regulated financial advice."
   },
   "05": {
-    intro: "A practical digital foundation—from a professional website to custom software that fits the way your business actually operates.",
-    overview: "We plan, design and develop digital experiences around your goals. Depending on scope, this can mean a new website, a customer portal, an internal dashboard, a workflow tool or an integration between systems.",
-    deliverables: ["Business websites and landing pages", "E-commerce storefronts and catalogue experiences", "Custom web applications and client portals", "Internal dashboards and reporting interfaces", "Workflow automation and system integrations", "Ongoing maintenance, improvements and technical support"],
-    fit: "Businesses that need a stronger online presence or software shaped around a specific operational process.",
-    boundary: "Features, integrations, hosting, third-party subscriptions, support levels and handover documentation are agreed in the project quotation."
+    intro: "Build a digital presence and practical business software that make it easier for customers to engage with you and for your team to get work done.",
+    overview: "Biz3X plans, designs and develops websites and web-based tools around your business goals. We begin by understanding your audience, workflows and required features, then shape the right solution—from a focused landing page to a multi-page website, e-commerce storefront, customer portal or internal business application. The agreed scope covers the design, development, testing and handover needed for a usable launch.",
+    deliverables: [
+      "Discovery, requirements mapping and website or application planning",
+      "Responsive corporate websites, service websites and conversion-focused landing pages",
+      "E-commerce storefronts, product catalogue layouts and enquiry or checkout journeys",
+      "Custom web applications, customer portals and role-based business interfaces",
+      "Operational dashboards, reporting screens and data-entry workflows",
+      "Forms, notifications, API connections and third-party system integrations",
+      "Cross-device testing, launch support, documentation and handover",
+      "Ongoing maintenance, content updates and agreed technical improvements"
+    ],
+    fit: "Start-ups, professional service firms, retailers and growing businesses that need a credible online presence, a better customer journey or software tailored to an internal process.",
+    boundary: "The proposal will specify pages, features, user roles, integrations, hosting, domain costs, third-party subscriptions, data migration, maintenance and support. Paid services and external platform charges are separate unless expressly included. No feature is treated as included until it is documented in the agreed scope."
   },
   "06": {
-    intro: "A consistent digital presence that helps the right customers discover your business and understand what you offer.",
-    overview: "We help plan and manage practical digital marketing activities. The mix is tailored to your audience, location, capacity and goals—without promising artificial rankings or guaranteed advertising outcomes.",
-    deliverables: ["SEO foundations and on-page content improvements", "Local search and Google Business Profile support", "Social media planning, publishing and coordination", "Website content and campaign landing pages", "Paid campaign setup and performance reporting support", "Content calendars and monthly activity summaries"],
-    fit: "Local businesses and growing brands that want a more organized, consistent approach to digital visibility.",
-    boundary: "Advertising spend, platform subscriptions, photography and specialist production are quoted separately where applicable. Search and campaign outcomes are not guaranteed."
+    intro: "Make your business easier to find, clearer to understand and more consistent across the digital channels your customers use.",
+    overview: "Biz3X helps organize digital marketing around your audience, location and business objectives. We can strengthen the foundations of your website, improve local-search information, plan useful content and coordinate social or paid campaigns. Activities are agreed in advance and reported transparently, with an emphasis on sustainable visibility rather than unrealistic ranking or sales promises.",
+    deliverables: [
+      "Initial digital presence review and practical priority recommendations",
+      "SEO foundations, keyword research and on-page content recommendations",
+      "Page titles, meta descriptions, heading structure and internal-link improvements",
+      "Local SEO support and Google Business Profile updates",
+      "Website content planning, service-page copy and campaign landing-page support",
+      "Social media calendars, post copy, publishing coordination and profile upkeep",
+      "Paid search or social campaign setup and monitoring support",
+      "Performance summaries covering agreed activity and available platform metrics"
+    ],
+    fit: "Local service providers, independent retailers, professional firms and growing brands that want a more consistent online presence and a structured approach to customer discovery.",
+    boundary: "Advertising budgets, platform subscriptions, premium tools, photography, video and specialist creative production are quoted separately where applicable. Search rankings, reach, leads, sales and advertising performance depend on factors outside Biz3X's control and are not guaranteed. Client approval is required for campaign spend and published claims."
   },
   "07": {
-    intro: "Keep the moving parts of your online store organized—from product listings and order monitoring to customer and fulfilment coordination.",
-    overview: "We support the operational work that keeps e-commerce orders moving. We can assist with catalogue upkeep, order status administration and coordination across your existing store, marketplace and fulfilment workflows.",
-    deliverables: ["Product listing creation and catalogue maintenance", "Price, description and availability updates", "Order monitoring and exception tracking", "Customer enquiry and order-status administration", "Returns and fulfilment coordination support", "Daily or weekly store activity reports"],
-    fit: "Online retailers and multi-channel sellers who need help maintaining store operations as order volumes grow.",
-    boundary: "Refunds, payment handling, account ownership and fulfilment decisions remain under your control unless a specific authorized workflow is agreed."
+    intro: "Keep your online store organized and customers informed with dependable remote support for catalogue, order and fulfilment administration.",
+    overview: "Biz3X supports the day-to-day operational tasks behind online selling. We can maintain product information, coordinate catalogue changes, monitor order queues, track exceptions and help keep customer communications moving. Work is carried out within the permissions and procedures agreed with you, using your existing e-commerce platform, marketplace and fulfilment partners.",
+    deliverables: [
+      "Product listing creation, editing and catalogue maintenance",
+      "Product titles, descriptions, attributes, variants and image coordination",
+      "Price, promotion and availability updates based on approved source information",
+      "Order queue monitoring and order-status record maintenance",
+      "Exception tracking for delayed, incomplete or flagged orders",
+      "Customer enquiry and order-status response administration using approved templates",
+      "Returns, cancellations and fulfilment-partner coordination support",
+      "Daily or weekly order, listing and store-activity summaries"
+    ],
+    fit: "Independent online stores, marketplace sellers and multi-channel retailers that need reliable administrative capacity as their product range or order volume grows.",
+    boundary: "The client retains ownership and control of store and marketplace accounts, pricing decisions, refunds, payment processing, customer-data permissions and fulfilment approvals. Biz3X performs only the tasks and system actions explicitly authorized in the agreed scope; inventory accuracy depends on the source data and integrations provided."
   }
 };
 
