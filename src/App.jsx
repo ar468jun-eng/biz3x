@@ -4,7 +4,7 @@ import ClientDashboard from "./components/ClientDashboard.jsx";
 import { supabase } from "./lib/supabase";
 import { buildEnquiryPayload, validateEnquiry } from "./lib/validation.js";
 import {
-  ArrowRight, ArrowUpRight, Menu, X, Check, Sparkles, Globe2,
+  ArrowRight, ArrowUpRight, Menu, X, Check, Sparkles, Globe2, Briefcase, Store,
   Code2, Megaphone, ShoppingBag, ClipboardList, BarChart3,
   Boxes, Headphones, Search, Zap, ShieldCheck, Target, Layers,
   ChevronDown, Mail, MessageCircle, CalendarDays
@@ -305,7 +305,7 @@ function App() {
             <div className="hero-visual-glow"/>
             <div className="hero-visual-brand"><span className="hero-brand-mark">Biz<span>3X</span></span><small>Business Growth. Simplified.</small></div>
             <div className="hero-floating-services">
-              <div><BriefcaseBusiness/><span>Business Operations</span></div>
+              <div><Briefcase/><span>Business Operations</span></div>
               <div><Megaphone/><span>Digital Growth</span></div>
               <div><Code2/><span>Technology Solutions</span></div>
               <div><Store/><span>Retail Operations</span></div>
@@ -319,7 +319,7 @@ function App() {
           <div className="showcase-heading"><span className="blue-rule"/><h2>Our Services</h2><span className="blue-rule"/></div>
           <p className="showcase-subtitle">End-to-end business support and digital solutions tailored to your needs.</p>
           <div className="showcase-service-grid">
-            <a href="#contact" className="showcase-service service-blue"><BriefcaseBusiness/><h3>Business Operations</h3><p>Back-office support, invoicing, administration & virtual assistance.</p></a>
+            <a href="#contact" className="showcase-service service-blue"><Briefcase/><h3>Business Operations</h3><p>Back-office support, invoicing, administration & virtual assistance.</p></a>
             <a href="#contact" className="showcase-service service-purple"><Megaphone/><h3>Digital Growth</h3><p>Social media, SEO, content and online brand presence.</p></a>
             <a href="#contact" className="showcase-service service-green"><Code2/><h3>Technology Solutions</h3><p>Websites, business applications, dashboards and automation.</p></a>
             <a href="#contact" className="showcase-service service-orange"><Store/><h3>Retail Operations</h3><p>Inventory, POS support, product management & reporting.</p></a>
