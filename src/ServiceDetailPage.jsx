@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { supabase } from "./lib/supabase";
 import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, ChevronDown, Mail, MessageCircle } from "lucide-react";
 
 export const servicePages = [
@@ -239,6 +240,7 @@ export default function ServiceDetailPage({ service, onBack }) {
   const [requestType, setRequestType] = useState("Quote");
   const [form, setForm] = useState({ name:"", business:"", email:"", phone:"", message:"" });
   const [sent, setSent] = useState(false);
+  const [emailNotice, setEmailNotice] = useState("");
   useEffect(() => {
     document.title = service.seoTitle;
     const canonical = document.querySelector('link[rel="canonical"]');
@@ -259,12 +261,20 @@ export default function ServiceDetailPage({ service, onBack }) {
     return () => { document.title="Biz3X | Business Support Services & Digital Solutions"; if(schema) schema.remove(); };
   }, [service]);
   const update = (key) => (event) => setForm(old=>({...old,[key]:event.target.value}));
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
-    const subject = encodeURIComponent(`${requestType} request — ${service.title}`);
-    const body = encodeURIComponent(`Service: ${service.title}\nRequest type: ${requestType}\nName: ${form.name}\nBusiness: ${form.business}\nEmail: ${form.email}\nPhone: ${form.phone}\nRequirements: ${form.message}`);
-    window.location.href = `mailto:biz3xofficial@gmail.com?subject=${subject}&body=${body}`;
-    setSent(true);
+    if (!supabase) { setEmailNotice("The enquiry service is temporarily unavailable. Please email biz3xofficial@gmail.com."); return; }
+    const { data: { user } } = await supabase.auth.getUser();
+    const enquiry = { client_id: user?.id ?? null, contact_name: form.name.trim(), business_name: form.business.trim() || null, email: form.email.trim(), phone: form.phone.trim() || null, interested_services: [service.title], message: ("Request type: " + requestType + ". " + form.message.trim()).trim() };
+    const { error } = await supabase.from("enquiries").insert(enquiry);
+    if (error) { console.error("Biz3X service enquiry save failed:", error); setEmailNotice("We could not save your enquiry. Please try again or email biz3xofficial@gmail.com."); return; }
+    setSent(true); setEmailNotice("Your request is saved. Sending an email notification…");
+    try {
+      const response = await fetch("https://formsubmit.co/ajax/biz3xofficial@gmail.com", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify({ _subject: "Biz3X " + requestType + " request — " + service.title, _template: "table", _replyto: enquiry.email, request_type: requestType, service: service.title, name: enquiry.contact_name, business: enquiry.business_name || "Not provided", email: enquiry.email, phone: enquiry.phone || "Not provided", requirements: form.message.trim() || "No additional details" }) });
+      const result = await response.json();
+      if (!response.ok || String(result.success) !== "true") throw new Error(result.message || "FormSubmit did not accept the notification.");
+      setEmailNotice("Your request has been saved and the Biz3X team has been notified by email.");
+    } catch (notificationError) { console.error("Biz3X service email notification failed:", notificationError); setEmailNotice("Your request is safely saved in Biz3X. The email notification could not be sent, but your submission is in the Owner Module."); }
   };
   const goToForm = (type) => { setRequestType(type); document.getElementById("service-enquiry")?.scrollIntoView({behavior:"smooth"}); };
   return <main className="service-detail-page">
