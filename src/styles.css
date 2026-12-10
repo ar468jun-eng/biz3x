@@ -87,3 +87,98 @@ body{background:#fff}
 @keyframes bizWhats{0%,88%,100%{box-shadow:0 10px 32px #0c8d4d55}94%{box-shadow:0 0 0 10px #1fbd7020,0 10px 32px #0c8d4d55}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media(max-width:700px){.hero{padding-top:45px;min-height:auto}.hero h1{font-size:clamp(46px,12vw,65px)}.hero-visual{transform:scale(.88);margin:0 -25px;height:420px}.trust-inner{padding-block:18px;flex-direction:column;justify-content:center;text-align:center;gap:12px}.trust-inner div{flex-wrap:wrap;justify-content:center;font-size:10px}.contact-form{padding:24px 19px}}
+
+
+/* =========================================================
+   BIZ3X — BOLD, FRIENDLY, HIGH-ENERGY VISUAL DIRECTION
+   ========================================================= */
+:root{
+  --ink:#17152f;--muted:#66657d;--purple:#7654f6;--electric:#8c62ff;
+  --pink:#ff6ca8;--orange:#ff9a55;--aqua:#26c8d7;--soft:#faf7ff;
+}
+body{font-family:"DM Sans",sans-serif;color:#211d3b}
+h1,h2,h3,h4,.brand-copy strong{font-family:"Outfit",sans-serif}
+.header{height:88px;padding-inline:max(32px,calc((100% - 1240px)/2));}
+.brand-mark{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#191438,#6d4df0 72%,#27c5d5);font-size:21px;box-shadow:0 8px 22px #6b4bed45}
+.brand-copy strong{font-size:23px;font-weight:800}
+.nav{gap:30px;font-size:13px;color:#4e4968}
+.nav-cta{border-radius:999px;padding:14px 22px;font-weight:700}
+.nav-cta:last-child{background:linear-gradient(110deg,#7654f6,#a35cf5 55%,#ff6da8);box-shadow:0 9px 25px #9b5cf044}
+.hero{
+  width:min(1240px,calc(100% - 64px));min-height:720px;
+  grid-template-columns:1.02fr .98fr;gap:18px;
+  padding-top:68px;padding-bottom:112px;
+}
+.hero:before{width:850px;height:850px;left:-420px;top:-160px;background:radial-gradient(circle,#eee7ff 0%,#f7f1ff 42%,transparent 70%)}
+.hero:after{content:"";position:absolute;z-index:0;right:-190px;top:10px;width:760px;height:650px;border-radius:48% 52% 62% 38%;background:radial-gradient(circle at 62% 35%,#ffe5f0 0%,#f0eaff 38%,#e4fbff 72%,transparent 73%);filter:blur(1px);opacity:.9;pointer-events:none}
+.hero-copy{z-index:2}
+.hero .eyebrow{font-size:11px;letter-spacing:.14em;color:#7053d8;font-weight:800}
+.hero h1{font:800 clamp(62px,6.9vw,94px)/.99 "Outfit",sans-serif;letter-spacing:-.065em;margin:26px 0 24px;color:#19152f}
+.hero h1 span{background:linear-gradient(100deg,#7654f6 0%,#a05cf3 48%,#fa6ca7 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-lede{font-size:17px;line-height:1.75;color:#66627d;max-width:500px}
+.button{font-size:14px;font-weight:800;border-radius:13px;padding:18px 23px}
+.button-primary{background:linear-gradient(105deg,#704df0,#9b5bf4 55%,#f06ba8);box-shadow:0 13px 30px #8655ec48}
+.button-primary:hover{box-shadow:0 18px 38px #8655ec66;transform:translateY(-4px) scale(1.015)}
+.text-link{font-size:13px;font-weight:800;color:#4c426e}
+.hero-proof{margin-top:38px}
+.proof-avatars span{width:30px;height:30px;border:2px solid white;font-weight:800}
+.hero-visual{z-index:1;min-height:540px;transform:scale(1.04);margin-left:8px}
+.visual-glow{width:560px;height:560px;background:radial-gradient(circle,#c6aaffb8 0%,#f5b9d866 38%,#b9f4f770 57%,transparent 72%);filter:blur(3px)}
+.visual-orbit{border-color:#9b7cff55}
+.card-main{
+  width:min(440px,92%);padding:29px 30px;border-radius:28px;
+  background:linear-gradient(145deg,#201744 0%,#34206c 52%,#171a3e 100%);
+  border:1px solid #ffffff30;box-shadow:0 42px 100px #4a328c55;
+}
+.visual-card-top span:first-child{color:#c7b9ff;font-size:9px;font-weight:800;letter-spacing:.16em}
+.live-pill{background:#31d6bd20;color:#70f2db;border:1px solid #5ce4cb55;border-radius:99px;padding:5px 9px}
+.chart-label{font:700 23px "Outfit",sans-serif;color:#fff}
+.visual-chart svg{height:190px}
+.visual-metrics{border-top:1px solid #ffffff25;padding-top:17px}
+.visual-metrics small{color:#b5a9dc}.visual-metrics strong{color:#fff;font-size:14px}.visual-metrics span{color:#c0bad8}
+.floating-chip{border-radius:16px;padding:14px 17px;box-shadow:0 18px 40px #33245b22;border:1px solid #fff}
+.chip-top{right:-6px;top:75px}.chip-bottom{left:-8px;bottom:65px}
+.chip-icon{width:38px;height:38px;border-radius:12px}
+.chip-icon.purple{background:linear-gradient(135deg,#eee7ff,#e4d7ff);color:#7954f4}
+.chip-icon.cyan{background:linear-gradient(135deg,#dcfbff,#c8f5ed);color:#0ba6b7}
+.trust-strip{background:linear-gradient(90deg,#f8f4ff,#fff1f7 48%,#effcff)}
+.trust-inner{min-height:100px}.trust-inner>span{font-size:10px;letter-spacing:.14em;font-weight:800;color:#77708f}
+.section-heading h2,.about-copy h2,.faq-intro h2,.insights-inner h2,.contact-copy h2{font:750 clamp(42px,5vw,62px)/1.04 "Outfit",sans-serif;letter-spacing:-.055em}
+.section-heading h2 span{background:linear-gradient(100deg,#7654f6,#f06ba8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.service-card{border-radius:20px;padding:27px;background:linear-gradient(145deg,#fff,#fbf9ff);border:1px solid #eee9fa;box-shadow:0 9px 28px #39266b08}
+.service-card-top svg{color:#815af1;background:#f0eaff;width:43px;height:43px;padding:10px;border-radius:14px}
+.service-card h4{font:700 20px/1.2 "Outfit",sans-serif;letter-spacing:-.02em}
+.service-card p{font-size:13px;line-height:1.75}
+.service-card a{font-weight:800;color:#7654e9}
+.category-icon{width:54px;height:54px;border-radius:17px;background:linear-gradient(135deg,#eee7ff,#e6ddff);color:#7953ed}
+.cyan-icon{background:linear-gradient(135deg,#defaff,#d6f7f1);color:#0ba9bb}
+.industries-section{background:radial-gradient(ellipse at 10% 0%,#5b3ba5 0%,transparent 42%),radial-gradient(ellipse at 90% 90%,#143d60 0%,transparent 45%),#11102c}
+.industry-card{border-radius:18px;border:1px solid #ffffff20;background:linear-gradient(145deg,#ffffff0e,#ffffff05);padding:26px}
+.industry-card:hover{background:linear-gradient(145deg,#ffffff1c,#8b64ff25);border-color:#a88dff}
+.industry-index{color:#b8a5ff;font-weight:800}
+.industry-card h3{font:700 21px "Outfit",sans-serif}
+.process-card,.faq-item,.insights-placeholder{border-radius:18px}
+.contact-section{background:radial-gradient(ellipse at 15% 10%,#563b9c 0%,transparent 40%),radial-gradient(ellipse at 90% 80%,#174b62 0%,transparent 40%),#11102b}
+.contact-form{border-radius:22px;padding:36px;box-shadow:0 30px 90px #05031366}
+.contact-form input,.contact-form select,.contact-form textarea{border-radius:10px;padding:14px;font-size:13px}
+.footer{background:#0b0a20}
+.whatsapp-float{background:linear-gradient(135deg,#16c98a,#0ba9b8);box-shadow:0 12px 34px #10ae9566}
+@media(max-width:950px){
+ .hero{width:min(100% - 44px,760px);gap:0}.hero h1{font-size:clamp(55px,7vw,74px)}
+ .hero-visual{transform:scale(.92);margin-inline:-12px}
+}
+@media(max-width:700px){
+ .header{height:74px}.brand-mark{width:40px;height:40px}
+ .hero{width:calc(100% - 40px);padding-top:52px;gap:0}
+ .hero:after{right:-270px;top:500px;width:600px;height:480px}
+ .hero h1{font-size:clamp(54px,13vw,72px);line-height:1}
+ .hero-lede{font-size:15px}
+ .hero-visual{height:430px;min-height:430px;transform:scale(.9);margin:4px -20px 0}
+ .card-main{border-radius:22px;padding:20px}
+ .chart-label{font-size:19px}
+ .floating-chip{padding:10px 12px}
+ .chip-top{right:-2px;top:36px}.chip-bottom{left:-2px;bottom:38px}
+ .service-card{border-radius:17px;padding:22px}
+ .industry-card{border-radius:15px;padding:16px 13px}
+ .contact-form{border-radius:18px;padding:23px 19px}
+}
