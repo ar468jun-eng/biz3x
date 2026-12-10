@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import AuthModal from "./components/AuthModal.jsx";
+import ClientDashboard from "./components/ClientDashboard.jsx";
 import { supabase } from "./lib/supabase";
 import {
   ArrowRight, ArrowUpRight, Menu, X, Check, Sparkles, Globe2,
@@ -76,8 +77,76 @@ function App() {
   const [form, setForm] = useState({ name: "", business: "", email: "", phone: "", service: "Not sure yet", message: "" });
   const [submitted, setSubmitted] = useState(false);
   const [authMode, setAuthMode] = useState(null);
+  const [session, setSession] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [profile, setProfile] = useState(null);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileError, setProfileError] = useState("");
+
+  useEffect(() => {
+    if (!supabase) { setAuthLoading(false); return undefined; }
+    let active = true;
+    const cleanAuthUrl = () => {
+      const url = new URL(window.location.href);
+      const hash = new URLSearchParams(url.hash.replace(/^#/, ""));
+      const keys = ["access_token","refresh_token","expires_in","expires_at","token_type","provider_token","provider_refresh_token","error","error_description"];
+      let changed = false;
+      keys.forEach((key) => {
+        if (hash.has(key)) { hash.delete(key); changed = true; }
+        if (url.searchParams.has(key)) { url.searchParams.delete(key); changed = true; }
+      });
+      if (changed) {
+        const nextHash = hash.toString();
+        window.history.replaceState({}, document.title, url.pathname + url.search + (nextHash ? "#" + nextHash : ""));
+      }
+    };
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) setProfileError("We couldn't restore your session. Please sign in again.");
+      setSession(data?.session ?? null);
+      setAuthLoading(false);
+      if (data?.session) cleanAuthUrl();
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (!active) return;
+      setSession(nextSession);
+      if (nextSession && ["SIGNED_IN","TOKEN_REFRESHED","INITIAL_SESSION"].includes(event)) cleanAuthUrl();
+      if (event === "SIGNED_OUT") { setProfile(null); setProfileError(""); }
+    });
+    return () => { active = false; subscription.unsubscribe(); };
+  }, []);
+
+  useEffect(() => {
+    if (!session?.user?.id || !supabase) {
+      setProfile(null); setProfileLoading(false); return undefined;
+    }
+    let active = true;
+    setProfileLoading(true); setProfileError("");
+    supabase.from("profiles")
+      .select("id,full_name,business_name,role,account_status,created_at")
+      .eq("id", session.user.id)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          setProfileError("We couldn't load your account profile. Please try again or contact Biz3X support.");
+          setProfile(null);
+        } else if (!data) {
+          setProfileError("Your sign-in succeeded, but your Biz3X profile has not been created yet. Please contact Biz3X support.");
+          setProfile(null);
+        } else { setProfile(data); setProfileError(""); }
+        setProfileLoading(false);
+      });
+    return () => { active = false; };
+  }, [session?.user?.id]);
 
   const closeMenu = () => setMenuOpen(false);
+  const signOut = async () => {
+    if (!supabase) return;
+    const { error } = await supabase.auth.signOut();
+    if (error) setProfileError("We couldn't sign you out. Please try again.");
+    else { setSession(null); setProfile(null); setAuthMode(null); }
+  };
   const update = (key) => (event) => setForm((old) => ({ ...old, [key]: event.target.value }));
   const submitEnquiry = async (event) => {
     event.preventDefault();
