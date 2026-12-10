@@ -173,6 +173,23 @@ function App() {
     ["Can I work with Biz3X from outside India?", "Yes. We are based in India and work with small businesses in the USA, UK and other locations worldwide."]
   ];
 
+  if (authLoading) return <div className="biz-dashboard-loading"><div className="biz-dashboard-spinner" /><p>Restoring your secure Biz3X session…</p></div>;
+
+  if (session) {
+    return (
+      <>
+        {profileLoading && <div className="biz-dashboard-loading"><div className="biz-dashboard-spinner" /><p>Loading your Biz3X workspace…</p></div>}
+        {!profileLoading && profile && <ClientDashboard profile={profile} user={session.user} onSignOut={signOut} />}
+        {!profileLoading && !profile && (
+          <div className="biz-dashboard-loading"><div className="biz-dashboard-message">
+            <strong>We couldn't open your workspace.</strong><p>{profileError || "Your account profile is not available."}</p>
+            <button type="button" onClick={signOut}>Sign out</button><a href="mailto:biz3xofficial@gmail.com">Contact Biz3X support</a>
+          </div></div>
+        )}
+      </>
+    );
+  }
+
   return (
     <div className="site-shell">
       <div className="announcement"><span className="announcement-dot" /> A smarter way to move your business forward <span className="announcement-arrow">↗</span></div>
