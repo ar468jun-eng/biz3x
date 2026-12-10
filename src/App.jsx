@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import AuthModal from "./components/AuthModal.jsx";
 import ClientDashboard from "./components/ClientDashboard.jsx";
 import { supabase } from "./lib/supabase";
+import { buildEnquiryPayload, validateEnquiry } from "./lib/validation.js";
 import {
   ArrowRight, ArrowUpRight, Menu, X, Check, Sparkles, Globe2,
   Code2, Megaphone, ShoppingBag, ClipboardList, BarChart3,
@@ -74,8 +75,10 @@ const process = [
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState(0);
-  const [form, setForm] = useState({ name: "", business: "", email: "", phone: "", service: "Not sure yet", message: "" });
+  const [form, setForm] = useState({ name: "", business: "", email: "", phone: "", service: "Not sure yet", message: "", website: "" });
   const [submitted, setSubmitted] = useState(false);
+  const [submitBusy, setSubmitBusy] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const [authMode, setAuthMode] = useState(null);
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -90,7 +93,7 @@ function App() {
     const removeAuthParams = () => {
       const url = new URL(window.location.href);
       const hash = new URLSearchParams(url.hash.replace(/^#/, ""));
-      ["access_token", "refresh_token", "expires_in", "expires_at", "token_type", "provider_token", "provider_refresh_token", "error", "error_description", "code"].forEach((key) => {
+      ["access_token", "refresh_token", "expires_in", "expires_at", "token_type", "provider_token", "provider_refresh_token", "error", "error_description", "code", "flow"].forEach((key) => {
         hash.delete(key);
         url.searchParams.delete(key);
       });
@@ -102,9 +105,11 @@ function App() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!active) return;
       setSession(nextSession ?? null);
+      if (event === "PASSWORD_RECOVERY") setAuthMode("recovery");
       if (event === "SIGNED_OUT") {
         setProfile(null);
         setProfileError("");
+        setAuthMode(null);
       }
     });
 
@@ -132,6 +137,7 @@ function App() {
 
         if (sessionResult?.error) throw sessionResult.error;
         if (!active) return;
+        if (url.searchParams.get("flow") === "recovery") setAuthMode("recovery");
         setSession(sessionResult?.data?.session ?? null);
       } catch (error) {
         if (!active) return;
@@ -188,22 +194,50 @@ function App() {
     if (error) setProfileError("We couldn't sign you out. Please try again.");
     else { setSession(null); setProfile(null); setAuthMode(null); }
   };
-  const update = (key) => (event) => setForm((old) => ({ ...old, [key]: event.target.value }));
+  const update = (key) => (event) => {
+    setForm((old) => ({ ...old, [key]: event.target.value }));
+    setSubmitted(false);
+    setSubmitError("");
+  };
   const submitEnquiry = async (event) => {
     event.preventDefault();
-    if (!supabase) return;
-    const { data: { user } } = await supabase.auth.getUser();
-    const { error } = await supabase.from("enquiries").insert({
-      client_id: user?.id ?? null,
-      contact_name: form.name.trim(),
-      business_name: form.business.trim() || null,
-      email: form.email.trim(),
-      phone: form.phone.trim() || null,
-      interested_services: [form.service],
-      message: form.message.trim() || null
-    });
-    if (error) { window.alert("We could not submit your enquiry. Please email biz3xofficial@gmail.com."); return; }
-    setSubmitted(true);
+    if (submitBusy) return;
+    setSubmitError("");
+    setSubmitted(false);
+
+    const validationError = validateEnquiry(form);
+    if (validationError) {
+      setSubmitError(validationError);
+      return;
+    }
+
+    // A hidden honeypot field filters basic automated form submissions.
+    if (form.website.trim()) {
+      setSubmitted(true);
+      return;
+    }
+
+    if (!supabase) {
+      setSubmitError("The enquiry service is temporarily unavailable. Please email biz3xofficial@gmail.com.");
+      return;
+    }
+
+    setSubmitBusy(true);
+    try {
+      const { data: { session: currentSession }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const { error } = await supabase.from("enquiries").insert(
+        buildEnquiryPayload(form, currentSession?.user?.id ?? null)
+      );
+      if (error) throw error;
+      setSubmitted(true);
+      setForm({ name: "", business: "", email: "", phone: "", service: "Not sure yet", message: "", website: "" });
+    } catch (error) {
+      console.error("Biz3X enquiry submission failed:", error);
+      setSubmitError("We couldn't submit your enquiry. Please try again or email biz3xofficial@gmail.com.");
+    } finally {
+      setSubmitBusy(false);
+    }
   };
 
   const faqs = [
@@ -220,13 +254,22 @@ function App() {
     return (
       <>
         {profileLoading && <div className="biz-dashboard-loading"><div className="biz-dashboard-spinner" /><p>Loading your Biz3X workspace…</p></div>}
-        {!profileLoading && profile && <ClientDashboard profile={profile} user={session.user} onSignOut={signOut} />}
+        {!profileLoading && profile && profile.account_status === "active" && <ClientDashboard profile={profile} user={session.user} onSignOut={signOut} />}
+        {!profileLoading && profile && profile.account_status !== "active" && (
+          <div className="biz-dashboard-loading"><div className="biz-dashboard-message">
+            <strong>Your Biz3X account is not active.</strong>
+            <p>This account is currently {profile.account_status}. Workspace access is disabled. Please contact Biz3X support if you believe this is a mistake.</p>
+            <button type="button" onClick={signOut}>Sign out</button>
+            <a href="mailto:biz3xofficial@gmail.com">Contact Biz3X support</a>
+          </div></div>
+        )}
         {!profileLoading && !profile && (
           <div className="biz-dashboard-loading"><div className="biz-dashboard-message">
             <strong>We couldn't open your workspace.</strong><p>{profileError || "Your account profile is not available."}</p>
             <button type="button" onClick={signOut}>Sign out</button><a href="mailto:biz3xofficial@gmail.com">Contact Biz3X support</a>
           </div></div>
         )}
+        {authMode === "recovery" && <AuthModal mode="recovery" onClose={() => setAuthMode(null)} />}
       </>
     );
   }
@@ -318,7 +361,7 @@ function App() {
 
         <section className="insights-banner"><div className="section-wrap insights-inner"><div><div className="eyebrow"><span className="eyebrow-line" /> IDEAS THAT MOVE BUSINESS FORWARD</div><h2>Fresh thinking for<br /><span>your next big step.</span></h2><p>Practical perspectives on business operations, digital marketing, e-commerce and sustainable growth.</p></div><div className="insights-placeholder"><div className="insights-orb"><Search size={32}/></div><span>INSIGHTS & RESOURCES</span><small>Useful ideas. Clear next steps.</small><a href="#contact">Get in touch for updates <ArrowUpRight size={15}/></a></div></div></section>
 
-        <section className="contact-section" id="contact"><div className="section-wrap contact-layout"><div className="contact-copy"><div className="eyebrow"><span className="eyebrow-line" /> YOUR NEXT STEP STARTS HERE</div><h2>Ready to grow<br /><span>your business?</span></h2><p>Let's simplify your operations, strengthen your digital presence and help your business move forward.</p><div className="contact-points"><div><Mail/><span><b>Tell us what you need</b><small>Share a little about your goals and priorities.</small></span></div><div><CalendarDays/><span><b>Let's find a way forward</b><small>We'll review your enquiry and discuss the next step.</small></span></div><div><MessageCircle/><span><b>A real conversation</b><small>Clear communication, from the first hello.</small></span></div></div></div><form className="contact-form" onSubmit={submitEnquiry}><div className="form-heading"><span>LET'S START A CONVERSATION</span><small>Tell us a little about your business.</small></div><div className="form-row"><label>Your name<input required value={form.name} onChange={update("name")} placeholder="Name" /></label><label>Business name<input value={form.business} onChange={update("business")} placeholder="Business name" /></label></div><div className="form-row"><label>Email address<input required type="email" value={form.email} onChange={update("email")} placeholder="you@company.com" /></label><label>Phone number<input value={form.phone} onChange={update("phone")} placeholder="Include country code" /></label></div><label>What can we help with?<select value={form.service} onChange={update("service")}><option>Not sure yet</option><option>Remote Business Support</option><option>Invoice Processing & Accounts Administration</option><option>Inventory & Product Management</option><option>Virtual Assistant & Back-Office Support</option><option>Data Management & Reporting</option><option>Website & Software Solutions</option><option>Digital Marketing & SEO</option><option>E-Commerce & Order Processing Support</option></select></label><label>Anything else we should know?<textarea rows="4" value={form.message} onChange={update("message")} placeholder="Tell us about your goals, challenges or project..." /></label><button className="button button-primary form-submit" type="submit">Send enquiry <ArrowRight size={18}/></button>{submitted&&<p className="form-feedback">Your email app should open with your enquiry. If it doesn't, please contact us by email.</p>}<small className="form-privacy">By submitting, you agree that Biz3X may use these details to respond to your enquiry.</small></form></div></section>
+        <section className="contact-section" id="contact"><div className="section-wrap contact-layout"><div className="contact-copy"><div className="eyebrow"><span className="eyebrow-line" /> YOUR NEXT STEP STARTS HERE</div><h2>Ready to grow<br /><span>your business?</span></h2><p>Let's simplify your operations, strengthen your digital presence and help your business move forward.</p><div className="contact-points"><div><Mail/><span><b>Tell us what you need</b><small>Share a little about your goals and priorities.</small></span></div><div><CalendarDays/><span><b>Let's find a way forward</b><small>We'll review your enquiry and discuss the next step.</small></span></div><div><MessageCircle/><span><b>A real conversation</b><small>Clear communication, from the first hello.</small></span></div></div></div><form className="contact-form" onSubmit={submitEnquiry} noValidate><div className="form-heading"><span>LET'S START A CONVERSATION</span><small>Tell us a little about your business.</small></div><label aria-hidden="true" style={{position:"absolute",left:"-10000px",width:1,height:1,overflow:"hidden"}}>Leave this field empty<input tabIndex={-1} autoComplete="off" name="website" value={form.website} onChange={update("website")} /></label><div className="form-row"><label>Your name<input required value={form.name} onChange={update("name")} placeholder="Name" /></label><label>Business name<input value={form.business} onChange={update("business")} placeholder="Business name" /></label></div><div className="form-row"><label>Email address<input required type="email" value={form.email} onChange={update("email")} placeholder="you@company.com" /></label><label>Phone number<input value={form.phone} onChange={update("phone")} placeholder="Include country code" /></label></div><label>What can we help with?<select value={form.service} onChange={update("service")}><option>Not sure yet</option><option>Remote Business Support</option><option>Invoice Processing & Accounts Administration</option><option>Inventory & Product Management</option><option>Virtual Assistant & Back-Office Support</option><option>Data Management & Reporting</option><option>Website & Software Solutions</option><option>Digital Marketing & SEO</option><option>E-Commerce & Order Processing Support</option></select></label><label>Anything else we should know?<textarea rows="4" value={form.message} onChange={update("message")} placeholder="Tell us about your goals, challenges or project..." /></label><button className="button button-primary form-submit" type="submit" disabled={submitBusy}>{submitBusy ? "Sending enquiry…" : "Send enquiry"} <ArrowRight size={18}/></button>{submitError&&<p className="form-feedback form-feedback-error" role="alert">{submitError}</p>}{submitted&&<p className="form-feedback" role="status">Thank you. Your enquiry has been received by Biz3X. Our team will review it and get back to you.</p>}<small className="form-privacy">By submitting, you agree that Biz3X may use these details to respond to your enquiry.</small></form></div></section>
       </main>
 
       <footer className="footer"><div className="section-wrap"><div className="footer-main"><div className="footer-brand"><a className="brand" href="#home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><p>Practical business support and digital solutions for small businesses ready to move forward.</p></div><div className="footer-links"><div><b>Explore</b><a href="#services">Services</a><a href="#industries">Industries</a><a href="#about">About Biz3X</a><a href="#insights">Insights</a></div><div><b>Get started</b><a href="#contact">Contact us</a><a href="#contact">Request a quote</a><a href="#contact">Book a consultation</a></div><div><b>Information</b><a href="#terms">Terms of service</a><a href="#privacy">Privacy policy</a><button className="footer-auth-link" type="button" onClick={() => setAuthMode("login")}>Client login <ArrowUpRight size={14} /></button></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Made for businesses moving forward <i>✳</i></span><a href="#home">Back to top ↑</a></div></div></footer>
