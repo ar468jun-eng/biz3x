@@ -169,7 +169,7 @@
 
 
 /* Biz3X visual refresh — an original midnight / mineral / citrus workspace system */
-.biz-workspace,.biz-client-workspace{background:#f2f4f1;color:#172a2a;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.biz-workspace,.biz-client-workspace{background:#f2f4f1;color:#172a2a;font-family:var(--font-body)}
 .biz-workspace-header{height:78px;background:#102c2b;border:0;padding-inline:clamp(22px,4vw,64px);box-shadow:0 8px 24px #0c28221a}
 .biz-workspace-brand{color:#f5f7ef;font-size:26px;letter-spacing:-1.5px}
 .biz-workspace-brand b{color:#c9ed72}
