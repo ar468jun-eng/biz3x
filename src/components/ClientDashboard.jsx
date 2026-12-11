@@ -37,20 +37,34 @@ export default function ClientDashboard({profile,user,onSignOut}){
   if(!supabase)return;
   setBusy(true);setError("");
   try{
-   const requests=[
-    supabase.from("enquiries").select("*").order("created_at",{ascending:false}).limit(200),
-    supabase.from("profiles").select("id,email,full_name,business_name,phone,role,account_status,created_at").order("created_at",{ascending:false}).limit(300),
-    supabase.from("proposals").select("*,client:profiles!proposals_client_id_fkey(full_name,business_name,email)").order("created_at",{ascending:false}).limit(200),
-    supabase.from("invoices").select("*,client:profiles!invoices_client_id_fkey(full_name,business_name)").order("created_at",{ascending:false}).limit(200),
-    supabase.from("payments").select("*,invoice:invoices(invoice_number),client:profiles!payments_client_id_fkey(full_name,business_name)").order("created_at",{ascending:false}).limit(200)
-   ];
-   const results=await Promise.all(requests);
-   const failure=results.find(x=>x.error);
-   if(failure)throw failure.error;
-   setData({enquiries:results[0].data||[],profiles:results[1].data||[],proposals:results[2].data||[],invoices:results[3].data||[],payments:results[4].data||[]});
+   // Client accounts query only their own workspace records. Supabase RLS remains
+   // the enforcement boundary; the client UI never requests staff directories or leads.
+   if(role==="client"){
+    const requests=[
+     supabase.from("proposals").select("*").order("created_at",{ascending:false}).limit(100),
+     supabase.from("invoices").select("*").order("created_at",{ascending:false}).limit(100),
+     supabase.from("payments").select("*,invoice:invoices(invoice_number)").order("created_at",{ascending:false}).limit(100)
+    ];
+    const results=await Promise.all(requests);
+    const failure=results.find(x=>x.error);
+    if(failure)throw failure.error;
+    setData({enquiries:[],profiles:[],proposals:results[0].data||[],invoices:results[1].data||[],payments:results[2].data||[]});
+   }else{
+    const requests=[
+     supabase.from("enquiries").select("*").order("created_at",{ascending:false}).limit(200),
+     supabase.from("profiles").select("id,email,full_name,business_name,phone,role,account_status,created_at").order("created_at",{ascending:false}).limit(300),
+     supabase.from("proposals").select("*,client:profiles!proposals_client_id_fkey(full_name,business_name,email)").order("created_at",{ascending:false}).limit(200),
+     supabase.from("invoices").select("*,client:profiles!invoices_client_id_fkey(full_name,business_name)").order("created_at",{ascending:false}).limit(200),
+     supabase.from("payments").select("*,invoice:invoices(invoice_number),client:profiles!payments_client_id_fkey(full_name,business_name)").order("created_at",{ascending:false}).limit(200)
+    ];
+    const results=await Promise.all(requests);
+    const failure=results.find(x=>x.error);
+    if(failure)throw failure.error;
+    setData({enquiries:results[0].data||[],profiles:results[1].data||[],proposals:results[2].data||[],invoices:results[3].data||[],payments:results[4].data||[]});
+   }
   }catch(e){setError(errorText(e));}
   finally{setBusy(false);}
- },[]);
+ },[role]);
  useEffect(()=>{load();},[load]);
  const clients=useMemo(()=>data.profiles.filter(p=>p.role==="client"),[data.profiles]);
  const visible=(rows,fields)=>rows.filter(row=>fields.some(f=>String(row[f]??"").toLowerCase().includes(search.toLowerCase())));
@@ -128,6 +142,24 @@ export default function ClientDashboard({profile,user,onSignOut}){
    {form.kind==="payments"&&<><label className="biz-field">Invoice<select value={form.invoice_id||""} onChange={e=>{const invoice=data.invoices.find(i=>i.id===e.target.value);setForm(v=>({...v,invoice_id:e.target.value,client_id:invoice?.client_id||"",currency:invoice?.currency||v.currency}));}}>{data.invoices.map(i=><option key={i.id} value={i.id}>{i.invoice_number+" · "+money(i.amount,i.currency)}</option>)}</select></label>{field("Amount","amount",{type:"number",min:"0.01",step:"0.01",required:true})}{field("Currency","currency",{type:"select",options:[["USD","USD"],["GBP","GBP"],["INR","INR"]]})}{field("Payment date","payment_date",{type:"date"})}{field("Method","method")}{field("Reference","reference")}</>}
   </div><div className="biz-modal-actions"><button className="biz-btn secondary" onClick={()=>setForm(null)}>Cancel</button><button className="biz-btn primary" disabled={busy||!form.client_id} onClick={saveRecord}>{busy?"Saving…":"Save record"}</button></div></section></div>;
  };
+ if(!isStaff) {
+  const outstanding=data.invoices.filter(x=>!["paid","void"].includes(x.status));
+  const totalDue=outstanding.reduce((sum,x)=>sum+Number(x.amount||0),0);
+  return <main className="biz-workspace biz-client-workspace">
+   <header className="biz-workspace-header"><a className="biz-workspace-brand" href="/"><span>Biz</span><b>3X</b><small>BUSINESS GROWTH. SIMPLIFIED.</small></a><div className="biz-workspace-actions"><a href="/">Visit website <ArrowUpRight size={15}/></a><button onClick={onSignOut}><LogOut size={16}/> Sign out</button></div></header>
+   <div className="biz-client-shell">
+    <aside className="biz-client-sidebar"><div className="biz-client-avatar">{name.slice(0,1).toUpperCase()}</div><p className="biz-workspace-eyebrow">CLIENT WORKSPACE</p><h2>{name}</h2><span>{profile.business_name||"Your business account"}</span><div className="biz-client-nav"><span className="active"><LayoutDashboard size={17}/> Overview</span><a href="#client-proposals"><FileText size={17}/> Proposals & agreements</a><a href="#client-invoices"><CreditCard size={17}/> Invoices & payments</a></div><div className="biz-client-help"><strong>Need assistance?</strong><p>Our team is here to help with your services and account.</p><a href="mailto:biz3xofficial@gmail.com">Contact Biz3X support</a></div></aside>
+    <section className="biz-client-content">
+     <div className="biz-client-heading"><div><p className="biz-workspace-eyebrow">YOUR BUSINESS. YOUR WORKSPACE.</p><h1>Welcome back, {name.split(" ")[0]}.</h1><p>View your proposals, agreements and billing information in one place.</p></div><button className="biz-btn secondary" onClick={load} disabled={busy}><RefreshCw size={15}/> Refresh</button></div>
+     {error&&<div className="biz-alert error"><AlertCircle size={17}/>{error}</div>}
+     <div className="biz-client-stats"><article><span>Proposals</span><strong>{data.proposals.length}</strong></article><article><span>Active proposals</span><strong>{data.proposals.filter(x=>["sent","draft"].includes(x.status)).length}</strong></article><article><span>Outstanding invoices</span><strong>{outstanding.length}</strong></article><article><span>Amount due</span><strong>{money(totalDue,"USD")}</strong></article></div>
+     <section className="biz-panel" id="client-proposals"><div className="biz-panel-heading"><div><h2>Proposals & agreements</h2><p>Review the proposals and agreements shared with your business.</p></div></div><div className="biz-table-wrap"><table><thead><tr><th>Proposal</th><th>Description</th><th>Amount</th><th>Valid until</th><th>Status</th></tr></thead><tbody>{data.proposals.map(p=><tr key={p.id}><td><strong>{p.title||"Proposal"}</strong></td><td>{p.description||"—"}</td><td>{money(p.amount,p.currency)}</td><td>{date(p.valid_until)}</td><td><span className={statusClass(p.status)}>{p.status}</span></td></tr>)}</tbody></table>{!data.proposals.length&&<p className="biz-empty">No proposals have been shared with you yet. Your Biz3X team will add them here.</p>}</div></section>
+     <section className="biz-panel" id="client-invoices"><div className="biz-panel-heading"><div><h2>Invoices & payments</h2><p>Track invoice status and payment records for your account.</p></div></div><div className="biz-table-wrap"><table><thead><tr><th>Invoice</th><th>Description</th><th>Amount</th><th>Due date</th><th>Status</th></tr></thead><tbody>{data.invoices.map(i=><tr key={i.id}><td><strong>{i.invoice_number||"Invoice"}</strong></td><td>{i.description||"—"}</td><td>{money(i.amount,i.currency)}</td><td>{date(i.due_at)}</td><td><span className={statusClass(i.status)}>{String(i.status||"").replaceAll("_"," ")}</span></td></tr>)}</tbody></table>{!data.invoices.length&&<p className="biz-empty">There are no invoices on your account yet.</p>}</div><h3 className="biz-client-payment-title">Payment history</h3><div className="biz-table-wrap"><table><thead><tr><th>Invoice</th><th>Amount</th><th>Date</th><th>Reference</th><th>Status</th></tr></thead><tbody>{data.payments.map(p=><tr key={p.id}><td>{p.invoice?.invoice_number||"—"}</td><td>{money(p.amount,p.currency)}</td><td>{date(p.payment_date)}</td><td>{p.reference||p.method||"—"}</td><td><span className={statusClass(p.status)}>{p.status}</span></td></tr>)}</tbody></table>{!data.payments.length&&<p className="biz-empty">No payment records yet.</p>}</div></section>
+     <p className="biz-workspace-footnote">Your workspace displays records associated with your client account. Contact support if something looks incorrect.</p>
+    </section>
+   </div><footer className="biz-workspace-footer">© {new Date().getFullYear()} Biz3X · Client workspace · <a href="mailto:biz3xofficial@gmail.com">Support</a></footer>
+  </main>;
+ }
  return <main className="biz-workspace">
   <header className="biz-workspace-header"><a className="biz-workspace-brand" href="/"><span>Biz</span><b>3X</b><small>BUSINESS GROWTH. SIMPLIFIED.</small></a><div className="biz-workspace-actions"><a href="/">Visit website <ArrowUpRight size={15}/></a><button onClick={onSignOut}><LogOut size={16}/> Sign out</button></div></header>
   <div className="biz-app-layout">
