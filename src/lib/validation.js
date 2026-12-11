@@ -26,6 +26,11 @@ export function buildEnquiryPayload(form, clientId = null) {
     email: String(form.email || "").trim(),
     phone: [String(form.phoneCountryCode || "+91").trim(), String(form.phone || "").replace(/\s+/g, "").trim()].join(" "),
     interested_services: [String(form.service || "").trim()],
-    message: String(form.message || "").trim() || null
+    message: String(form.message || "").trim() || null,
+    request_type: String(form.requestType || "general"),
+    expected_start_date: form.startDate || null,
+    consultation_or_target_date: form.consultationDate || null,
+    estimated_budget: String(form.budget || "").trim() || null,
+    source_url: "https://biz3x.pages.dev/#contact"
   };
 }
