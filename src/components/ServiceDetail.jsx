@@ -141,9 +141,18 @@ export default function ServiceDetail({ service, services = [], onSelectService,
           <div className="service-explorer-label"><span>EXPLORE SERVICES</span><small>Choose another service</small></div>
           <button className="service-explorer-arrow" type="button" aria-label="Previous service" onClick={() => { const i=services.findIndex(s=>s.number===service.number); onSelectService?.(services[(i-1+services.length)%services.length]); }}><ArrowLeft size={17}/></button>
           <div className="service-explorer-track">
-            {services.map(item=><button type="button" key={item.number} className={item.number===service.number?"service-explorer-card is-current":"service-explorer-card"} aria-current={item.number===service.number?"page":undefined} onClick={()=>onSelectService?.(item)}>
-              <span className="service-explorer-icon"><item.icon size={17}/></span><span className="service-explorer-card-copy"><small>SERVICE {item.number}</small><b>{item.title}</b></span><ArrowUpRight size={14}/>
-            </button>)}
+            <div className="service-explorer-marquee">
+              <div className="service-explorer-group">
+                {services.map(item=><button type="button" key={item.number} className={item.number===service.number?"service-explorer-card is-current":"service-explorer-card"} aria-current={item.number===service.number?"page":undefined} onClick={()=>onSelectService?.(item)}>
+                  <span className="service-explorer-icon"><item.icon size={17}/></span><span className="service-explorer-card-copy"><small>SERVICE {item.number}</small><b>{item.title}</b></span><ArrowUpRight size={14}/>
+                </button>)}
+              </div>
+              <div className="service-explorer-group" aria-hidden="true">
+                {services.map(item=><button type="button" tabIndex={-1} key={item.number} className={item.number===service.number?"service-explorer-card is-current":"service-explorer-card"} onClick={()=>onSelectService?.(item)}>
+                  <span className="service-explorer-icon"><item.icon size={17}/></span><span className="service-explorer-card-copy"><small>SERVICE {item.number}</small><b>{item.title}</b></span><ArrowUpRight size={14}/>
+                </button>)}
+              </div>
+            </div>
           </div>
           <button className="service-explorer-arrow" type="button" aria-label="Next service" onClick={() => { const i=services.findIndex(s=>s.number===service.number); onSelectService?.(services[(i+1)%services.length]); }}><ArrowRight size={17}/></button>
         </div>
