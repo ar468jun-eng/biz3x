@@ -1293,3 +1293,120 @@ h2,h3,h4,h5,h6{font-weight:700}
     min-height: 46px;
   }
 }
+
+
+/* MOBILE HOTFIX — hero illustration and service-page headings */
+@media (max-width: 760px) {
+  .site-shell .hero-visual {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    position: relative !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    margin: 24px 0 0 !important;
+    padding: 0 0 58px !important;
+    overflow: visible !important;
+    transform: none !important;
+    background: transparent !important;
+    isolation: isolate;
+  }
+  .site-shell .hero-visual .visual-orbit,
+  .site-shell .hero-visual .visual-glow,
+  .site-shell .hero-visual .visual-cross {
+    display: none !important;
+  }
+  .site-shell .hero-visual .visual-card.card-main {
+    display: block !important;
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: 440px !important;
+    min-width: 0 !important;
+    margin: 0 auto !important;
+    padding: 19px 17px 16px !important;
+    box-sizing: border-box !important;
+    transform: none !important;
+    z-index: 2;
+  }
+  .site-shell .hero-visual .visual-chart { margin-top: 22px !important; }
+  .site-shell .hero-visual .visual-chart svg {
+    display: block;
+    width: 100% !important;
+    height: 112px !important;
+  }
+  .site-shell .hero-visual .visual-metrics {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+  }
+  .site-shell .hero-visual .visual-metrics div {
+    min-width: 0;
+    padding-left: 8px;
+  }
+  .site-shell .hero-visual .visual-metrics strong { font-size: 11px; }
+  .site-shell .hero-visual .visual-metrics span { font-size: 8px; }
+  .site-shell .hero-visual .floating-chip {
+    position: absolute !important;
+    z-index: 3;
+    max-width: 48%;
+    min-width: 0;
+    padding: 7px 9px;
+    gap: 6px;
+    box-sizing: border-box;
+  }
+  .site-shell .hero-visual .chip-top { top: auto !important; right: 0 !important; bottom: 0 !important; }
+  .site-shell .hero-visual .chip-bottom { left: 0 !important; bottom: 0 !important; }
+  .site-shell .hero-visual .floating-chip b { font-size: 8px; }
+  .site-shell .hero-visual .floating-chip small { font-size: 7px; }
+  .site-shell .hero-bottom-note { display: none !important; }
+
+  .site-shell .service-detail-title-row {
+    display: block !important;
+    width: 100%;
+    min-width: 0;
+    margin-top: 20px;
+  }
+  .site-shell .service-detail-title-row h1 {
+    display: block;
+    width: 100%;
+    max-width: none !important;
+    margin: 0 0 18px !important;
+    font-size: clamp(36px, 10vw, 48px) !important;
+    line-height: 1.04 !important;
+    letter-spacing: -.045em !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    hyphens: none !important;
+  }
+  .site-shell .service-detail-icon { display: none !important; }
+  .site-shell .service-detail-title-row p {
+    max-width: 100% !important;
+    font-size: 15px !important;
+    line-height: 1.75 !important;
+  }
+  .site-shell .trust-inner { width: calc(100% - 32px); }
+  .site-shell .trust-inner > span {
+    white-space: normal;
+    line-height: 1.6;
+  }
+  .site-shell .trust-inner > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 9px 12px;
+    max-width: 100%;
+  }
+}
+@media (max-width: 390px) {
+  .site-shell .hero-visual { padding-bottom: 54px !important; }
+  .site-shell .hero-visual .visual-card.card-main { padding: 16px 14px 14px !important; }
+  .site-shell .hero-visual .visual-chart svg { height: 96px !important; }
+  .site-shell .hero-visual .floating-chip { max-width: 47%; }
+  .site-shell .service-detail-title-row h1 { font-size: 36px !important; }
+}
