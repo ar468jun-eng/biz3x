@@ -1,0 +1,22 @@
+{
+  "series": "Biz3X Daily Business Case Study Series",
+  "last_updated": "2026-12-11",
+  "published": [
+    {
+      "day": 1,
+      "slug": "restaurant-delivery-menu-management",
+      "title": "When every delivery platform becomes another job",
+      "published_at": "2026-12-11",
+      "source_references": [
+        "https://help.doordash.com/en-us/merchants/article/add-menu-items",
+        "https://help.doordash.com/en-us/merchants/article/integration-manage-menu",
+        "https://help.doordash.com/en-us/merchants/article/what-is-my-store-status",
+        "https://merchants.doordash.com/en-us/products/menu-management"
+      ],
+      "publication_commit": "PENDING_FINAL_COMMIT",
+      "build_status": "not_run_in_connector",
+      "deployment_status": "pending_verification"
+    }
+  ],
+  "next_day": 2
+}
