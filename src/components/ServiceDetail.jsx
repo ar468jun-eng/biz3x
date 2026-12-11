@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, CalendarDays, ClipboardList, Mail, MessageCircle, ShieldCheck } from "lucide-react";
 import CountrySearchSelect from "./CountrySearchSelect.jsx";
 
@@ -120,6 +120,42 @@ const details = {
   }
 };
 
+
+const serviceSeo = {
+  "01": {
+    title: "Invoice Processing & Accounts Administration | Biz3X",
+    description: "Organize supplier invoices, purchase-order matching, expense records and accounts payable tracking with remote invoice administration support from Biz3X."
+  },
+  "02": {
+    title: "Inventory & Product Management Services | Biz3X",
+    description: "Improve product data and stock visibility with SKU setup, supplier price-list updates, catalogue maintenance and inventory reporting support from Biz3X."
+  },
+  "03": {
+    title: "Virtual Assistant & Back-Office Support | Biz3X",
+    description: "Delegate inbox management, calendar coordination, vendor follow-ups, document organization and routine administration to Biz3X's remote support team."
+  },
+  "04": {
+    title: "Data Management & Business Reporting Services | Biz3X",
+    description: "Turn scattered spreadsheets into organized business information with data cleanup, consolidation, operational trackers, dashboards and recurring reports."
+  },
+  "05": {
+    title: "Website Design & Custom Software Development | Biz3X",
+    description: "Plan and build responsive business websites, e-commerce storefronts, customer portals, web applications, dashboards and workflow integrations with Biz3X."
+  },
+  "06": {
+    title: "Digital Marketing, SEO & Social Media Services | Biz3X",
+    description: "Strengthen online visibility with SEO, local search support, social media management, content planning and Google or Meta advertising campaign support."
+  },
+  "07": {
+    title: "E-Commerce & Online Order Processing Support | Biz3X",
+    description: "Manage product listings, catalogue updates, order queues, fulfilment coordination, returns administration and customer enquiries with Biz3X e-commerce support."
+  },
+  "08": {
+    title: "Online Platform & Marketplace Management | Biz3X",
+    description: "Maintain restaurant delivery menus, marketplace listings, online store catalogues, grocery delivery details and booking profiles across supported platforms."
+  }
+};
+
 const caseStudies = {
   restaurant: {
     category: "Restaurants & hospitality",
@@ -185,6 +221,39 @@ const relatedScenarios = {
 export default function ServiceDetail({ service, services = [], onSelectService, onBack, form, update, onSubmit, submitBusy, submitError, submitted }) {
   if (!service) return null;
   const detail = details[service.number] || details["01"];
+  const seo = serviceSeo[service.number] || serviceSeo["01"];
+  useEffect(() => {
+    const pageUrl = `https://biz3x.pages.dev/services/${service.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+    document.title = seo.title;
+
+    const setMeta = (selector, attribute, value, create) => {
+      let element = document.head.querySelector(selector);
+      if (!element && create) {
+        element = document.createElement("meta");
+        if (selector.includes('property=')) element.setAttribute("property", create);
+        else element.setAttribute("name", create);
+        document.head.appendChild(element);
+      }
+      if (element) element.setAttribute(attribute, value);
+    };
+    setMeta('meta[name="description"]', "content", seo.description, "description");
+    setMeta('meta[property="og:type"]', "content", "website", "og:type");
+    setMeta('meta[property="og:title"]', "content", seo.title, "og:title");
+    setMeta('meta[property="og:description"]', "content", seo.description, "og:description");
+    setMeta('meta[property="og:url"]', "content", pageUrl, "og:url");
+    setMeta('meta[name="twitter:card"]', "content", "summary_large_image", "twitter:card");
+    setMeta('meta[name="twitter:title"]', "content", seo.title, "twitter:title");
+    setMeta('meta[name="twitter:description"]', "content", seo.description, "twitter:description");
+
+    let canonical = document.head.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.setAttribute("rel", "canonical");
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute("href", pageUrl);
+  }, [service.number, service.title, seo.description, seo.title]);
+
   const scrollToForm = (type) => {
     update("requestType")({ target: { value: type } });
     window.setTimeout(() => document.getElementById("service-request")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
