@@ -21,5 +21,5 @@ export default function CountrySearchSelect({value,onChange,id,label="Country an
    countries.find(c=>c.name.toLowerCase()===text.trim().toLowerCase()||c.code.toLowerCase()===text.trim().toLowerCase()||c.callingCode===text.trim());
   if(match){onChange(match.country?.code||match.code);setQuery("");}
  };
- return <input id={id} type="search" role="combobox" aria-label={label} aria-autocomplete="list" list={listId} autoComplete="off" value={shown} placeholder={placeholder} onChange={e=>choose(e.target.value)} onFocus={()=>setQuery("")} />;
+ return <><input id={id} type="search" role="combobox" aria-label={label} aria-autocomplete="list" list={listId} autoComplete="off" value={shown} placeholder={placeholder} onChange={e=>choose(e.target.value)} onFocus={()=>setQuery("")} /><datalist id={listId}>{options.map(o=><option key={o.country.code} value={o.value}/>)}</datalist></>;
 }
