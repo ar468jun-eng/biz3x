@@ -631,9 +631,9 @@ function App() {
           <div className="hero-copy">
             <div className="eyebrow"><span className="eyebrow-line" /> YOUR PARTNER IN PROGRESS</div>
             <h1>Business Operations.<br /><span>Digital Solutions.</span><br />Growth.</h1>
-            <p className="hero-lede">One connected partner for business support, digital marketing, technology and online operations—helping your business run better and grow with confidence.</p>
+            <p className="hero-lede">One connected partner for the work behind your business and the digital experiences customers see—built around clarity, consistency and long-term progress.</p>
             <div className="hero-actions">
-              <a className="button button-primary" href="#contact">Start a conversation <ArrowRight size={18} /></a>
+              <a className="button button-primary" href="#contact">Book a Free Consultation <ArrowRight size={18} /></a>
               <a className="text-link" href="#services">Explore what we do <ArrowUpRight size={17} /></a>
             </div>
             <div className="hero-proof"><div className="proof-avatars"><span>B</span><span>3</span><span>X</span></div><p><strong>One connected partner.</strong><br />More room to focus on growth.</p></div>
@@ -733,8 +733,8 @@ function App() {
           <div className="about-copy">
             <div className="eyebrow"><span className="eyebrow-line" /> A LITTLE ABOUT BIZ3X</div>
             <h2>Big-picture thinking.<br/><span>Hands-on support.</span></h2>
-            <p className="about-lede">Growing a business takes more than one thing done well. It takes the right people, practical systems and consistent attention to the details.</p>
-            <p>Biz3X brings remote business support and digital solutions together, giving small businesses one connected place to get help with the work happening behind the scenes and the experiences customers see.</p>
+            <p className="about-lede">Sustainable growth is built through consistent work: reliable operations, thoughtful technology and customer experiences that keep getting better.</p>
+            <p>Biz3X brings remote business support and digital solutions together as one connected partner. We help businesses organize the work behind the scenes, strengthen the customer journey and build practical foundations for what comes next.</p>
             <div className="about-belief"><span>OUR BELIEF</span><b>Make the complicated feel manageable—and make progress easier to sustain.</b></div>
             <div className="values-list">
               <div><ShieldCheck /><span><b>Reliable by design</b><small>Clear expectations, careful execution and follow-through.</small></span></div>
