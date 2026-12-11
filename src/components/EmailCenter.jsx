@@ -41,7 +41,7 @@ export default function EmailCenter({ user, profile }) {
 
   const loadLogs = useCallback(async () => {
     const { data, error: e } = await supabase.from("email_delivery_logs")
-      .select("id,recipient_email,subject,email_type,status,error_message,provider_message_id,created_at,sent_at,body_text")
+      .select("id,recipient_email,subject,email_type,status,error_message,provider_message_id,created_at,sent_at,body_text,related_invoice_id,related_agreement_id")
       .eq("sender_user_id", user.id).order("created_at", { ascending: false }).limit(100);
     if (e) throw e;
     setLogs(data || []);
@@ -105,7 +105,11 @@ export default function EmailCenter({ user, profile }) {
   const send = async (action = "send", retryLog = null) => {
     setBusy(true); setError(""); setNotice("");
     try {
-      const payload = retryLog ? {
+      const payload = retryLog?.email_type === "invoice_document" ? {
+        action: "send_document", document_type: "invoice", document_id: retryLog.related_invoice_id
+      } : retryLog?.email_type === "service_agreement" ? {
+        action: "send_document", document_type: "agreement", document_id: retryLog.related_agreement_id
+      } : retryLog ? {
         action: "send", to: retryLog.recipient_email, subject: retryLog.subject,
         message: retryLog.body_text, email_type: retryLog.email_type,
         idempotency_key: crypto.randomUUID()
