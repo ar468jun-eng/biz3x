@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { AlertCircle, CheckCircle2, Mail, RefreshCw, Send, Settings2, History, ShieldCheck } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import "./email-center.css";
 
 const errorText = e => e?.message || "Something went wrong. Please try again.";
 const templates = {
