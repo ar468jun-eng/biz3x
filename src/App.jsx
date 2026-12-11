@@ -238,10 +238,28 @@ function App() {
     form.message ? `ADDITIONAL MESSAGE:\n${form.message}` : ""
   ].filter(Boolean).join("\n\n");
   const signOut = async () => {
-    if (!supabase) return;
-    const { error } = await supabase.auth.signOut();
-    if (error) setProfileError("We couldn't sign you out. Please try again.");
-    else { setSession(null); setProfile(null); setAuthMode(null); }
+    if (!supabase) {
+      setProfileError("Authentication is unavailable. Please refresh and try again.");
+      return;
+    }
+    setProfileError("");
+    setAuthLoading(true);
+    try {
+      // End this browser's Supabase session. Local scope avoids a failed
+      // remote sign-out request leaving the admin dashboard visibly signed in.
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) throw error;
+      setSession(null);
+      setProfile(null);
+      setAuthMode(null);
+      setProfileLoading(false);
+      window.history.replaceState({}, document.title, "/");
+    } catch (error) {
+      console.error("Biz3X sign-out failed:", error);
+      setProfileError(error?.message || "We couldn't sign you out. Please try again.");
+    } finally {
+      setAuthLoading(false);
+    }
   };
   const update = (key) => (event) => {
     setForm((old) => ({ ...old, [key]: event.target.value }));
