@@ -17,7 +17,9 @@ export default function ClientInvoiceCenter({user,invoices=[],payments=[],onRefr
  };
  const submit=async inv=>{
   const f=forms[inv.id]||{},file=f.file,reference=(f.reference||"").trim(),amount=Number(f.amount||0),paid=paymentTotals[inv.id]||0,remaining=Math.max(0,Number(inv.amount||0)-paid);
-  if(!reference){setError("Enter your bank or Wise transaction reference.");return;}
+  if(!reference){setError("Enter your payment reference.");return;}
+  const requiredRefs=[inv.invoice_number,inv.rfq_number].filter(Boolean).map(v=>String(v).toUpperCase());
+  if(!requiredRefs.some(v=>reference.toUpperCase().includes(v))){setError("Your payment reference must include either Invoice Number "+(inv.invoice_number||"")+(inv.rfq_number?" or RFQ ID "+inv.rfq_number:"")+". Add your bank / Wise transaction ID as well.");return;}
   if(!f.payment_date){setError("Select the payment date.");return;}
   if(!Number.isFinite(amount)||amount<=0||amount>remaining+0.0001){setError("Enter a valid amount no greater than the outstanding invoice balance.");return;}
   if(!file){setError("Upload your payment receipt.");return;}
@@ -44,10 +46,10 @@ export default function ClientInvoiceCenter({user,invoices=[],payments=[],onRefr
    <div className="biz-panel-heading"><div><p className="biz-workspace-eyebrow">PROFORMA INVOICE</p><h2>{inv.invoice_number}</h2><p>{inv.description||"Biz3X service request"}{inv.rfq_number?" · RFQ "+inv.rfq_number:""}</p></div><span className={"biz-status status-"+status}>{label(status)}</span></div>
    <div className="biz-stat-grid" style={{gridTemplateColumns:"repeat(auto-fit,minmax(135px,1fr))"}}><article className="biz-stat-card"><span>Invoice amount</span><strong>{money(inv.amount,inv.currency)}</strong></article><article className="biz-stat-card"><span>Verified payments</span><strong>{money(paid,inv.currency)}</strong></article><article className="biz-stat-card"><span>Outstanding</span><strong>{money(remaining,inv.currency)}</strong></article><article className="biz-stat-card"><span>Due date</span><strong style={{fontSize:16}}>{date(inv.due_at)}</strong></article></div>
    <div className="biz-enquiry-actions" style={{marginTop:14}}><button className="biz-btn secondary" onClick={()=>openPrint(inv)}><Eye size={14}/> View invoice</button><button className="biz-btn secondary" onClick={()=>openPrint(inv)}><Download size={14}/> Print / Download PDF</button></div>
-   <div style={{marginTop:18,borderTop:"1px solid #edf0ed",paddingTop:16}}><h3>Submit payment proof</h3><p className="biz-muted">Invoice number is linked automatically. Please quote <b>{inv.invoice_number}</b> in your payment reference where possible.</p>
+   <div style={{marginTop:18,borderTop:"1px solid #edf0ed",paddingTop:16}}><h3>Submit payment proof</h3><p className="biz-muted">Invoice number is linked automatically. Your payment reference must include either <b>{inv.invoice_number}</b>{inv.rfq_number?<> or <b>{inv.rfq_number}</b></>:""}. You can add your bank / Wise transaction ID after it.</p>
     {remaining<=0?<p className="biz-alert success">This invoice has been fully paid and verified.</p>:<div className="biz-form-grid">
      <label className="biz-field">Invoice number<input value={inv.invoice_number} readOnly/></label>
-     <label className="biz-field">Transaction reference<input value={f.reference||""} onChange={e=>setForms(v=>({...v,[inv.id]:{...v[inv.id],reference:e.target.value}}))} placeholder="Wise / bank transaction ID"/></label>
+     <label className="biz-field">Payment reference *<input value={f.reference||""} onChange={e=>setForms(v=>({...v,[inv.id]:{...v[inv.id],reference:e.target.value}}))} placeholder={inv.rfq_number?inv.invoice_number+" or "+inv.rfq_number+" + transaction ID":inv.invoice_number+" + transaction ID"}/><small>Must contain the Invoice Number or RFQ ID.</small></label>
      <label className="biz-field">Amount paid ({inv.currency||"USD"})<input type="number" min="0.01" max={remaining} step="0.01" value={f.amount??String(remaining)} onChange={e=>setForms(v=>({...v,[inv.id]:{...v[inv.id],amount:e.target.value}}))}/></label>
      <label className="biz-field">Payment date<input type="date" value={f.payment_date||new Date().toISOString().slice(0,10)} onChange={e=>setForms(v=>({...v,[inv.id]:{...v[inv.id],payment_date:e.target.value}}))}/></label>
      <label className="biz-field wide">Payment receipt (PDF, JPG or PNG)<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/*" onChange={e=>setForms(v=>({...v,[inv.id]:{...v[inv.id],file:e.target.files?.[0]||null}}))}/><small>Maximum 10 MB.</small></label>
