@@ -3,7 +3,7 @@ import { supabase } from "../lib/supabase";
 import { validatePasswordReset } from "../lib/validation.js";
 import "./auth.css";
 
-export default function AuthModal({ mode = "login", onClose }) {
+export default function AuthModal({ mode = "login", recoveryAuthorized = false, onClose }) {
   const [view, setView] = useState(mode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -49,6 +49,10 @@ export default function AuthModal({ mode = "login", onClose }) {
     setMessageType("info");
     try {
       if (view === "recovery") {
+        if (!recoveryAuthorized) throw new Error("This password-reset link has not been verified. Request a new reset link and open the newest email.");
+        const { data: { session: recoverySession }, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
+        if (!recoverySession?.user?.id) throw new Error("Your secure recovery session has expired. Request a new password-reset link.");
         const { error } = await supabase.auth.updateUser({ password });
         if (error) throw error;
         setRecoveryComplete(true);
@@ -69,7 +73,9 @@ export default function AuthModal({ mode = "login", onClose }) {
         setPassword("");
       } else if (view === "forgot") {
         const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-          redirectTo: `${window.location.origin}/?flow=recovery`
+          // The reset email template appends a one-time token_hash. Keeping this
+          // redirect at the site root makes the same link work on another device.
+          redirectTo: `${window.location.origin}/`
         });
         if (error) throw error;
         setMessage("If an account exists for that email, a password-reset link has been sent.");
