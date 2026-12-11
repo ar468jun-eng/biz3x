@@ -692,3 +692,16 @@ h1,h2,h3,h4,h5,h6,
 .platform-availability-note{font-size:10px;line-height:1.7;color:#777f71;margin:22px 0 0;max-width:1000px}
 @media(max-width:950px){.digital-services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.platform-group-grid{grid-template-columns:1fr}.platform-coverage-heading{display:block}.platform-coverage-heading>p{margin-top:18px}}
 @media(max-width:700px){.digital-services-grid{grid-template-columns:1fr}.platform-coverage{padding-top:35px;padding-bottom:60px}.platform-group-card{grid-template-columns:1fr}.platform-group-card>img{height:175px;min-height:175px}.platform-group-copy{padding:20px}.platform-coverage-heading h2{font-size:34px}}
+
+
+/* Contact form phone field — keep the number input comfortably usable beside the country selector. */
+.contact-form .phone-input-group{display:flex;width:100%;min-width:0;gap:8px;}
+.contact-form .phone-input-group select{flex:0 0 46% !important;width:46% !important;max-width:46% !important;min-width:0;}
+.contact-form .phone-input-group input{flex:1 1 0 !important;width:0 !important;min-width:0;}
+@media(max-width:950px){
+ .contact-form .phone-input-group select{flex-basis:44% !important;width:44% !important;max-width:44% !important;}
+}
+@media(max-width:700px){
+ .contact-form .phone-input-group{gap:9px;}
+ .contact-form .phone-input-group select{flex-basis:46% !important;width:46% !important;max-width:46% !important;}
+}
