@@ -782,3 +782,24 @@ h1,h2,h3,h4,h5,h6,
  .service-explorer-arrow{width:32px;height:32px;flex-basis:32px}
  .service-explorer-card{flex-basis:178px;min-height:46px;padding:6px 8px}
 }
+
+
+/* Continuous left-to-right service carousel; sticky rail remains in place. */
+.service-explorer-track{overflow:hidden!important;scrollbar-width:none;position:relative;mask-image:linear-gradient(to right,transparent 0,#000 2.5%,#000 97.5%,transparent 100%)}
+.service-explorer-marquee{display:flex;width:max-content;will-change:transform;animation:biz3x-services-right 38s linear infinite}
+.service-explorer-group{display:flex;align-items:stretch;gap:8px;flex:0 0 auto;padding-right:8px}
+@keyframes biz3x-services-right{
+ from{transform:translate3d(-50%,0,0)}
+ to{transform:translate3d(0,0,0)}
+}
+.service-explorer:hover .service-explorer-marquee,
+.service-explorer:focus-within .service-explorer-marquee{animation-play-state:paused}
+.service-explorer-card{flex:0 0 205px}
+@media(max-width:760px){
+ .service-explorer-marquee{animation-duration:32s}
+ .service-explorer-card{flex-basis:178px}
+}
+@media(prefers-reduced-motion:reduce){
+ .service-explorer-marquee{animation:none;transform:none}
+ .service-explorer-track{overflow-x:auto!important}
+}
