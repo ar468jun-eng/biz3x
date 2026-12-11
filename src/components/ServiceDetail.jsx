@@ -120,15 +120,66 @@ const details = {
   }
 };
 
+const caseStudies = {
+  restaurant: {
+    category: "Restaurants & hospitality",
+    title: "When every delivery platform becomes another job",
+    challenge: "A restaurant team is balancing dine-in service, phone enquiries and several delivery marketplaces. A menu price changes, but one platform still shows the old version. Promotions, opening hours and item availability need repeated updates, leaving the owner with admin after closing.",
+    approach: ["Maintain a single approved menu and update checklist for the channels in scope.", "Coordinate menu, price, availability and opening-hour updates across authorized platforms.", "Organize customer review and enquiry responses using agreed brand guidance.", "Provide recurring admin support around the restaurant's operating priorities."],
+    value: "A defined block of recurring work can be scoped by platform, update volume and response coverage, rather than hiring separate help for each platform task.",
+    note: "Platform access, account permissions and each marketplace's rules apply."
+  },
+  retail: {
+    category: "Liquor & beverage retail",
+    title: "The store is busy, but product information is scattered",
+    challenge: "A neighborhood beverage retailer has supplier price lists in email, product details in spreadsheets and frequent customer questions about availability. New products arrive, but online listings and social posts fall behind. The owner spends evenings reconciling information.",
+    approach: ["Clean and organize product and supplier data in an agreed catalogue format.", "Assist with product listing updates and approved promotional content.", "Organize invoice entry and supplier-document records for owner review.", "Keep business information and customer-facing updates consistent across approved channels."],
+    value: "A focused monthly support allocation can cover product data, routine listing changes and administration. Stock, pricing and regulated sales decisions remain with the retailer.",
+    note: "Alcohol-related advertising, age-gating, sales and platform activity must follow applicable local laws and channel policies. Biz3X does not provide licensing or legal advice."
+  },
+  salon: {
+    category: "Salons, spas & beauty",
+    title: "Missed enquiries mean empty appointment slots",
+    challenge: "A salon receives booking requests through calls, social messages and its website. Replies are delayed during appointments, reminders are inconsistent and customer details sit in different places.",
+    approach: ["Connect or configure the booking journey using the salon's chosen tools.", "Create clear enquiry, confirmation and reminder workflows.", "Organize customer follow-up lists and service information with appropriate consent.", "Support local search presence and a practical social content calendar."],
+    value: "The salon can begin with booking workflow setup and a clearly defined admin allocation, then add social or search support when useful.",
+    note: "Booking software subscriptions and third-party messaging fees are separate unless expressly included."
+  },
+  grocery: {
+    category: "Grocery & convenience",
+    title: "Thousands of small product changes create a big workload",
+    challenge: "A grocery store has frequent supplier changes, new SKUs, price adjustments and out-of-stock items. Product information is inconsistent across spreadsheets, point-of-sale records and online ordering channels.",
+    approach: ["Standardize product data, categories, identifiers and update sheets.", "Process approved catalogue and price changes with a review trail.", "Assist with online ordering catalogue maintenance and order administration.", "Prepare exception reports for missing, duplicate or outdated product details."],
+    value: "A repeatable catalogue process can reduce rework and let the store delegate batches of data maintenance rather than diverting floor staff.",
+    note: "Inventory counts, final prices and stock availability must be confirmed by the retailer or its connected system."
+  },
+  ecommerce: {
+    category: "Retail & e-commerce",
+    title: "More products online, but operations cannot keep up",
+    challenge: "A small retailer is expanding from a physical shop to an online store. Product photos, descriptions, variants and shipping details are incomplete. Orders arrive from different channels, and customer questions about delivery and returns interrupt the team.",
+    approach: ["Build or improve the online storefront and product-page structure.", "Prepare consistent product descriptions, attributes and image specifications.", "Support order-status administration and customer-service queues.", "Set up practical reporting for catalogue completeness and recurring issues."],
+    value: "The retailer can phase the work: first improve storefront essentials, then outsource a defined number of listings or support hours as the workload grows.",
+    note: "Payment processing, shipping, marketplace and software subscriptions remain subject to provider fees."
+  },
+  professional: {
+    category: "Professional & home services",
+    title: "Good work gets delivered, but follow-up gets lost",
+    challenge: "A small consultancy or home-service contractor receives enquiries from referrals, web forms and social channels. Details are spread across inboxes, estimates take time to prepare and follow-ups depend on memory.",
+    approach: ["Create a simple lead intake and tracking process.", "Organize appointment, estimate and follow-up administration.", "Improve website service pages and enquiry forms around the services offered.", "Support local SEO and content that answers common customer questions."],
+    value: "A small business can delegate repeatable administration and maintain a professional digital presence without adding multiple permanent roles.",
+    note: "Professional advice, regulated services, estimates and contractual decisions remain the responsibility of the business."
+  }
+};
+
 const relatedScenarios = {
-  "01": [{ title: "Supplier invoices spread across inboxes and spreadsheets", category: "Wholesale & distribution", challenge: "A growing distributor needs a repeatable way to capture supplier invoices, match supporting documents and track exceptions.", approach: "Biz3X can organize invoice entry, purchase-order reference checks and a clear payable tracker for the client's review." }],
-  "02": [{ title: "Product information changes faster than the catalogue", category: "Retail & grocery", challenge: "A retailer manages frequent SKU, price-list and product-detail changes across several source files.", approach: "Biz3X can standardize product records, maintain approved catalogue updates and flag missing or inconsistent data." }],
-  "03": [{ title: "Daily coordination takes time away from customers", category: "Professional services", challenge: "A lean team needs help keeping inbox follow-ups, calendars, vendor communication and routine documents organized.", approach: "Biz3X can provide a defined remote admin workflow with agreed priorities, task ownership and regular progress updates." }],
-  "04": [{ title: "Operational reports rely on disconnected spreadsheets", category: "Small business operations", challenge: "Managers spend time reconciling multiple spreadsheets before they can review activity, exceptions or trends.", approach: "Biz3X can clean and consolidate agreed source data into repeatable trackers and management summaries." }],
-  "05": [{ title: "A growing business needs a more capable digital front door", category: "Digital transformation", challenge: "A business needs a clearer website journey and practical tools for enquiries, customer access or internal workflows.", approach: "Biz3X can scope and deliver the website or web application, then test the agreed user journeys before handover." }],
-  "06": [{ title: "Customers struggle to find clear, consistent service information", category: "Local and professional services", challenge: "A service business has useful expertise but inconsistent website content, local business information and social updates.", approach: "Biz3X can organize service-page content, improve on-page SEO foundations and coordinate an approved content calendar." }],
-  "07": [{ title: "Online orders grow while catalogue administration falls behind", category: "E-commerce retail", challenge: "Product variants, listing details and order exceptions need consistent attention as a store expands across channels.", approach: "Biz3X can maintain approved product data, monitor agreed order queues and prepare exception summaries for the store team." }],
-  "08": [{ title: "Every delivery platform becomes another job", category: "Restaurants & hospitality", challenge: "A restaurant manages menus, modifiers, availability, store hours and customer-facing information across several delivery platforms.", approach: "Biz3X can maintain an approved menu reference, coordinate authorized listing updates and run a recurring consistency checklist." }]
+  "01": [caseStudies.retail],
+  "02": [caseStudies.retail, caseStudies.grocery],
+  "03": [caseStudies.professional],
+  "04": [caseStudies.grocery],
+  "05": [caseStudies.ecommerce, caseStudies.professional],
+  "06": [caseStudies.salon, caseStudies.professional],
+  "07": [caseStudies.ecommerce],
+  "08": [caseStudies.restaurant]
 };
 
 export default function ServiceDetail({ service, services = [], onSelectService, onBack, form, update, onSubmit, submitBusy, submitError, submitted }) {
@@ -184,9 +235,9 @@ export default function ServiceDetail({ service, services = [], onSelectService,
         </section>
 
         {relatedScenarios[service.number] && <section className="b3x-service-cases section-wrap">
-          <div className="eyebrow"><span className="eyebrow-line"/> RELATED BUSINESS SCENARIOS</div>
-          <div className="b3x-service-cases-heading"><h2>How this support can<br/><span>work in practice.</span></h2><p>Illustrative scenarios based on common business challenges. They describe possible approaches, not verified client outcomes or performance guarantees.</p></div>
-          <div className="b3x-service-cases-grid">{relatedScenarios[service.number].map((item)=><article className="b3x-service-case-card" key={item.title}><span>{item.category}</span><h3>{item.title}</h3><div><b>The challenge</b><p>{item.challenge}</p></div><div><b>A possible Biz3X approach</b><p>{item.approach}</p></div><a className="text-link" href="/#contact">Discuss a similar requirement <ArrowUpRight size={16}/></a></article>)}</div>
+          <div className="eyebrow"><span className="eyebrow-line"/> RELATED BUSINESS CASE STUDIES</div>
+          <div className="b3x-service-cases-heading"><h2>How this support can<br/><span>work in practice.</span></h2><p>These are illustrative business scenarios drawn from common operational challenges, not named-client case studies or verified client outcomes.</p></div>
+          <div className="b3x-service-cases-grid">{relatedScenarios[service.number].map((item)=><article className="b3x-service-case-card" key={item.title}><span>{item.category}</span><h3>{item.title}</h3><div><b>The challenge</b><p>{item.challenge}</p></div><div className="b3x-service-case-approach"><b>A possible Biz3X approach</b><ul>{item.approach.map(step=><li key={step}>{step}</li>)}</ul></div><p className="b3x-service-case-value">{item.value}</p><small className="b3x-service-case-note">{item.note}</small><a className="text-link" href="/#contact">Discuss a similar requirement <ArrowUpRight size={16}/></a></article>)}</div>
         </section>}
 
         {service.number === "08" && <section className="platform-coverage section-wrap">
