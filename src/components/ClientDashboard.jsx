@@ -7,8 +7,19 @@ import { supabase } from "../lib/supabase";
 import "./dashboard.css";
 
 const roleLabels={owner:"Owner / Super Admin",admin:"Administrator",sales:"Sales Team",client:"Client"};
-const money=(amount,currency="USD")=>new Intl.NumberFormat("en-US",{style:"currency",currency,maximumFractionDigits:2}).format(Number(amount||0));
-const date=(value)=>value?new Date(value+"T00:00:00").toLocaleDateString():"—";
+const money=(amount,currency="USD")=>{
+ const normalized=String(currency||"USD").trim().toUpperCase();
+ const safeCurrency=/^[A-Z]{3}$/.test(normalized)?normalized:"USD";
+ const numeric=Number(amount??0);
+ const safeAmount=Number.isFinite(numeric)?numeric:0;
+ try{return new Intl.NumberFormat("en-US",{style:"currency",currency:safeCurrency,maximumFractionDigits:2}).format(safeAmount);}
+ catch{return safeCurrency+" "+safeAmount.toFixed(2);}
+};
+const date=(value)=>{
+ if(!value)return "—";
+ const parsed=new Date(String(value).length===10?String(value)+"T00:00:00":value);
+ return Number.isNaN(parsed.getTime())?"—":parsed.toLocaleDateString();
+};
 const errorText=(e)=>e?.message||"Something went wrong. Please try again.";
 
 export default function ClientDashboard({profile,user,onSignOut}){
