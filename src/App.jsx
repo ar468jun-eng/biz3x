@@ -4,6 +4,7 @@ import ClientDashboard from "./components/ClientDashboard.jsx";
 import WorkspaceErrorBoundary from "./components/WorkspaceErrorBoundary.jsx";
 import ServiceDetail from "./components/ServiceDetail.jsx";
 import CaseStudiesPage from "./components/CaseStudiesPage.jsx";
+import RestaurantDeliveryCaseStudy from "./components/RestaurantDeliveryCaseStudy.jsx";
 import { supabase } from "./lib/supabase";
 import { buildEnquiryPayload, validateEnquiry } from "./lib/validation.js";
 import CountrySearchSelect,{countryFromValue} from "./components/CountrySearchSelect.jsx";
@@ -408,6 +409,7 @@ function App() {
 
   const activeService = services.find((service) => service.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") === activeServiceSlug);
 
+  if (window.location.pathname === "/case-studies/restaurant-delivery-menu-management") return <RestaurantDeliveryCaseStudy />;
   if (window.location.pathname === "/case-studies") return <CaseStudiesPage />;
 
   if (activeService) {
