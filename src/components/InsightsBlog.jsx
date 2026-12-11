@@ -4,7 +4,7 @@ import { supabase } from "../lib/supabase";
 
 const categories = ["All topics", "Business Operations", "Digital Marketing", "Website & Technology", "E-commerce", "Restaurant Operations", "Business Growth"];
 
-function setPageMeta(title, description, path) {
+function setPageMeta(title, description, path, schema = null) {
   document.title = title;
   let meta = document.querySelector('meta[name="description"]');
   if (!meta) {
@@ -20,6 +20,18 @@ function setPageMeta(title, description, path) {
     document.head.appendChild(canonical);
   }
   canonical.href = window.location.origin + path;
+  let structured = document.querySelector('script[data-biz3x-structured-data="true"]');
+  if (schema) {
+    if (!structured) {
+      structured = document.createElement("script");
+      structured.type = "application/ld+json";
+      structured.dataset.biz3xStructuredData = "true";
+      document.head.appendChild(structured);
+    }
+    structured.textContent = JSON.stringify(schema);
+  } else if (structured) {
+    structured.remove();
+  }
 }
 
 function SiteHeader() {
@@ -114,7 +126,22 @@ export function InsightsArticle({ slug }) {
       const { data, error: queryError } = await supabase.from("blog_posts").select("*").eq("slug", slug).eq("status", "published").maybeSingle();
       if (!active) return;
       if (queryError || !data) setError("We couldn't find that article. It may have been moved or unpublished.");
-      else { setPost(data); setPageMeta(data.seo_title || (data.title + " | Biz3X"), data.seo_description || data.excerpt, "/insights/"+data.slug); }
+      else {
+        setPost(data);
+        const canonicalUrl = window.location.origin + "/insights/" + data.slug;
+        setPageMeta(data.seo_title || (data.title + " | Biz3X"), data.seo_description || data.excerpt, "/insights/"+data.slug, {
+          "@context":"https://schema.org",
+          "@type":"Article",
+          headline:data.title,
+          description:data.seo_description || data.excerpt,
+          image:data.cover_image_url || undefined,
+          datePublished:data.published_at,
+          dateModified:data.updated_at,
+          author:{"@type":"Organization","name":data.author_name || "Biz3X Editorial"},
+          publisher:{"@type":"Organization","name":"Biz3X","url":"https://biz3x.pages.dev/"},
+          mainEntityOfPage:{"@type":"WebPage","@id":canonicalUrl}
+        });
+      }
       setLoading(false);
     };
     load();
