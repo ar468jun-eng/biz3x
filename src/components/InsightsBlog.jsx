@@ -32,6 +32,11 @@ function SiteFooter() {
   return <footer className="footer"><div className="section-wrap"><div className="footer-main"><div className="footer-brand"><a className="brand" href="/"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><p>Business operations and digital solutions for companies ready to work smarter and grow with confidence.</p></div><div className="footer-links"><div><b>Explore</b><a href="/#services">Services</a><a href="/insights">Insights &amp; Blog</a><a href="/about/">About Biz3X</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a></div><div><b>Get in touch</b><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a><a href="/#contact">Request a consultation</a><span>Website available 24/7 · Remote worldwide</span></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Business Operations. Digital Solutions. Growth.</span><a href="#">Back to top ↑</a></div></div></footer>;
 }
 
+function serviceHref(name) {
+  const slug = String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return "/services/" + slug;
+}
+
 function dateLabel(value) {
   if (!value) return "Biz3X Insights";
   return new Intl.DateTimeFormat("en", { month: "long", day: "numeric", year: "numeric" }).format(new Date(value));
@@ -119,7 +124,7 @@ export function InsightsArticle({ slug }) {
     {loading ? <div className="b3x-insights-empty">Loading article…</div> : error ? <section className="section-wrap b3x-insights-empty"><h1>Article unavailable</h1><p>{error}</p><a className="text-link" href="/insights"><ArrowLeft size={16}/> Back to Insights</a></section> : post && <>
       <section className="b3x-article-hero"><div className="section-wrap"><a className="b3x-article-back" href="/insights"><ArrowLeft size={15}/> All insights</a><div className="eyebrow">{post.category.toUpperCase()} <span>·</span> BIZ3X JOURNAL</div><h1>{post.title}</h1><p className="b3x-article-deck">{post.excerpt}</p><div className="b3x-article-meta"><span><CalendarDays size={14}/> {dateLabel(post.published_at)}</span><span>By {post.author_name || "Biz3X Editorial"}</span></div></div></section>
       {post.cover_image_url && <div className="b3x-article-cover"><img src={post.cover_image_url} alt={post.title}/></div>}
-      <section className="section-wrap b3x-article-layout"><article><ArticleBody content={post.content}/><div className="b3x-article-repurpose"><span className="eyebrow">NEED HELP PUTTING THIS INTO PRACTICE?</span><h2>Let's talk about your business.</h2><p>Biz3X can help turn the right priorities into a clear, practical scope of work.</p><a className="button button-primary" href="/#contact">Discuss your requirements <ArrowRight size={17}/></a></div></article><aside className="b3x-article-aside"><div><span>RELATED SERVICES</span>{(post.related_services || []).map(item=><a key={item} href="/#services">{item} <ArrowUpRight size={14}/></a>)}<hr/><b>Have a question?</b><p>Contact Biz3X and tell us what you are working on.</p><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a></div></aside></section>
+      <section className="section-wrap b3x-article-layout"><article><ArticleBody content={post.content}/><div className="b3x-article-repurpose"><span className="eyebrow">NEED HELP PUTTING THIS INTO PRACTICE?</span><h2>Let's talk about your business.</h2><p>Biz3X can help turn the right priorities into a clear, practical scope of work.</p><a className="button button-primary" href="/#contact">Discuss your requirements <ArrowRight size={17}/></a></div></article><aside className="b3x-article-aside"><div><span>RELATED SERVICES</span>{(post.related_services || []).map(item=><a key={item} href={serviceHref(item)}>{item} <ArrowUpRight size={14}/></a>)}<hr/><b>Have a question?</b><p>Contact Biz3X and tell us what you are working on.</p><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a></div></aside></section>
     </>}
   </main><SiteFooter/></div>;
 }
