@@ -100,7 +100,7 @@ Deno.serve(async(req)=>{
       await transporter.verify();
       const signature=typeof settings.signature==="string"&&settings.signature.trim()?"\\n\\n"+settings.signature.trim():"";
       const textBody=String(message).trim()+signature;
-      const html="<div style=\\"font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.6\\">"+String(message).trim().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+"</div><hr><small>Biz3X · Business Growth. Simplified.</small>";
+      const html=`<div style="font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.6">${String(message).trim().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div><hr><small>Biz3X · Business Growth. Simplified.</small>`;
       const info=await transporter.sendMail({from:{name:settings.from_name||"Biz3X",address:settings.from_email},to:recipient,replyTo:settings.reply_to||settings.from_email,subject:subject.trim(),text:textBody,html});
       await admin.from("email_delivery_logs").update({status:"sent",provider_message_id:info.messageId||null,sent_at:new Date().toISOString(),error_message:null}).eq("id",logId);
       return reply({ok:true,message_id:info.messageId||null,recipient});
