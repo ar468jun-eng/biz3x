@@ -131,12 +131,17 @@ export default function RFQCenter({user,profile,isStaff=false}){
   {!list.length&&<div className="biz-empty">{busy?"Loading requests…":"No RFQs yet. Create your first service request to get started."}</div>}
  </section>;
  const downloadPDF=async()=>{
-  const stored=attachments.find(a=>a.file_name===(rfq.rfq_number+".pdf"));
+  let stored=attachments.find(a=>a.file_name===(rfq.rfq_number+".pdf"));
+  if(!stored&&rfq.status!=="draft"&&rfq.status!=="cancelled"){
+   B(true);
+   const generated=await supabase.functions.invoke("generate-rfq-pdf",{body:{rfq_id:rfq.id}});
+   if(generated.error||generated.data?.error){E(generated.data?.error||generated.error?.message||"Could not create the PDF.");B(false);return;}
+   const {data,error}=await supabase.from("client_rfq_attachments").select("*").eq("rfq_id",rfq.id).eq("file_name",rfq.rfq_number+".pdf").maybeSingle();
+   if(error)E(error.message);else if(data){stored=data;A(a=>[...a.filter(v=>v.id!==data.id),data]);}
+   B(false);
+  }
   if(stored){await download(stored);return;}
-  const previous=document.title;
-  document.title=(rfq.rfq_number||"Biz3X-RFQ")+".pdf";
-  window.print();
-  window.setTimeout(()=>{document.title=previous;},1000);
+  const previous=document.title;document.title=(rfq.rfq_number||"Biz3X-RFQ")+".pdf";window.print();window.setTimeout(()=>{document.title=previous;},1000);
  };
  const locked=isStaff||rfq.status!=="draft";
  const set=(k,v)=>R(x=>({...x,[k]:v}));
