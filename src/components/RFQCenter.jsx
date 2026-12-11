@@ -77,7 +77,13 @@ export default function RFQCenter({user,profile,isStaff=false}){
    if(submit){
     const z=await supabase.from("client_rfqs").update({status:"submitted",submitted_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",id);
     if(z.error)throw z.error;
-    M("Sent for review to Biz3X team. Your reference is "+rfq.rfq_number+". You can track its progress in your RFQ Centre.");
+    const emailResult=await supabase.functions.invoke("send-rfq-confirmation",{body:{rfq_id:id}});
+    if(emailResult.error||emailResult.data?.error){
+     const detail=emailResult.data?.error||emailResult.error.message||"Email delivery could not be confirmed.";
+     M("Your RFQ "+rfq.rfq_number+" was submitted successfully, but the confirmation email could not be sent. "+detail);
+    }else{
+     M("Sent for review to Biz3X team. Reference "+rfq.rfq_number+" has been emailed to "+(emailResult.data?.recipient||profile.email||user.email)+". You can track it in your RFQ Centre.");
+    }
     R(null);
    }else M("Draft saved. You can return and edit it before submission.");
    await load();
