@@ -597,7 +597,7 @@ function App() {
 
       {profileError && <div role="alert" style={{maxWidth:1000,margin:"12px auto",padding:"14px 18px",border:"1px solid #e7a5a5",borderRadius:12,color:"#8b1e1e",background:"#fff5f5"}}><strong>Sign-in could not be completed.</strong> {profileError} Please click Log in and try again.</div>}
       <main>
-        {window.location.pathname.replace(/\\/+$/, "") === "/faqs" ? (
+        {window.location.pathname.replace(/\/+$/, "") === "/faqs" ? (
           <div className="section-wrap" style={{paddingTop:"72px",paddingBottom:"88px"}}>
             <div style={{marginBottom:"24px"}}><a className="text-link" href="/">← Back to home</a></div>
             <section className="section section-wrap biz3x-industry-faq" id="faq">
