@@ -7,7 +7,7 @@ const cors = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:cors});
 const validEmail=(v:unknown):v is string=>typeof v==="string"&&v.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const safe=(v:unknown)=>String(v??"—").replace(/[^\x20-\x7E]/g," ");
-const date=(v:unknown)=>v?new Date(String(v)+"T00:00:00").toLocaleDateString("en-US"):"—";
+const date=(v:unknown)=>v?new Date(String(v).slice(0,10)+"T00:00:00").toLocaleDateString("en-US"):"—";
 const money=(v:unknown,c:string)=>{try{return new Intl.NumberFormat("en-US",{style:"currency",currency:c||"USD"}).format(Number(v||0));}catch{return (c||"USD")+" "+Number(v||0).toFixed(2);}};
 
 async function makePdf(kind:"agreement"|"invoice", doc:any, client:any, agreement:any|null) {
@@ -100,7 +100,8 @@ Deno.serve(async(req)=>{
   const {data:authClient}=await admin.auth.admin.getUserById(doc.client_id);
   const recipient=validEmail(authClient?.user?.email)?authClient.user.email:client?.email;
   if(!client||!validEmail(recipient))return reply({error:"The client account does not have a valid registered email address."},409);
-  const ownerCopy=validEmail(staff.email)?staff.email:(validEmail(user.email)?user.email:null);
+  const {data:ownerProfile}=await admin.from("profiles").select("email").eq("role","owner").eq("account_status","active").limit(1).maybeSingle();
+  const ownerCopy=validEmail(ownerProfile?.email)?ownerProfile.email:(staff.role==="owner"&&validEmail(staff.email)?staff.email:null);
   const idempotencyKey="document:"+kind+":"+doc.id;
   const {data:existing}=await admin.from("email_delivery_logs").select("id,status").eq("idempotency_key",idempotencyKey).maybeSingle();
   if(existing?.status==="sent")return reply({ok:true,duplicate:true,recipient});
