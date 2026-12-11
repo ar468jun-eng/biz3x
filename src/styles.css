@@ -969,3 +969,75 @@ section[id]{scroll-margin-top:96px}
   .nav .nav-auth-actions .nav-login{background:#fff!important}
   .nav .nav-auth-actions .nav-register{background:#20251f!important;color:#fff!important}
 }
+
+
+/* Mobile hero visual repair: remove oversized decorative layers that can
+   render as an empty panel on narrow screens and keep the growth card in flow. */
+@media (max-width: 760px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 22px;
+    overflow: hidden;
+  }
+  .hero-visual {
+    display: flex !important;
+    position: relative;
+    isolation: isolate;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 340px !important;
+    min-height: 340px;
+    max-height: 340px;
+    margin: 8px 0 0 !important;
+    padding: 18px 0 42px;
+    box-sizing: border-box;
+    overflow: hidden !important;
+    background: transparent !important;
+    contain: layout paint;
+  }
+  .hero-visual .visual-orbit,
+  .hero-visual .visual-glow,
+  .hero-visual .visual-cross {
+    display: none !important;
+  }
+  .hero-visual .card-main {
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 1 auto;
+    width: min(100%, 390px) !important;
+    max-width: calc(100% - 12px) !important;
+    min-width: 0;
+    margin: 0 auto;
+    padding: 17px 16px 15px;
+    box-sizing: border-box;
+    transform: none !important;
+  }
+  .hero-visual .visual-chart { margin-top: 22px; }
+  .hero-visual .visual-chart svg { height: 112px; }
+  .hero-visual .visual-metrics { gap: 0; }
+  .hero-visual .visual-metrics div { padding-left: 8px; min-width: 0; }
+  .hero-visual .visual-metrics strong { font-size: 11px; }
+  .hero-visual .visual-metrics span { font-size: 8px; }
+  .hero-visual .floating-chip {
+    z-index: 4;
+    max-width: 48%;
+    padding: 7px 9px;
+    gap: 7px;
+    box-sizing: border-box;
+  }
+  .hero-visual .chip-top { top: 0; right: 0; }
+  .hero-visual .chip-bottom { left: 0; bottom: 0; }
+  .hero-visual .floating-chip b { font-size: 8px; }
+  .hero-visual .floating-chip small { font-size: 7px; }
+  .hero-bottom-note { display: none; }
+}
+@media (max-width: 380px) {
+  .hero-visual { height: 320px !important; min-height: 320px; max-height: 320px; }
+  .hero-visual .card-main { padding: 15px 13px 13px; }
+  .hero-visual .visual-chart svg { height: 96px; }
+  .hero-visual .visual-metrics strong { font-size: 10px; }
+  .hero-visual .floating-chip { max-width: 46%; }
+}
