@@ -13,9 +13,9 @@
         "https://help.doordash.com/en-us/merchants/article/what-is-my-store-status",
         "https://merchants.doordash.com/en-us/products/menu-management"
       ],
-      "publication_commit": "PENDING_FINAL_COMMIT",
-      "build_status": "not_run_in_connector",
-      "deployment_status": "pending_verification"
+      "publication_commit": "dd4987ea4dc13287c128381e69d08fc6ad35ebc6",
+      "build_status": "Cloudflare Pages production build pending at time of ledger update",
+      "deployment_status": "deployment queued; final verification pending"
     }
   ],
   "next_day": 2
