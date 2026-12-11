@@ -472,3 +472,6 @@
  .biz-sub-page-foot{left:12mm!important;right:12mm!important;bottom:6mm!important}
  .biz-invoice-preview-backdrop{display:none!important}
 }
+
+/* RFQ subscription term selector helper */
+.biz-rfq-grid label small{display:block;margin-top:5px;color:#77847b;font-size:10px;line-height:1.45}
