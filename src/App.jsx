@@ -3,6 +3,7 @@ import AuthModal from "./components/AuthModal.jsx";
 import ClientDashboard from "./components/ClientDashboard.jsx";
 import WorkspaceErrorBoundary from "./components/WorkspaceErrorBoundary.jsx";
 import ServiceDetail from "./components/ServiceDetail.jsx";
+import Divisions from "./components/Divisions.jsx";
 import { supabase } from "./lib/supabase";
 import { buildEnquiryPayload, validateEnquiry } from "./lib/validation.js";
 import CountrySearchSelect,{countryFromValue} from "./components/CountrySearchSelect.jsx";
@@ -224,6 +225,8 @@ function App() {
     setForm((old) => ({ ...old, service: service.title, requestType: "quote" }));
     window.scrollTo({ top: 0, behavior: "instant" });
   };
+  const navigateToDivision = (slug) => { window.history.pushState({}, "", `/divisions/${slug}`); setActiveDivisionSlug(slug); setActiveServiceSlug(""); window.scrollTo({top:0,behavior:"instant"}); };
+  const requestDivision = (title) => { setForm((old)=>({...old,service:title,requestType:"quote"})); window.history.pushState({}, "", "/#contact"); setActiveDivisionSlug(""); setTimeout(()=>document.getElementById("contact")?.scrollIntoView({behavior:"smooth"}),0); };
   const returnToServices = () => {
     window.history.pushState({}, "", "/");
     setActiveServiceSlug("");
@@ -382,6 +385,8 @@ function App() {
 
   const activeService = services.find((service) => service.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") === activeServiceSlug);
 
+  if (activeDivisionSlug) return <Divisions slug={activeDivisionSlug} onRequest={requestDivision} />;
+
   if (activeService) {
     return <ServiceDetail service={activeService} services={services} onSelectService={navigateToService} onBack={returnToServices} form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />;
   }
@@ -392,7 +397,7 @@ function App() {
       <header className="header">
         <a className="brand" href="#home" onClick={closeMenu} aria-label="Biz3X home">
           <span className="brand-mark"><span>B</span><i>3</i><b>X</b></span>
-          <span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span>
+          <span className="brand-copy"><strong>Biz3X</strong><small>YOUR BUSINESS. BETTER CONNECTED.</small></span>
         </a>
         <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X /> : <Menu />}</button>
         <nav className={menuOpen ? "nav nav-open" : "nav"}>
@@ -406,8 +411,8 @@ function App() {
         <section className="hero section-wrap" id="home">
           <div className="hero-copy">
             <div className="eyebrow"><span className="eyebrow-line" /> YOUR PARTNER IN PROGRESS</div>
-            <h1>Think bigger.<br /><span>Grow faster.</span><br />Work smarter.</h1>
-            <p className="hero-lede">We help small businesses build momentum with practical digital solutions and dependable business support—all working together, under one roof.</p>
+            <h1>Think bigger.<br /><span>Grow stronger.</span><br />Work smarter.</h1>
+            <p className="hero-lede">From everyday operations to digital growth, we bring the people, technology and support that help your business move forward.</p>
             <div className="hero-actions">
               <a className="button button-primary" href="#contact">Start a conversation <ArrowRight size={18} /></a>
               <a className="text-link" href="#services">Explore what we do <ArrowUpRight size={17} /></a>
@@ -431,16 +436,7 @@ function App() {
 
         <section className="trust-strip"><div className="section-wrap trust-inner"><span>ONE PARTNER FOR THE WORK THAT MOVES YOU FORWARD</span><div><b>Strategy</b><i /> <b>Execution</b><i /> <b>Consistency</b><i /> <b>Growth</b></div></div></section>
 
-        <section className="section section-wrap" id="services">
-          <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> WHAT WE BRING TO THE TABLE</div><h2>Good businesses need<br /><span>good systems.</span></h2></div><p>From the work behind the scenes to the experience customers see, we connect the pieces that help your business run better.</p></div>
-          <div className="service-category"><div className="category-heading"><span className="category-icon"><Layers /></span><div><small>01 / THE FOUNDATION</small><h3>Remote Business Support</h3></div><p>More order behind the scenes.<br />More time for what matters.</p></div>
-            <div className="service-grid">{services.slice(0,4).map((s) => <a className="service-card service-card-link" key={s.number} href={`/services/${s.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`} aria-label={`View ${s.title} service details`}><div className="service-card-top"><span>{s.number}</span><s.icon size={22} strokeWidth={1.6} /></div><h4>{s.title}</h4><p>{s.text}</p><span className="service-card-action">Explore this service <ArrowUpRight size={16} /></span></a>)}</div>
-          </div>
-          <div className="service-category digital-category"><div className="category-heading"><span className="category-icon cyan-icon"><Sparkles /></span><div><small>02 / THE NEXT STEP</small><h3>Digital Solutions</h3></div><p>Stronger online experiences.<br />Smarter ways to scale.</p></div>
-            <div className="service-grid digital-services-grid">{services.slice(4).map((s) => <a className="service-card service-card-link" key={s.number} href={`/services/${s.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`} aria-label={`View ${s.title} service details`}><div className="service-card-top"><span>{s.number}</span><s.icon size={22} strokeWidth={1.6} /></div>{s.number === "08" && <img className="service-card-image" src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=82" alt="Online marketplace and digital store management" loading="lazy" decoding="async" />}<h4>{s.title}</h4><p>{s.text}</p><span className="service-card-action">Explore this service <ArrowUpRight size={16} /></span></a>)}</div>
-          </div>
-          <p className="service-note">Our support is tailored to your goals, priorities and agreed scope. Accounting administration is limited to structured record entry and organization; it is not licensed public accounting, statutory auditing, legal advice or tax advisory work.</p>
-        </section>
+        <Divisions />
 
         <section className="portfolio-section section section-wrap" id="our-work">
           <div className="section-heading">
