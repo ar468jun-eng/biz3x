@@ -41,7 +41,8 @@ export default function ServiceCycleCenter({user,profile,isStaff=false}){
   if(!form||!form.title.trim()||Number(form.monthly_amount)<=0){setError("Enter an agreement title and a monthly amount greater than zero.");return;}
   setBusy(true);setError("");setNotice("");
   const agreementNumber=number();
-  const {data:created,error:e}=await supabase.from("service_agreements").insert({...form,agreement_number:agreementNumber,monthly_amount:Number(form.monthly_amount),duration_months:Number(form.duration_months),status:"sent",created_by:user.id}).select("id").single();
+  const {client_email,...agreementValues}=form;
+  const {data:created,error:e}=await supabase.from("service_agreements").insert({...agreementValues,agreement_number:agreementNumber,monthly_amount:Number(form.monthly_amount),duration_months:Number(form.duration_months),status:"sent",created_by:user.id}).select("id").single();
   if(e)setError(e.message);else{setForm(null);const sent=await sendDocument("agreement",created.id);if(sent)setNotice("Service agreement "+agreementNumber+" emailed to the client and owner with PDF attachment and secure link.");await load();}
   setBusy(false);
  };
