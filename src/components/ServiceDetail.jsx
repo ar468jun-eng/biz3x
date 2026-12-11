@@ -120,7 +120,7 @@ const details = {
   }
 };
 
-export default function ServiceDetail({ service, onBack, form, update, onSubmit, submitBusy, submitError, submitted }) {
+export default function ServiceDetail({ service, services = [], onSelectService, onBack, form, update, onSubmit, submitBusy, submitError, submitted }) {
   if (!service) return null;
   const detail = details[service.number] || details["01"];
   const scrollToForm = (type) => {
@@ -135,6 +135,19 @@ export default function ServiceDetail({ service, onBack, form, update, onSubmit,
         <a className="brand" href="/" aria-label="Biz3X home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a>
         <button className="service-back-link" type="button" onClick={onBack}><ArrowLeft size={16}/> All services</button>
       </header>
+
+      <nav className="service-explorer" aria-label="Explore Biz3X services">
+        <div className="service-explorer-inner">
+          <div className="service-explorer-label"><span>EXPLORE SERVICES</span><small>Choose another service</small></div>
+          <button className="service-explorer-arrow" type="button" aria-label="Previous service" onClick={() => { const i=services.findIndex(s=>s.number===service.number); onSelectService?.(services[(i-1+services.length)%services.length]); }}><ArrowLeft size={17}/></button>
+          <div className="service-explorer-track">
+            {services.map(item=><button type="button" key={item.number} className={item.number===service.number?"service-explorer-card is-current":"service-explorer-card"} aria-current={item.number===service.number?"page":undefined} onClick={()=>onSelectService?.(item)}>
+              <span className="service-explorer-icon"><item.icon size={17}/></span><span className="service-explorer-card-copy"><small>SERVICE {item.number}</small><b>{item.title}</b></span><ArrowUpRight size={14}/>
+            </button>)}
+          </div>
+          <button className="service-explorer-arrow" type="button" aria-label="Next service" onClick={() => { const i=services.findIndex(s=>s.number===service.number); onSelectService?.(services[(i+1)%services.length]); }}><ArrowRight size={17}/></button>
+        </div>
+      </nav>
 
       <main>
         <section className="service-detail-hero section-wrap">
