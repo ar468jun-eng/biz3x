@@ -95,6 +95,7 @@ function App() {
   const [profile, setProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileError, setProfileError] = useState("");
+  const [verifiedClientRedirect, setVerifiedClientRedirect] = useState(() => window.location.hash === "#billing-details");
 
   useEffect(() => {
     const syncServiceRoute = () => setActiveServiceSlug(window.location.pathname.match(/^\/services\/([^/]+)/)?.[1] || "");
@@ -149,7 +150,8 @@ function App() {
           });
           if (!sessionResult.error) {
             removeAuthParams();
-            window.history.replaceState({}, document.title, "/");
+            setVerifiedClientRedirect(true);
+            window.history.replaceState({}, document.title, "/#billing-details");
           }
         } else if (accessToken && refreshToken) {
           sessionResult = await supabase.auth.setSession({
@@ -360,7 +362,7 @@ function App() {
     return (
       <>
         {profileLoading && <div className="biz-dashboard-loading"><div className="biz-dashboard-spinner" /><p>Loading your Biz3X workspace…</p></div>}
-        {!profileLoading && profile && profile.account_status === "active" && <WorkspaceErrorBoundary><ClientDashboard profile={profile} user={session.user} onSignOut={signOut} /></WorkspaceErrorBoundary>}
+        {!profileLoading && profile && profile.account_status === "active" && <WorkspaceErrorBoundary><ClientDashboard profile={profile} user={session.user} onSignOut={signOut} initialTab={verifiedClientRedirect && profile.role === "client" ? "billing-details" : "overview"} /></WorkspaceErrorBoundary>}
         {!profileLoading && profile && profile.account_status !== "active" && (
           <div className="biz-dashboard-loading"><div className="biz-dashboard-message">
             <strong>Your Biz3X account is not active.</strong>
