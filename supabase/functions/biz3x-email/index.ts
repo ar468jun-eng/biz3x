@@ -112,11 +112,23 @@ Deno.serve(async(req)=>{
   }
   if(body.action!=="send_document"||!["agreement","invoice"].includes(body.document_type)||typeof body.document_id!=="string")return reply({error:"A valid agreement or invoice reference is required."},400);
   const kind=body.document_type as "agreement"|"invoice";
-  const [{data:settings},{data:smtpPassword}]=await Promise.all([
-    admin.from("email_settings").select("smtp_host,smtp_port,smtp_secure,smtp_username,from_email,from_name,reply_to,is_enabled,signature,smtp_secret_id").eq("user_id",user.id).maybeSingle(),
-    admin.rpc("get_biz3x_smtp_secret",{target_user_id:user.id})
-  ]);
-  if(!settings||!settings.is_enabled||!settings.smtp_secret_id||typeof smtpPassword!=="string"||!smtpPassword)return reply({error:"Configure and enable your SMTP account in Email Centre before sending documents."},409);
+  let smtpUserId=user.id;
+  let {data:settings}=await admin.from("email_settings").select("smtp_host,smtp_port,smtp_secure,smtp_username,from_email,from_name,reply_to,is_enabled,signature,smtp_secret_id").eq("user_id",smtpUserId).maybeSingle();
+  if(!settings||!settings.is_enabled||!settings.smtp_secret_id){
+    const {data:available}=await admin.from("email_settings").select("user_id,smtp_host,smtp_port,smtp_secure,smtp_username,from_email,from_name,reply_to,is_enabled,signature,smtp_secret_id").eq("is_enabled",true).not("smtp_secret_id","is",null).order("from_email");
+    let fallback:any=null;
+    for(const account of available||[]){
+      const {data:p}=await admin.from("profiles").select("id,email,role,account_status").eq("id",account.user_id).maybeSingle();
+      if(p?.role==="owner"&&p.account_status==="active"){
+        if(!fallback)fallback={account,profile:p};
+        if(String(account.from_email).toLowerCase()==="biz3xofficial@gmail.com"){fallback={account,profile:p};break;}
+      }
+    }
+    if(fallback){settings=fallback.account;smtpUserId=fallback.account.user_id;}
+  }
+  if(!settings||!settings.is_enabled||!settings.smtp_secret_id)return reply({error:"No enabled Biz3X owner SMTP account is configured. Open Email Centre and enable the official sending account."},409);
+  const {data:smtpPassword}=await admin.rpc("get_biz3x_smtp_secret",{target_user_id:smtpUserId});
+  if(typeof smtpPassword!=="string"||!smtpPassword)return reply({error:"The configured SMTP credential is unavailable. Re-save the SMTP password in Email Centre."},409);
   if(!settings.smtp_host||!settings.smtp_username||!validEmail(settings.from_email))return reply({error:"SMTP settings are incomplete."},409);
 
   let doc:any,agreement:any|null=null;
