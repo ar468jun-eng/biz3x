@@ -330,3 +330,5 @@
 .biz-notification-footer{justify-content:center;padding:13px;border-top:1px solid #eeeef3}
 .biz-rfq-unread{display:inline-flex;margin-top:5px;padding:3px 7px;border-radius:20px;background:#eeeaff;color:#6049ce;font-size:10px;font-weight:800}
 @media(max-width:760px){.biz-page-top-actions{gap:8px}.biz-page-top-actions>.biz-btn{padding:9px 10px}.biz-notification-popover{position:fixed;top:76px;right:12px}}
+
+.biz-workspace-actions .biz-notification-trigger{width:42px;height:42px;padding:0;justify-content:center;border:1px solid #e4e5ed;background:#fff;color:#55586d}
