@@ -8,10 +8,11 @@ const C=[
  ["Platform & Marketplace Management",["Restaurant & Food Delivery Platform Management","DoorDash Management","Uber Eats Management","Grubhub Management","Online Marketplace Management","Amazon Seller Central Management","Walmart Marketplace Management","eBay Store Management","Shopify Store Management","WooCommerce Store Management","Grocery & On-Demand Platform Management","Reservations & Appointment Platform Management","Third-Party Delivery Menu & Listing Management"]],
  ["Custom Business Solutions",["Custom Service Request","Multiple Services / Combined Requirements","Other / Not Listed"]]
 ];
-const S={draft:"Draft",submitted:"Submitted",under_review:"Under review",clarification_required:"Clarification required",quotation_preparation:"Quotation preparation",quotation_sent:"Quotation sent",accepted:"Accepted",rejected:"Rejected",cancelled:"Cancelled"};
+const S={draft:"Draft",submitted:"Sent for review to Biz3X team",under_review:"Under review",clarification_required:"Clarification required",quotation_preparation:"Quotation preparation",quotation_sent:"Quotation sent",accepted:"Accepted",rejected:"Rejected",cancelled:"Cancelled"};
 const item=()=>({category:"",service_name:"",description:"",quantity:"1",unit:""});
 const makeNumber=()=> "B3X-RFQ-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+crypto.randomUUID().slice(0,6).toUpperCase();
 const MAX_FILE=20*1024*1024;
+const COUNTRIES=["United States (+1)","United Kingdom (+44)","India (+91)","Canada (+1)","Australia (+61)","United Arab Emirates (+971)","Saudi Arabia (+966)","Singapore (+65)","New Zealand (+64)","Ireland (+353)","Germany (+49)","France (+33)","Netherlands (+31)","South Africa (+27)","Pakistan (+92)","Bangladesh (+880)","Sri Lanka (+94)","Other / Not listed"];
 const BUCKET="client-rfq-files";
 
 export default function RFQCenter({user,profile,isStaff=false}){
@@ -27,9 +28,9 @@ export default function RFQCenter({user,profile,isStaff=false}){
   const {data,error}=await supabase.from("client_rfq_attachments").select("*").eq("rfq_id",id).order("created_at");
   if(error)E(error.message);else A(data||[]);
  };
- const newRFQ=()=>{R({rfq_number:makeNumber(),project_name:"",project_description:"",delivery_location:"",expected_delivery_date:"",additional_requirements:"",status:"draft"});Q([item()]);A([]);PF([]);P(false);E("");M("");};
+ const newRFQ=()=>{CC("");CP(profile.phone||"");R({rfq_number:makeNumber(),project_name:"",project_description:"",delivery_location:"",expected_delivery_date:"",additional_requirements:"",status:"draft"});Q([item()]);A([]);PF([]);P(false);E("");M("");};
  const open=async x=>{
-  R(x);P(false);PF([]);
+  R(x);CC(x.contact_country||"");CP(x.contact_phone||profile.phone||"");P(false);PF([]);
   const {data,error}=await supabase.from("client_rfq_items").select("*").eq("rfq_id",x.id).order("sort_order");
   if(error)E(error.message);
   Q(data?.length?data.map(a=>({...a,quantity:String(a.quantity)})):[item()]);
@@ -55,17 +56,17 @@ export default function RFQCenter({user,profile,isStaff=false}){
   await loadAttachments(id);
  };
  const save=async submit=>{
-  if(!rfq.project_name?.trim()||!lines.length||lines.some(x=>!x.category||!x.service_name||!x.description?.trim()||Number(x.quantity)<=0)){
-   E("Enter a request title and complete every service item, including its description and a valid quantity.");return;
+  if(!contactCountry||!/^\\+?[0-9 ()-]{7,20}$/.test(contactPhone.trim())||!rfq.project_name?.trim()||!lines.length||lines.some(x=>!x.category||!x.service_name||!x.description?.trim()||Number(x.quantity)<=0)){
+   E("Choose your country, enter a valid phone number, add a request title and complete every service item.");return;
   }
   B(true);E("");M("");
   try{
    let id=rfq.id;
    if(!id){
-    const {data,error}=await supabase.from("client_rfqs").insert({rfq_number:rfq.rfq_number,client_id:user.id,project_name:rfq.project_name.trim(),project_description:rfq.project_description||null,delivery_location:rfq.delivery_location||null,expected_delivery_date:rfq.expected_delivery_date||null,additional_requirements:rfq.additional_requirements||null,status:"draft"}).select().single();
+    const {data,error}=await supabase.from("client_rfqs").insert({rfq_number:rfq.rfq_number,client_id:user.id,project_name:rfq.project_name.trim(),project_description:rfq.project_description||null,delivery_location:rfq.delivery_location||null,expected_delivery_date:rfq.expected_delivery_date||null,additional_requirements:rfq.additional_requirements||null,contact_country:contactCountry,contact_phone:contactPhone.trim(),status:"draft"}).select().single();
     if(error)throw error;id=data.id;R(data);
    }else{
-    const {error}=await supabase.from("client_rfqs").update({project_name:rfq.project_name.trim(),project_description:rfq.project_description||null,delivery_location:rfq.delivery_location||null,expected_delivery_date:rfq.expected_delivery_date||null,additional_requirements:rfq.additional_requirements||null}).eq("id",id);
+    const {error}=await supabase.from("client_rfqs").update({project_name:rfq.project_name.trim(),project_description:rfq.project_description||null,delivery_location:rfq.delivery_location||null,expected_delivery_date:rfq.expected_delivery_date||null,additional_requirements:rfq.additional_requirements||null,contact_country:contactCountry,contact_phone:contactPhone.trim()}).eq("id",id);
     if(error)throw error;
    }
    const del=await supabase.from("client_rfq_items").delete().eq("rfq_id",id);
@@ -76,7 +77,7 @@ export default function RFQCenter({user,profile,isStaff=false}){
    if(submit){
     const z=await supabase.from("client_rfqs").update({status:"submitted",submitted_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",id);
     if(z.error)throw z.error;
-    M("Your request has been submitted to Biz3X. Reference: "+rfq.rfq_number);
+    M("Sent for review to Biz3X team. Your reference is "+rfq.rfq_number+". You can track its progress in your RFQ Centre.");
     R(null);
    }else M("Draft saved. You can return and edit it before submission.");
    await load();
@@ -102,7 +103,7 @@ export default function RFQCenter({user,profile,isStaff=false}){
   <div className="biz-rfq-paper">
    <header className="biz-rfq-brand"><div><b>Biz<span>3X</span></b><small>BUSINESS GROWTH. SIMPLIFIED.</small></div><div><strong>REQUEST FOR QUOTATION</strong><small>CUSTOMER SERVICE REQUEST</small></div></header>
    <div className="biz-rfq-meta"><b>{rfq.rfq_number}</b><span>{S[rfq.status]}</span><span>{new Date(rfq.created_at||Date.now()).toLocaleDateString()}</span></div>
-   <h3>01 · Customer information</h3><div className="biz-rfq-grid"><label>Business<input readOnly value={profile.business_name||"—"}/></label><label>Contact<input readOnly value={profile.full_name||user.email}/></label><label>Email<input readOnly value={profile.email||user.email}/></label><label>Phone<input readOnly value={profile.phone||"—"}/></label></div>
+   <h3>01 · Customer information</h3><div className="biz-rfq-grid"><label>Business<input readOnly value={profile.business_name||"—"}/></label><label>Contact<input readOnly value={profile.full_name||user.email}/></label><label>Email<input readOnly value={profile.email||user.email}/></label><label>Country<select disabled={locked} value={contactCountry} onChange={e=>CC(e.target.value)}><option value="">Choose country</option>{COUNTRIES.map(v=><option key={v} value={v}>{v}</option>)}</select></label><label>Phone number<input disabled={locked} type="tel" autoComplete="tel" value={contactPhone} onChange={e=>CP(e.target.value)} placeholder="Enter phone number with country code" /></label></div>
    <h3>02 · Project information</h3><div className="biz-rfq-grid"><label className="wide">Project / request name<input disabled={locked} value={rfq.project_name||""} onChange={e=>set("project_name",e.target.value)} placeholder="e.g. Restaurant digital operations"/></label><label className="wide">Project description<textarea disabled={locked} value={rfq.project_description||""} onChange={e=>set("project_description",e.target.value)} placeholder="Tell us about your business and the overall objective."/></label><label>Delivery location<input disabled={locked} value={rfq.delivery_location||""} onChange={e=>set("delivery_location",e.target.value)} placeholder="City, country or online"/></label><label>Expected start / delivery date<input disabled={locked} type="date" value={rfq.expected_delivery_date||""} onChange={e=>set("expected_delivery_date",e.target.value)}/></label></div>
    <h3>03 · Requested services</h3><p className="biz-rfq-note">Combine services from different categories in this one RFQ. Add as many service items as your project needs.</p>
    {lines.map((x,i)=><div className="biz-rfq-item" key={i}><div className="biz-rfq-item-head"><b>Service item {i+1}</b>{!locked&&lines.length>1&&<button type="button" className="biz-rfq-remove" onClick={()=>Q(a=>a.filter((_,n)=>n!==i))}><Trash2 size={14}/> Remove</button>}</div><div className="biz-rfq-grid"><label>Category<select disabled={locked} value={x.category} onChange={e=>change(i,"category",e.target.value)}><option value="">Choose category</option>{C.map(c=><option key={c[0]} value={c[0]}>{c[0]}</option>)}</select></label><label>Service<select disabled={locked||!x.category} value={x.service_name} onChange={e=>change(i,"service_name",e.target.value)}><option value="">Choose service</option>{(C.find(c=>c[0]===x.category)?.[1]||[]).map(s=><option key={s} value={s}>{s}</option>)}</select></label><label className="wide">Scope / requirements<textarea disabled={locked} value={x.description||""} onChange={e=>change(i,"description",e.target.value)} placeholder="Describe what you need, platforms involved, deliverables, number of locations, frequency, etc."/></label><label>Quantity<input disabled={locked} type="number" min="0.01" step="0.01" value={x.quantity} onChange={e=>change(i,"quantity",e.target.value)}/></label><label>Unit<input disabled={locked} value={x.unit||""} onChange={e=>change(i,"unit",e.target.value)} placeholder="e.g. locations, months, websites"/></label></div></div>)}
@@ -114,8 +115,8 @@ export default function RFQCenter({user,profile,isStaff=false}){
    <div className="biz-rfq-commercial-note"><b>Commercial terms</b><br/>Pricing, discounts, taxes, quotation validity and payment terms are defined exclusively by Biz3X and will be shared in a separate quotation. This request does not constitute a quotation or a service agreement.</div>
   </div>
   {err&&<div className="biz-alert error">{err}</div>}{msg&&<div className="biz-alert success">{msg}</div>}
-  {!locked&&<div className="biz-rfq-actions"><button className="biz-btn secondary" disabled={busy} onClick={()=>save(false)}><Save size={15}/> Save draft</button><button className="biz-btn secondary" disabled={busy} onClick={()=>P(true)}><Eye size={15}/> Preview</button><button className="biz-btn primary" disabled={busy} onClick={()=>save(true)}><Send size={15}/> Submit to admin</button></div>}
+  {!locked&&<div className="biz-rfq-actions"><button className="biz-btn secondary" disabled={busy} onClick={()=>save(false)}><Save size={15}/> Save draft</button><button className="biz-btn secondary" disabled={busy} onClick={()=>P(true)}><Eye size={15}/> Preview</button><button className="biz-btn primary" disabled={busy} onClick={()=>save(true)}><Send size={15}/> Send for review to Biz3X team</button></div>}
   {locked&&<div className="biz-rfq-admin-actions"><p><b>Request status:</b> {S[rfq.status]||rfq.status}</p>{rfq.submitted_at&&<p>Submitted {new Date(rfq.submitted_at).toLocaleString()}</p>}<p>Biz3X will contact you if additional information is required or when your quotation is ready.</p></div>}
-  {preview&&<div className="biz-rfq-preview-backdrop"><div className="biz-rfq-preview"><button className="biz-rfq-preview-close" onClick={()=>P(false)}>Close preview</button><h2>RFQ document preview</h2><p><b>{rfq.project_name||"Untitled request"}</b> · {rfq.rfq_number}</p><p>Customer: {profile.business_name||profile.full_name||user.email}</p>{lines.map((x,i)=><div key={i}><b>{i+1}. {x.service_name||"Service not selected"}</b><p>{x.category} · Qty {x.quantity} {x.unit}</p><p>{x.description}</p></div>)}<p>{rfq.additional_requirements}</p><div className="biz-rfq-commercial-note">Pricing and payment terms will be provided by Biz3X separately.</div><button className="biz-btn primary" onClick={()=>window.print()}><Printer size={14}/> Print preview</button></div></div>}
+  {preview&&<div className="biz-rfq-preview-backdrop"><div className="biz-rfq-preview"><button className="biz-rfq-preview-close" onClick={()=>P(false)}>Close preview</button><h2>RFQ document preview</h2><p><b>{rfq.project_name||"Untitled request"}</b> · {rfq.rfq_number}</p><p>Customer: {profile.business_name||profile.full_name||user.email}<br/>Country: {contactCountry||"—"} · Phone: {contactPhone||"—"}</p>{lines.map((x,i)=><div key={i}><b>{i+1}. {x.service_name||"Service not selected"}</b><p>{x.category} · Qty {x.quantity} {x.unit}</p><p>{x.description}</p></div>)}<p>{rfq.additional_requirements}</p><div className="biz-rfq-commercial-note">Pricing and payment terms will be provided by Biz3X separately.</div><button className="biz-btn primary" onClick={()=>window.print()}><Printer size={14}/> Print preview</button></div></div>}
  </section>;
 }
