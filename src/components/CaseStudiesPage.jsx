@@ -74,6 +74,38 @@ const stories = [
 ];
 
 function CaseStudiesPage() {
+  const [form, setForm] = useState({name:"",business:"",businessType:"",email:"",phone:"",phoneCountryCode:"US",service:"Not sure yet",message:"",projectDetails:"",requestType:"quote",startDate:"",consultationDate:"",budget:"",website:""});
+  const [submitBusy,setSubmitBusy] = useState(false);
+  const [submitted,setSubmitted] = useState(false);
+  const [submitError,setSubmitError] = useState("");
+  const update = key => event => setForm(old=>({...old,[key]:event.target.value}));
+  const submitEnquiry = async event => {
+    event.preventDefault();
+    if(submitBusy) return;
+    setSubmitError(""); setSubmitted(false);
+    const validationError=validateEnquiry(form);
+    if(validationError){setSubmitError(validationError);return;}
+    if(form.website.trim()){setSubmitted(true);return;}
+    if(!supabase){setSubmitError("The enquiry service is temporarily unavailable. Please email biz3xofficial@gmail.com.");return;}
+    setSubmitBusy(true);
+    try {
+      const {data:{session},error:sessionError}=await supabase.auth.getSession();
+      if(sessionError) throw sessionError;
+      const enquiryMessage=[form.businessType ? "BUSINESS TYPE: "+form.businessType : "",form.message].filter(Boolean).join("\\n\\n");
+      const payload=buildEnquiryPayload({...form,projectDetails:form.message,message:enquiryMessage},session?.user?.id??null);
+      payload.source_url="https://biz3x.pages.dev/case-studies";
+      const {error}=await supabase.from("enquiries").insert(payload);
+      if(error) throw error;
+      try {
+        const response=await fetch("https://formsubmit.co/ajax/biz3xofficial@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({name:form.name,email:form.email,_replyto:form.email,_subject:"New Biz3X case study enquiry — "+form.name,_template:"table",business:form.business||"Not provided",business_type:form.businessType||"Not provided",phone:(countryFromValue(form.phoneCountryCode)?.callingCode||form.phoneCountryCode)+" "+form.phone,requested_service:form.service,message:enquiryMessage||"No additional message provided",source:"https://biz3x.pages.dev/case-studies"})});
+        const result=await response.json();
+        if(String(result?.success)!=="true") throw new Error(result?.message||"Email notification was not accepted.");
+      } catch(emailError){console.error("Case study email notification failed:",emailError);setSubmitError("Your enquiry is saved, but the email notification could not be sent. Please email biz3xofficial@gmail.com as well.");}
+      setSubmitted(true);
+      setForm({name:"",business:"",businessType:"",email:"",phone:"",phoneCountryCode:"US",service:"Not sure yet",message:"",projectDetails:"",requestType:"quote",startDate:"",consultationDate:"",budget:"",website:""});
+    } catch(error){console.error("Case study enquiry submission failed:",error);setSubmitError("We couldn't submit your enquiry. Please try again or email biz3xofficial@gmail.com.");}
+    finally{setSubmitBusy(false);}
+  };
   return (
     <div className="site-shell case-studies-page">
       <div className="announcement"><span className="announcement-dot" /> YOUR BUSINESS SUPPORT PARTNER. YOUR DIGITAL GROWTH PARTNER. <span className="announcement-arrow">↗</span></div>
