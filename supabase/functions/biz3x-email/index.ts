@@ -53,7 +53,10 @@ async function makePdf(kind:"agreement"|"invoice", doc:any, client:any, agreemen
     draw("Payment method: "+(doc.payment_method||"As agreed"));
     draw("Payment instructions: "+(doc.wise_payment_instructions||agreement?.payment_instructions||"Please use the payment link or contact Biz3X."));
     draw("Payment link: "+(doc.wise_payment_url||agreement?.payment_url||"Open your secure client dashboard to submit payment details."));
-    draw("Please submit your payment reference in the Biz3X client dashboard. Payments are verified manually.");
+    draw("Please submit your payment reference and proof of payment in the Biz3X client dashboard. Payments are verified manually.");
+    draw("TERMS & CONDITIONS",11,true);
+    for(const term of String(doc.terms_text||"").split(/\\r?\\n/)){if(term.trim())draw(term);}
+    draw("Acceptance: The client must check the Terms & Conditions acceptance box in the client dashboard before submitting payment confirmation.");
   }
   for(const p of pdf.getPages()){p.drawText("Biz3X · "+(kind==="invoice"?doc.invoice_number:doc.agreement_number),{x:left,y:25,size:7,font:regular,color:rgb(.48,.54,.49)});}
   return await pdf.save({useObjectStreams:true,addDefaultPage:false});
