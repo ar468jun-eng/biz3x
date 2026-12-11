@@ -1,4 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
+import { supabase } from "../lib/supabase";
+import { buildEnquiryPayload, validateEnquiry } from "../lib/validation.js";
+import CountrySearchSelect, { countryFromValue } from "./CountrySearchSelect.jsx";
 import { ArrowRight, ArrowUpRight, CheckCircle2, Clock3, Layers3, ShieldCheck, Sparkles } from "lucide-react";
 
 const stories = [
@@ -78,7 +81,7 @@ function CaseStudiesPage() {
         <a className="brand" href="/" aria-label="Biz3X home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a>
         <nav className="nav case-nav">
           <a href="/#services">Services</a><a href="/#our-work">Our Work</a><a href="/#custom-packages">Custom Packages</a><a className="active" href="/case-studies">Case Studies</a><a href="/#about">About</a><a href="/#insights">Insights</a>
-          <a className="nav-cta" href="/#contact">Contact <ArrowUpRight size={16}/></a>
+          <a className="nav-cta" href="#case-enquiry">Contact <ArrowUpRight size={16}/></a>
         </nav>
         <a className="case-mobile-contact" href="/#contact">Contact <ArrowUpRight size={15}/></a>
       </header>
@@ -114,6 +117,31 @@ function CaseStudiesPage() {
                 <a className="case-inline-cta" href="/#contact">Build a solution for this business <ArrowUpRight size={16}/></a>
               </div>
             </article>)}
+          </div>
+        </section>
+
+        <section className="case-enquiry-section" id="case-enquiry">
+          <div className="section-wrap case-enquiry-layout">
+            <div className="case-enquiry-copy">
+              <div className="eyebrow"><span className="eyebrow-line"/> LET'S TALK ABOUT YOUR BUSINESS</div>
+              <h2>Tell us what you<br/><span>need help with.</span></h2>
+              <p>Share a few details about your business and the challenges you're facing. We'll review your requirements and prepare a suitable next step—without pushing services you don't need.</p>
+              <div className="case-enquiry-promise"><ShieldCheck size={18}/> Your enquiry goes directly into the Biz3X enquiry workflow.</div>
+            </div>
+            <form className="contact-form case-enquiry-form" onSubmit={submitEnquiry} noValidate>
+              <div className="form-heading"><span>REQUEST A CUSTOM PROPOSAL</span><small>All fields marked required must be completed.</small></div>
+              <label aria-hidden="true" style={{position:"absolute",left:"-10000px",width:1,height:1,overflow:"hidden"}}>Leave this field empty<input tabIndex={-1} autoComplete="off" name="website" value={form.website} onChange={update("website")}/></label>
+              <div className="form-row"><label>Your name *<input required value={form.name} onChange={update("name")} placeholder="Full name"/></label><label>Business name<input value={form.business} onChange={update("business")} placeholder="Business name"/></label></div>
+              <div className="form-row"><label>Email address *<input required type="email" value={form.email} onChange={update("email")} placeholder="you@company.com"/></label></div>
+              <label>Phone number *<div className="phone-input-group"><CountrySearchSelect value={form.phoneCountryCode} onChange={code=>setForm(old=>({...old,phoneCountryCode:code}))} label="Search country and calling code" placeholder="Search country or dial code…"/><input required type="tel" inputMode="numeric" autoComplete="tel-national" value={form.phone} onChange={update("phone")} placeholder="Phone number"/></div></label>
+              <label>What type of business do you operate?<select value={form.businessType || ""} onChange={update("businessType")}><option value="">Select your industry</option><option>Restaurant / Hospitality</option><option>Liquor / Beverage Retail</option><option>Salon / Beauty / Wellness</option><option>Grocery / Convenience Store</option><option>Retail / E-commerce</option><option>Professional Services</option><option>Home Services / Contractor</option><option>Other</option></select></label>
+              <label>What do you need help with?<select value={form.service} onChange={update("service")}><option>Not sure yet</option><option>Business Support / Back-office</option><option>Customer Support & Order Processing</option><option>Inventory / Product / Catalogue Management</option><option>Website Design & Development</option><option>Digital Marketing & SEO</option><option>Social Media Management</option><option>Online Platform / Marketplace Management</option><option>Workflow Automation & Integrations</option><option>Multiple Services / Combined Requirements</option><option>Other / Custom Request</option></select></label>
+              <label>Tell us about your challenges or requirements<textarea rows="5" value={form.message} onChange={update("message")} placeholder="What is taking too much time? What would you like Biz3X to help improve?"/></label>
+              <button className="button button-primary form-submit" type="submit" disabled={submitBusy}>{submitBusy?"Submitting enquiry…":"Submit enquiry"} <ArrowRight size={18}/></button>
+              {submitError&&<p className="form-feedback form-feedback-error" role="alert">{submitError}</p>}
+              {submitted&&<p className="form-feedback" role="status">Thank you. Your enquiry has been received by Biz3X. Our team will review your requirements and get back to you.</p>}
+              <small className="form-privacy">By submitting, you agree that Biz3X may use these details to respond to your enquiry.</small>
+            </form>
           </div>
         </section>
 
