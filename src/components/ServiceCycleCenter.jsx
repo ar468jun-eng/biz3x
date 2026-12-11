@@ -66,7 +66,8 @@ export default function ServiceCycleCenter({user,profile,isStaff=false}){
   const amount=Number(details.amount||inv.amount);
   const file=details.file;
   if(!termsAccepted[inv.id]){setError("Please accept the invoice Terms & Conditions before submitting payment.");return;}
-  if(!reference){setError("Enter your payment transaction reference.");return;}\n  if(inv.rfq_number&&!reference.toUpperCase().includes(inv.rfq_number.toUpperCase())){setError("Include RFQ reference "+inv.rfq_number+" in your payment reference.");return;}
+  if(!reference){setError("Enter your payment transaction reference.");return;}
+  if(inv.rfq_number&&!reference.toUpperCase().includes(inv.rfq_number.toUpperCase())){setError("Include RFQ reference "+inv.rfq_number+" in your payment reference.");return;}
   if(!Number.isFinite(amount)||amount<=0){setError("Enter a valid payment amount.");return;}
   if(!file){setError("Please attach payment proof (PDF, JPG, PNG or another image).");return;}
   if(file.size>10*1024*1024){setError("Payment proof must be 10 MB or smaller.");return;}
