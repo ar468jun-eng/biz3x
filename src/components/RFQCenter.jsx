@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from "react";
 import {supabase} from "../lib/supabase";
-import {Plus,Save,Send,Eye,ArrowLeft,Trash2,Upload,Download,FileText,MessageCircle,Copy,Clock3,XCircle} from "lucide-react";
+import {Plus,Save,Send,Eye,ArrowLeft,Trash2,Upload,Download,FileText,MessageCircle,Copy,Clock3,XCircle,Search} from "lucide-react";
 import CountrySearchSelect,{countryFromValue,countryLabel} from "./CountrySearchSelect.jsx";
 
 const C=[
