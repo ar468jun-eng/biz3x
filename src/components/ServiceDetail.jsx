@@ -234,12 +234,6 @@ export default function ServiceDetail({ service, services = [], onSelectService,
           <article className="service-deliverables"><div className="eyebrow"><span className="eyebrow-line"/> TYPICAL SCOPE</div><h3>What we can take care of</h3><ul>{detail.deliverables.map(item => <li key={item}><CheckCircle2 size={17}/>{item}</li>)}</ul><div className="service-boundary"><ShieldCheck size={18}/><p>{detail.boundary}</p></div></article>
         </section>
 
-        {relatedScenarios[service.number] && <section className="b3x-service-cases section-wrap">
-          <div className="eyebrow"><span className="eyebrow-line"/> RELATED BUSINESS CASE STUDIES</div>
-          <div className="b3x-service-cases-heading"><h2>How this support can<br/><span>work in practice.</span></h2><p>These are illustrative business scenarios drawn from common operational challenges, not named-client case studies or verified client outcomes.</p></div>
-          <div className="b3x-service-cases-grid">{relatedScenarios[service.number].map((item)=><article className="b3x-service-case-card" key={item.title}><span>{item.category}</span><h3>{item.title}</h3><div><b>The challenge</b><p>{item.challenge}</p></div><div className="b3x-service-case-approach"><b>A possible Biz3X approach</b><ul>{item.approach.map(step=><li key={step}>{step}</li>)}</ul></div><p className="b3x-service-case-value">{item.value}</p><small className="b3x-service-case-note">{item.note}</small><a className="text-link" href="/#contact">Discuss a similar requirement <ArrowUpRight size={16}/></a></article>)}</div>
-        </section>}
-
         {service.number === "08" && <section className="platform-coverage section-wrap">
           <div className="eyebrow"><span className="eyebrow-line"/> PLATFORMS WE CAN SUPPORT</div>
           <div className="platform-coverage-heading"><h2>One operations partner.<br/><span>Multiple online platforms.</span></h2><p>Support is scoped around the platforms your business already uses. We confirm account eligibility, permissions and available workflows before work begins.</p></div>
