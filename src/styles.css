@@ -742,3 +742,17 @@ h1,h2,h3,h4,h5,h6,
 @media(max-width:380px){
  .contact-form .phone-input-group{grid-template-columns:1fr}
 }
+
+/* Reliable interactive country picker for enquiry phone fields */
+.country-search-select{position:relative;display:block;width:100%;min-width:0;z-index:20}
+.country-search-select>input[role="combobox"]{display:block;width:100%!important;min-width:0;height:43px;padding:0 13px!important;border:1px solid #d9d9d3;border-radius:0;background:#fff;color:#20231f;font:inherit;cursor:text}
+.country-search-select>input[role="combobox"]:focus{outline:2px solid #b8ed59;outline-offset:1px}
+.country-search-options{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:1000;max-height:260px;overflow-y:auto;background:#fff;border:1px solid #deded7;box-shadow:0 12px 28px rgba(0,0,0,.16);border-radius:5px;padding:5px}
+.country-search-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 11px;border:0;border-radius:3px;background:#fff;color:#20231f;text-align:left;font:inherit;font-size:13px;cursor:pointer}
+.country-search-option:hover,.country-search-option.is-active{background:#f0f8df}
+.country-option-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.country-option-code{flex:0 0 auto;color:#62675e;font-weight:700}
+.country-search-empty{padding:14px 11px;color:#777;font-size:12px}
+.contact-form .phone-input-group .country-search-select{width:100%;min-width:0}
+.contact-form .phone-input-group .country-search-select>input{height:43px}
+@media(max-width:380px){.contact-form .phone-input-group{grid-template-columns:1fr}}
