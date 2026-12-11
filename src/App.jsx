@@ -6,6 +6,7 @@ import ServiceDetail from "./components/ServiceDetail.jsx";
 import CaseStudiesPage from "./components/CaseStudiesPage.jsx";
 import RestaurantDeliveryCaseStudy from "./components/RestaurantDeliveryCaseStudy.jsx";
 import AboutBiz3X from "./components/AboutBiz3X.jsx";
+import { InsightsHome, InsightsArticle, InsightsAdmin } from "./components/InsightsBlog.jsx";
 import { supabase } from "./lib/supabase";
 import { buildEnquiryPayload, validateEnquiry } from "./lib/validation.js";
 import CountrySearchSelect,{countryFromValue} from "./components/CountrySearchSelect.jsx";
@@ -13,7 +14,7 @@ import {
   ArrowRight, ArrowUpRight, Menu, X, Check, Sparkles, Globe2,
   Code2, Megaphone, ShoppingBag, ClipboardList, BarChart3, Store,
   Boxes, Headphones, Search, Zap, ShieldCheck, Target, Layers,
-  ChevronDown, Mail, MessageCircle, CalendarDays
+  ChevronDown, Mail, MessageCircle, CalendarDays, BookOpen
 } from "lucide-react";
 
 const services = [
@@ -581,6 +582,9 @@ function App() {
 
   const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
   if (currentPath === "/about") return <AboutBiz3X />;
+  if (currentPath === "/insights/manage") return <InsightsAdmin />;
+  if (currentPath === "/insights") return <InsightsHome />;
+  if (currentPath.startsWith("/insights/")) return <InsightsArticle slug={decodeURIComponent(currentPath.slice("/insights/".length))} />;
   if (currentPath === "/case-studies") return <CaseStudiesPage />;
   if (currentPath === "/case-studies/restaurant-delivery-menu-management") return <RestaurantDeliveryCaseStudy />;
 
@@ -598,7 +602,7 @@ function App() {
         </a>
         <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X /> : <Menu />}</button>
         <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          {[["Services", "/#services"], ["Our Work", "/#our-work"], ["Case Studies", "/case-studies/"], ["Custom Packages", "/#custom-packages"], ["FAQs", "/faqs"], ["About", "/about/"], ["Contact", "/#contact"]].map(([label, href]) => <a key={label} href={href} onClick={closeMenu}>{label}</a>)}
+          {[["Services", "/#services"], ["Our Work", "/#our-work"], ["Insights & Blog", "/insights"], ["Custom Packages", "/#custom-packages"], ["FAQs", "/faqs"], ["About", "/about/"], ["Contact", "/#contact"]].map(([label, href]) => <a key={label} href={href} onClick={closeMenu}>{label}</a>)}
           <div className="nav-auth-actions"><button className="nav-cta nav-login" type="button" onClick={() => { closeMenu(); setAuthMode("login"); }}>Log in <ArrowUpRight size={16} /></button><button className="nav-cta nav-register" type="button" onClick={() => { closeMenu(); setAuthMode("register"); }}>Create account <ArrowUpRight size={16} /></button></div><a className="nav-cta" href="#contact" onClick={closeMenu}>Let's talk <ArrowUpRight size={16} /></a>
         </nav>
       </header>
@@ -696,34 +700,6 @@ function App() {
           <p className="portfolio-note">Project descriptions reflect the work and support provided by Biz3X. Client website links are intentionally not displayed.</p>
         </section>
 
-        <section className="homepage-case-studies" id="case-studies">
-          <div className="section-wrap homepage-case-layout">
-            <div className="homepage-case-copy">
-              <div className="eyebrow"><span className="eyebrow-line" /> THE BIZ3X BUSINESS PLAYBOOK</div>
-              <h2>Real business challenges.<br /><span>Practical ways forward.</span></h2>
-              <p>Explore detailed, research-informed case studies showing how everyday operational problems can be addressed with the right combination of business support, digital solutions and clear processes.</p>
-              <a className="button button-primary" href="/case-studies/">Explore all case studies <ArrowRight size={18} /></a>
-              <small className="homepage-case-note">Illustrative scenarios are clearly identified. Results are never presented as client outcomes without evidence and permission.</small>
-            </div>
-            <div className="homepage-case-feature">
-              <div className="homepage-case-feature-top"><span>FEATURED CASE STUDY · DAY 01</span><span className="homepage-case-live"><i /> AVAILABLE</span></div>
-              <div className="homepage-case-feature-art" role="img" aria-label="Restaurant team preparing food and managing service" />
-              <div className="homepage-case-feature-body">
-                <small>RESTAURANTS & HOSPITALITY</small>
-                <h3>When every delivery platform becomes another job</h3>
-                <p>Explore the operational challenge of keeping menus, availability, listings and customer updates consistent across delivery channels.</p>
-                <a href="/case-studies/restaurant-delivery-menu-management">Read the Day 01 case study <ArrowUpRight size={16} /></a>
-              </div>
-            </div>
-            <div className="homepage-case-bottom">
-              <div><strong>30</strong><span>business challenges</span></div>
-              <div><strong>One</strong><span>practical playbook</span></div>
-              <div><strong>Clear</strong><span>solutions and scope</span></div>
-              <a href="/case-studies/">Visit the Case Studies library <ArrowUpRight size={16} /></a>
-            </div>
-          </div>
-        </section>
-
         <section className="custom-packages-section" id="custom-packages">
           <div className="section-wrap custom-packages-layout">
             <div className="custom-packages-copy">
@@ -771,7 +747,7 @@ function App() {
 
         
 
-        <section className="insights-banner"><div className="section-wrap insights-inner"><div><div className="eyebrow"><span className="eyebrow-line" /> IDEAS THAT MOVE BUSINESS FORWARD</div><h2>Fresh thinking for<br /><span>your next big step.</span></h2><p>Practical perspectives on business operations, digital marketing, e-commerce and sustainable growth.</p></div><div className="insights-placeholder"><div className="insights-orb"><Search size={32}/></div><span>INSIGHTS & RESOURCES</span><small>Useful ideas. Clear next steps.</small><a href="#contact">Get in touch for updates <ArrowUpRight size={15}/></a></div></div></section>
+        <section className="insights-banner"><div className="section-wrap insights-inner"><div><div className="eyebrow"><span className="eyebrow-line" /> THE BIZ3X JOURNAL</div><h2>Fresh thinking for<br /><span>your next big step.</span></h2><p>Practical articles on business operations, digital marketing, website technology, e-commerce and restaurant platform management.</p><a className="button button-primary" href="/insights">Explore Insights &amp; Blog <ArrowRight size={17}/></a></div><div className="insights-placeholder"><div className="insights-orb"><BookOpen size={32}/></div><span>INSIGHTS &amp; RESOURCES</span><small>Useful ideas. Clear next steps.</small><a href="/insights">Read the latest articles <ArrowUpRight size={15}/></a></div></div></section>
 
         <section className="contact-section" id="contact"><div className="section-wrap contact-layout"><div className="contact-copy"><div className="eyebrow"><span className="eyebrow-line" /> YOUR NEXT STEP STARTS HERE</div><h2>Ready to grow<br /><span>your business?</span></h2><p>Let's simplify your operations, strengthen your digital presence and help your business move forward.</p><div className="contact-points"><div><Mail/><span><b>Tell us what you need</b><small>Share a little about your goals and priorities.</small></span></div><div><CalendarDays/><span><b>Let's find a way forward</b><small>We'll review your enquiry and discuss the next step.</small></span></div><div><MessageCircle/><span><b>A real conversation</b><small>Clear communication, from the first hello.</small></span></div></div></div><form className="contact-form" onSubmit={submitEnquiry} noValidate><div className="form-heading"><span>LET'S START A CONVERSATION</span><small>Tell us a little about your business.</small></div><label aria-hidden="true" style={{position:"absolute",left:"-10000px",width:1,height:1,overflow:"hidden"}}>Leave this field empty<input tabIndex={-1} autoComplete="off" name="website" value={form.website} onChange={update("website")} /></label><div className="form-row"><label>Your name<input required value={form.name} onChange={update("name")} placeholder="Name" /></label><label>Business name<input value={form.business} onChange={update("business")} placeholder="Business name" /></label></div><div className="form-row"><label>Email address<input required type="email" value={form.email} onChange={update("email")} placeholder="you@company.com" /></label></div><label className="contact-phone-field">Phone number <span className="required-indicator">Required</span><div className="phone-input-group"><CountrySearchSelect value={form.phoneCountryCode} onChange={code=>update("phoneCountryCode")({target:{value:code}})} label="Search country and calling code" placeholder="Search country or dial code…" /><input required type="tel" inputMode="numeric" autoComplete="tel-national" value={form.phone} onChange={update("phone")} placeholder="Phone number" /></div></label><label>What can we help with?<select value={form.service} onChange={update("service")}>
 <option value="Not sure yet">Not sure yet — help me choose</option>
@@ -785,7 +761,7 @@ function App() {
         )}
       </main>
 
-      <footer className="footer"><div className="section-wrap"><div className="footer-main"><div className="footer-brand"><a className="brand" href="#home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><p>Practical business support and digital solutions for small businesses ready to move forward.</p></div><div className="footer-links"><div><b>Explore</b><a href="#services">Services</a><a href="#our-work">Our Work</a><a href="#custom-packages">Custom packages</a><a href="/case-studies/">Case Studies</a><a href="/about/">About Biz3X</a><a href="/faqs">FAQs</a></div><div><b>Get started</b><a href="#contact">Contact us</a><a href="#contact">Request a quote</a><a href="#contact">Book a consultation</a></div><div><b>Information</b><a href="#terms">Terms of service</a><a href="#privacy">Privacy policy</a><button className="footer-auth-link" type="button" onClick={() => setAuthMode("login")}>Log in <ArrowUpRight size={14} /></button></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Made for businesses moving forward <i>✳</i></span><a href="#home">Back to top ↑</a></div></div></footer>
+      <footer className="footer"><div className="section-wrap"><div className="footer-main"><div className="footer-brand"><a className="brand" href="#home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><p>Business operations and digital solutions for businesses ready to work smarter and grow with confidence.</p></div><div className="footer-links"><div><b>Explore</b><a href="#services">Services</a><a href="#our-work">Our Work</a><a href="#custom-packages">Custom packages</a><a href="/insights">Insights &amp; Blog</a><a href="/about/">About Biz3X</a><a href="/faqs">FAQs</a></div><div><b>Get started</b><a href="#contact">Contact us</a><a href="#contact">Request a quote</a><a href="#contact">Book a consultation</a></div><div><b>Information</b><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a><a href="/insights/manage">Manage Insights</a><button className="footer-auth-link" type="button" onClick={() => setAuthMode("login")}>Log in <ArrowUpRight size={14} /></button></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Made for businesses moving forward <i>✳</i></span><a href="#home">Back to top ↑</a></div></div></footer>
       {authMode && <AuthModal mode={authMode} recoveryAuthorized={recoveryAuthorized} onClose={() => setAuthMode(null)} />}
     </div>
   );
