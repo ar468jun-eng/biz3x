@@ -45,41 +45,106 @@ async function makePdf(kind:"agreement"|"invoice", doc:any, client:any, agreemen
     draw("Acceptance: Please review and accept this agreement through your secure Biz3X client dashboard. This agreement becomes active according to the payment and activation terms displayed in the dashboard.");
     draw("Questions: Reply to this email to contact Biz3X.");
   } else {
-    draw(doc.invoice_number,12,true);
-    draw("Invoice date: "+date(doc.issued_at));draw("Due date: "+date(doc.due_at));
-    if(doc.billing_period_start||doc.billing_period_end)draw("Billing period: "+date(doc.billing_period_start)+" – "+date(doc.billing_period_end));
-    draw("BILL FROM",11,true);
+    const navy=rgb(.07,.13,.25),pale=rgb(.94,.96,.98),line=rgb(.82,.86,.90),green=rgb(.53,.69,.31),ink=rgb(.15,.19,.24),muted=rgb(.39,.44,.50),white=rgb(1,1,1);
+    const W=right-left;
+    const write=(value:string,x:number,yy:number,size=8,strong=false,maxWidth=W,color=ink)=>{
+      const font=strong?bold:regular;const words=safe(value).split(/\\s+/);let lineText="";
+      for(const word of words){const next=lineText?lineText+" "+word:word;
+        if(font.widthOfTextAtSize(next,size)>maxWidth&&lineText){page.drawText(lineText,{x,y:yy,size,font,color});yy-=size+3;lineText=word;}
+        else lineText=next;
+      }
+      if(lineText){page.drawText(lineText,{x,y:yy,size,font,color});yy-=size+3;}
+      return yy;
+    };
+    const section=(title:string)=>{
+      y-=5;page.drawText(title.toUpperCase(),{x:left,y,size:8.5,font:bold,color:navy});
+      y-=7;page.drawLine({start:{x:left,y},end:{x:right,y},thickness:.65,color:line});y-=12;
+    };
+    const panel=(x:number,top:number,w:number,h:number,title:string,rows:string[])=>{
+      page.drawRectangle({x,y:top-h,width:w,height:h,color:pale,borderColor:line,borderWidth:.6});
+      page.drawText(title,{x:x+9,y:top-15,size:7,font:bold,color:muted});
+      let yy=top-29;
+      for(let i=0;i<rows.length;i++)yy=write(rows[i],x+9,yy,i===0?8:7.2,i===0,w-18,ink);
+    };
     const from=doc.bill_from_snapshot||{};
-    draw(from.legal_name||from.display_name||"Biz3X",10,true);
-    if(from.address_line1)draw(from.address_line1);
-    if(from.address_line2)draw(from.address_line2);
-    draw([from.city,from.state_region,from.postal_code].filter(Boolean).join(", "));
-    draw(from.country);if(from.email)draw("Email: "+from.email);if(from.phone)draw("Phone: "+from.phone);
-    if(from.website)draw("Website: "+from.website);
-    if(from.tax_registration_number)draw("Tax registration number: "+from.tax_registration_number);
-    if(from.company_registration_number)draw("Company registration number: "+from.company_registration_number);
-    y-=5;draw("BILL TO",11,true);
-    draw(doc.bill_to_legal_name||client.business_name||client.full_name||"Client",10,true);
-    if(doc.bill_to_attention_to)draw("Attn: "+doc.bill_to_attention_to);
-    if(doc.bill_to_address_line1)draw(doc.bill_to_address_line1);
-    if(doc.bill_to_address_line2)draw(doc.bill_to_address_line2);
-    draw([doc.bill_to_city,doc.bill_to_state_region,doc.bill_to_postal_code].filter(Boolean).join(", "));
-    draw(doc.bill_to_country);
-    if(doc.bill_to_email||client.email)draw("Email: "+(doc.bill_to_email||client.email));
-    if(doc.bill_to_phone)draw("Phone: "+doc.bill_to_phone);
-    if(doc.bill_to_tax_registration_number)draw("Tax registration number: "+doc.bill_to_tax_registration_number);
-    if(doc.business_id||client.business_id)draw("Business ID: "+(doc.business_id||client.business_id));
-    if(doc.rfq_number)draw("RFQ reference: "+doc.rfq_number);
-    y-=5;draw("DESCRIPTION",11,true);draw(doc.description,10,true);
-    draw("AMOUNT DUE: "+money(doc.amount,doc.currency),14,true);
-    draw("Invoice status: "+doc.status);
-    if(agreement)draw("Service agreement: "+agreement.agreement_number+" ("+agreement.duration_months+" months)");
-    draw("Payment method: "+(doc.payment_method||"As agreed"));
-    draw("Payment instructions: "+(doc.wise_payment_instructions||agreement?.payment_instructions||"Open your secure client dashboard to submit payment details."));
-    draw("Please submit your payment reference and proof of payment in the Biz3X client dashboard. Payments are verified manually.");
-    draw("TERMS & CONDITIONS",11,true);
-    for(const term of String(doc.terms_text||"").split(/\\r?\\n/)){if(term.trim())draw(term);}
-    draw("Acceptance: The client must check the Terms & Conditions acceptance box in the client dashboard before submitting payment confirmation.");
+    const months=Number(doc.subscription_months||doc.service_duration_months||3);
+    const rate=Number(doc.monthly_rate||0);
+    const option=doc.payment_option||"monthly";
+    const service=doc.service_name||doc.description||"Business services";
+    const price=(n:number)=>rate*n-(n===12&&option==="full_advance"?rate*1.2:0);
+    const clientName=doc.bill_to_legal_name||client.business_name||client.full_name||"Client";
+    const sellerRows=[from.legal_name||from.display_name||"Biz3X",from.address_line1,from.address_line2,[from.city,from.state_region,from.postal_code].filter(Boolean).join(", "),from.country,from.email,from.website].filter(Boolean);
+    const buyerRows=[clientName,doc.bill_to_attention_to?"Attn: "+doc.bill_to_attention_to:"",doc.bill_to_address_line1,doc.bill_to_address_line2,[doc.bill_to_city,doc.bill_to_state_region,doc.bill_to_postal_code].filter(Boolean).join(", "),doc.bill_to_country,doc.bill_to_email||client.email].filter(Boolean);
+    page.drawText("Biz",{x:left,y,size:24,font:bold,color:rgb(.08,.20,.17)});
+    page.drawText("3X",{x:left+35,y,size:24,font:bold,color:green});
+    page.drawText("DIGITAL SOLUTIONS & BUSINESS SERVICES",{x:left,y:y-13,size:6.5,font:bold,color:muted});
+    page.drawText("SUBSCRIPTION",{x:355,y:y+7,size:12,font:bold,color:navy});
+    page.drawText("INVOICE",{x:355,y:y-8,size:17,font:bold,color:navy});
+    page.drawText("Invoice No: "+safe(doc.invoice_number),{x:355,y:y-22,size:7,font:regular,color:muted});
+    page.drawText("Currency: "+safe(doc.currency||"USD"),{x:355,y:y-33,size:7,font:regular,color:muted});
+    page.drawText("Monthly service rate: "+money(rate,doc.currency),{x:355,y:y-44,size:7,font:regular,color:muted});
+    y-=39;page.drawLine({start:{x:left,y},end:{x:right,y},thickness:2,color:green});y-=18;
+    const gap=10,pw=(W-gap)/2,top=y;
+    panel(left,top,pw,96,"SERVICE PROVIDER",sellerRows);
+    panel(left+pw+gap,top,pw,96,"CLIENT / BILL TO",buyerRows);
+    y=top-108;
+    const meta=[["INVOICE DATE",date(doc.issued_at)],["DUE DATE",date(doc.due_at)],["SERVICE PERIOD",date(doc.service_period_start||doc.billing_period_start)+" – "+date(doc.service_period_end||doc.billing_period_end)],["RFQ REFERENCE",doc.rfq_number||"—"]];
+    const mw=W/4;
+    meta.forEach((m,i)=>{page.drawText(m[0],{x:left+i*mw,y,size:6.3,font:bold,color:muted});page.drawText(safe(m[1]),{x:left+i*mw,y:y-12,size:7,font:bold,color:ink});});
+    y-=31;
+    section("Service & billing basis");
+    const col=[W*.43,W*.34,W*.23],rowH=31;
+    page.drawRectangle({x:left,y:y-rowH,width:W,height:rowH,color:pale,borderColor:line,borderWidth:.6});
+    const headers=["SERVICE","BILLING BASIS","MINIMUM TERM"];let xx=left;
+    headers.forEach((h,i)=>{page.drawText(h,{x:xx+7,y:y-11,size:6.4,font:bold,color:muted});xx+=col[i];});
+    xx=left;const vals=[service,"Recurring monthly subscription","3 consecutive months"];
+    vals.forEach((v,i)=>{write(v,xx+7,y-23,7,true,col[i]-14);xx+=col[i];});
+    y-=rowH+13;
+    section("Subscription duration & pricing");
+    const hH=21,rH=23;
+    page.drawRectangle({x:left,y:y-hH,width:W,height:hH,color:navy});
+    const xs=[left,left+W*.34,left+W*.68];
+    ["CUSTOMER OPTION","CALCULATION","TOTAL PRICE"].forEach((v,i)=>page.drawText(v,{x:xs[i]+8,y:y-14,size:7,font:bold,color:white}));
+    y-=hH;
+    const priceRows=[["3 months","Monthly rate × 3",price(3)],["6 months","Monthly rate × 6",price(6)],["12 months – prepaid",option==="full_advance"?"Monthly rate × 12, less 10%":"Monthly rate × 12 (no advance discount)",price(12)]];
+    priceRows.forEach((r,i)=>{
+      const selected=months===[3,6,12][i];
+      page.drawRectangle({x:left,y:y-rH,width:W,height:rH,color:selected?rgb(.92,.98,.94):white,borderColor:line,borderWidth:.35});
+      page.drawText(r[0],{x:left+8,y:y-14,size:7.2,font:selected?bold:regular,color:ink});
+      page.drawText(r[1],{x:xs[1]+8,y:y-14,size:7,font:regular,color:ink});
+      page.drawText(safe(money(r[2],doc.currency)+(selected?" (selected)":"")),{x:xs[2]+8,y:y-14,size:7,font:selected?bold:regular,color:ink});
+      y-=rH;
+    });
+    y-=8;
+    y=write("Agreed monthly service rate: "+money(rate,doc.currency)+". The 10% annual discount is deducted only from the 12-month total when the full 12-month amount is paid in advance.",left,y,6.8,false,W,muted);
+    y-=5;
+    const summaryH=37;
+    page.drawRectangle({x:left,y:y-summaryH,width:W,height:summaryH,color:pale,borderColor:line,borderWidth:.6});
+    page.drawText("PAYMENT OPTION",{x:left+9,y:y-12,size:6.5,font:bold,color:muted});
+    page.drawText(option==="full_advance"?"Full advance":"Monthly payments",{x:left+9,y:y-25,size:8,font:bold,color:ink});
+    page.drawText("COMMITMENT",{x:left+170,y:y-12,size:6.5,font:bold,color:muted});
+    page.drawText(months+" months",{x:left+170,y:y-25,size:8,font:bold,color:ink});
+    page.drawText("TOTAL AMOUNT DUE",{x:right-145,y:y-12,size:6.5,font:bold,color:muted});
+    page.drawText(money(doc.amount,doc.currency),{x:right-145,y:y-27,size:12,font:bold,color:navy});
+    y-=summaryH+12;
+    section("Payment & service terms");
+    const terms=String(doc.terms_text||"").split(/\\r?\\n/).filter(Boolean);
+    for(const term of terms)y=write(term,left,y,6.6,false,W,ink);
+    y-=3;
+    section("Payment details – Wise");
+    const wise=[["BENEFICIARY","Arjun Kumar Rudrapally"],["ACCOUNT TYPE","Checking"],["US TRANSFERS (ACH / WIRE)","Routing number: 101019628  |  Account number: 212122057113"],["INTERNATIONAL TRANSFERS","SWIFT / BIC: TRWIUS35XXX"],["BANK & ADDRESS","Wise US Inc, 108 W 13th St, Wilmington, DE 19801, United States"]];
+    const labelW=155,wiseH=17;
+    wise.forEach((r,i)=>{
+      page.drawRectangle({x:left,y:y-wiseH,width:W,height:wiseH,color:i%2===0?pale:white,borderColor:line,borderWidth:.35});
+      page.drawText(r[0],{x:left+7,y:y-11,size:6.2,font:bold,color:muted});
+      page.drawText(safe(r[1]),{x:left+labelW,y:y-11,size:6.8,font:regular,color:ink});
+      y-=wiseH;
+    });
+    y-=9;
+    page.drawRectangle({x:left,y:y-31,width:W,height:31,color:pale,borderColor:line,borderWidth:.5});
+    page.drawText("Thank you for choosing Biz3X. We appreciate your business.",{x:left+9,y:y-13,size:7,font:bold,color:navy});
+    page.drawText("Important: Minimum subscription is 3 consecutive months. Final invoices state the agreed rate, term, service period, invoice date and due date.",{x:left+9,y:y-24,size:5.8,font:regular,color:muted});
+    if(doc.wise_payment_url){y-=42;y=write("Payment link: "+doc.wise_payment_url,left,y,6.5,false,W,muted);}
   }
   for(const p of pdf.getPages()){p.drawText("Biz3X · "+(kind==="invoice"?doc.invoice_number:doc.agreement_number),{x:left,y:25,size:7,font:regular,color:rgb(.48,.54,.49)});}
   return await pdf.save({useObjectStreams:true,addDefaultPage:false});
