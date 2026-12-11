@@ -803,3 +803,124 @@ h1,h2,h3,h4,h5,h6,
  .service-explorer-marquee{animation:none;transform:none}
  .service-explorer-track{overflow-x:auto!important}
 }
+
+
+/* Mobile and tablet usability: final overrides */
+html{scroll-padding-top:88px;-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+.site-shell{width:100%;overflow-x:clip}
+.header{gap:18px}
+.nav{gap:clamp(12px,2vw,28px)}
+.nav-cta{white-space:nowrap}
+.button,.nav a,.nav button,.footer a,.service-card-link,.industry-card{-webkit-tap-highlight-color:transparent}
+.button:focus-visible,.nav a:focus-visible,.nav button:focus-visible,.mobile-menu:focus-visible,.service-card-link:focus-visible,.industry-card:focus-visible,.faq-item button:focus-visible,.contact-form input:focus-visible,.contact-form select:focus-visible,.contact-form textarea:focus-visible{outline:3px solid #b9e76d;outline-offset:3px}
+.hero{min-width:0;gap:clamp(18px,3vw,44px)}
+.hero-copy,.hero-visual,.contact-copy,.contact-form,.service-card,.portfolio-card{min-width:0}
+.hero-actions .button{min-height:48px}
+.service-card{min-height:260px}
+.service-card p,.portfolio-card-copy p,.industry-card p{overflow-wrap:anywhere}
+.industry-card{min-width:0}
+.contact-form{max-width:100%}
+.contact-form .phone-input-group{min-width:0}
+.contact-form input,.contact-form select,.contact-form textarea{min-height:44px;font-size:16px}
+.contact-form textarea{min-height:120px}
+.contact-form .form-submit{min-height:50px}
+section[id]{scroll-margin-top:96px}
+.whatsapp-float{right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom))}
+@media(max-width:1100px){
+ .header{padding-inline:24px}
+ .nav{gap:14px;font-size:12px}
+ .nav-cta{padding:11px 13px}
+ .hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .hero-visual{transform:scale(.92)}
+ .contact-layout{gap:34px}
+}
+@media(max-width:760px){
+ .announcement{min-height:34px;height:auto;padding:8px 16px;text-align:center;line-height:1.45}
+ .header{height:68px;padding-inline:18px}
+ .brand-mark{width:36px;height:36px}
+ .brand-copy strong{font-size:19px}
+ .mobile-menu{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;background:#f4f5ef}
+ .nav{display:none;position:absolute;top:67px;left:0;right:0;max-height:calc(100dvh - 75px);overflow-y:auto;overscroll-behavior:contain;padding:12px 18px 22px;background:#fff;box-shadow:0 18px 28px rgba(13,20,16,.14);align-items:stretch;flex-direction:column;gap:0}
+ .nav.nav-open{display:flex}
+ .nav>a:not(.nav-cta){min-height:48px;display:flex;align-items:center;padding:12px 4px;border-bottom:1px solid #eef0e9;font-size:14px}
+ .nav .nav-cta{min-height:48px;justify-content:center;margin-top:11px;font-size:13px}
+ .hero{width:calc(100% - 40px);min-height:0;display:flex;flex-direction:column;align-items:stretch;padding-top:54px;padding-bottom:54px}
+ .hero h1{font-size:clamp(46px,11vw,66px);line-height:1.02}
+ .hero-lede{max-width:58ch;font-size:15px;line-height:1.75}
+ .hero-actions{align-items:stretch;gap:12px}
+ .hero-actions .button{min-height:50px;padding-inline:17px}
+ .hero-proof{margin-top:26px}
+ .hero-visual{width:100%;height:clamp(300px,92vw,390px);margin:10px 0 0;transform:none}
+ .visual-orbit.orbit-one{width:min(88vw,340px);height:210px}
+ .visual-orbit.orbit-two{width:min(80vw,310px);height:270px}
+ .card-main{width:min(100%,360px);padding:18px;transform:none}
+ .visual-chart svg{height:125px}
+ .chip-top{top:20px;right:0}
+ .chip-bottom{left:0;bottom:16px}
+ .floating-chip{max-width:48%;padding:9px 11px}
+ .trust-inner{padding-block:24px}
+ .trust-inner div{flex-wrap:wrap;row-gap:10px}
+ .section{padding-top:70px;padding-bottom:70px}
+ .section-heading{margin-bottom:30px}
+ .section-heading h2,.about-copy h2,.faq-intro h2,.insights-inner h2{font-size:clamp(34px,8.8vw,44px)}
+ .category-heading{align-items:flex-start}
+ .category-heading>p{display:none}
+ .service-grid,.three-grid,.digital-services-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .service-card,.three-grid .service-card{min-height:245px;padding:17px 15px}
+ .service-card h4{font-size:14px;line-height:1.35}
+ .service-card p{font-size:11px;line-height:1.65}
+ .service-card-image{height:92px}
+ .portfolio-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .portfolio-card-copy{padding:18px}
+ .portfolio-card-copy h3{font-size:19px}
+ .portfolio-card-copy p{min-height:0}
+ .portfolio-visual,.portfolio-image-wrap{height:190px}
+ .custom-packages-layout{gap:34px}
+ .custom-packages-copy h2{font-size:clamp(36px,9vw,48px)}
+ .custom-packages-copy>p{font-size:13px}
+ .industry-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .industry-card{min-height:200px;padding:16px 13px}
+ .industry-card h3{font-size:14px}
+ .about-section{grid-template-columns:1fr;gap:30px}
+ .about-story-visual{min-height:320px}
+ .process-grid{grid-template-columns:1fr;gap:25px}
+ .faq-section{grid-template-columns:1fr;gap:25px}
+ .insights-inner{align-items:stretch;flex-direction:column;gap:25px}
+ .insights-placeholder{width:100%;min-height:190px}
+ .contact-section{padding:72px 0}
+ .contact-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:26px}
+ .contact-copy h2{font-size:clamp(44px,11vw,58px)}
+ .contact-form{padding:23px 18px;border-radius:12px}
+ .contact-form .form-row{grid-template-columns:minmax(0,1fr);gap:0}
+ .contact-form .phone-input-group{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .contact-form .phone-input-group .country-search-select{min-width:0}
+ .contact-form .form-submit{width:100%}
+ .footer-main{flex-direction:column;gap:35px}
+ .footer-links{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+ .footer-bottom{flex-wrap:wrap;row-gap:12px;line-height:1.5}
+}
+@media(max-width:480px){
+ .section-wrap{width:calc(100% - 36px)}
+ .hero{width:calc(100% - 36px);padding-top:42px}
+ .hero-actions{flex-direction:column}
+ .hero-actions .button,.hero-actions .text-link{width:100%;justify-content:center;min-height:48px}
+ .hero-visual{height:310px}
+ .card-main{width:95%;padding:15px}
+ .visual-chart svg{height:108px}
+ .visual-metrics strong{font-size:11px}
+ .floating-chip{max-width:45%;gap:7px}
+ .floating-chip b{font-size:8px}
+ .floating-chip small{font-size:7px}
+ .service-grid,.three-grid,.digital-services-grid,.portfolio-grid,.industry-grid{grid-template-columns:minmax(0,1fr)}
+ .service-card{min-height:0;padding:21px}
+ .service-card p{font-size:12px}
+ .portfolio-visual,.portfolio-image-wrap{height:210px}
+ .industry-card{min-height:0}
+ .contact-form .phone-input-group{grid-template-columns:minmax(0,1fr)}
+ .footer-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}
+ .whatsapp-float{right:16px;bottom:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
