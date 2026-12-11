@@ -3,8 +3,8 @@ import {FilePlus2,Eye,Printer,Send,Save,RefreshCw,Building2,UserRound,CalendarDa
 import {supabase} from "../lib/supabase";
 
 const TERMS=[
- "A minimum subscription of 3 consecutive months is required to start any service.",
- "The customer may choose a 3-month, 6-month or 12-month subscription term.",
+ "The standard subscription duration is 6 consecutive months. Longer subscription terms are available.",
+ "The customer may choose a 6-month or 12-month subscription term.",
  "For monthly billing, payment of 100% of the applicable monthly fee is due on or before the 1st day of each service month and must be received before that month's service begins.",
  "Customers may pay the 3-month or 6-month commitment in advance. The 12-month option receives a 10% discount only when the full 12-month amount is paid in advance.",
  "Service activation or continuation is subject to payment confirmation. Any agreed scope, deliverables and service dates should be documented in the accepted proposal or service agreement."
@@ -14,7 +14,7 @@ const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+
 const dateLabel=v=>v?new Date(v+"T00:00:00").toLocaleDateString("en-US"):"—";
 const money=(v,c="USD")=>{try{return new Intl.NumberFormat("en-US",{style:"currency",currency:c}).format(Number(v||0));}catch{return c+" "+Number(v||0).toFixed(2);}};
 const addMonths=(value,months)=>{const [y,m,day]=value.split("-").map(Number);const d=new Date(y,m-1+months,1);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last)-1);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
-const defaultForm={client_id:"",rfq_id:"",service_name:"",scope:"",monthly_rate:"",currency:"USD",months:"3",payment_option:"monthly",invoice_date:today(),due_date:"",service_start:today(),payment_url:"",notes:""};
+const defaultForm={client_id:"",rfq_id:"",service_name:"",scope:"",monthly_rate:"",currency:"USD",months:"6",payment_option:"monthly",invoice_date:today(),due_date:"",service_start:today(),payment_url:"",notes:""};
 const fieldClass="biz-field";
 
 export default function InvoiceGenerator({clients=[],user,onCreated,onNotice,onError}){
@@ -31,7 +31,7 @@ export default function InvoiceGenerator({clients=[],user,onCreated,onNotice,onE
  const [localError,setLocalError]=useState("");
  const [localNotice,setLocalNotice]=useState("");
  const set=(key,value)=>setForm(v=>({...v,[key]:value}));
- const months=Number(form.months)||3,rate=Number(form.monthly_rate)||0;
+ const months=Number(form.months)||6,rate=Number(form.monthly_rate)||0;
  const discountPercent=months===12&&form.payment_option==="full_advance"?10:0;
  const discountAmount=discountPercent?rate*months*discountPercent/100:0;
  const commitmentTotal=rate*months-discountAmount;
@@ -80,6 +80,7 @@ export default function InvoiceGenerator({clients=[],user,onCreated,onNotice,onE
   if(!form.client_id)throw new Error("Select a client.");
   if(!form.service_name.trim())throw new Error("Enter the service name.");
   if(!rate||rate<=0)throw new Error("Enter a valid monthly service rate.");
+  if(form.service_mode!=="one_time"&&months<6)throw new Error("The standard subscription duration is 6 months. Longer terms are available.");
   if(!form.due_date)throw new Error("Select an invoice due date.");
   if(!form.service_start)throw new Error("Select the service start date.");
   if(!sellerReady)throw new Error("Complete Biz3X Bill From details in Billing details before issuing invoices.");
@@ -153,13 +154,13 @@ export default function InvoiceGenerator({clients=[],user,onCreated,onNotice,onE
   <div className="biz-sub-rule"/>
   <div className="biz-sub-parties"><section><b>SERVICE PROVIDER</b><strong>{previewDoc.from.legal_name||previewDoc.from.display_name||"Biz3X"}</strong><span>{previewDoc.from.address_line1}</span>{previewDoc.from.address_line2&&<span>{previewDoc.from.address_line2}</span>}<span>{[previewDoc.from.city,previewDoc.from.state_region,previewDoc.from.postal_code].filter(Boolean).join(", ")}</span><span>{previewDoc.from.country}</span><span>{previewDoc.from.email}</span><span>{previewDoc.from.phone}</span><span>{previewDoc.from.website}</span>{previewDoc.from.tax_registration_number&&<span>Tax ID: {previewDoc.from.tax_registration_number}</span>}</section><section><b>CLIENT</b><strong>{previewDoc.to.legal_business_name||selectedClient?.business_name||selectedClient?.full_name}</strong>{previewDoc.to.attention_to&&<span>Attn: {previewDoc.to.attention_to}</span>}<span>{previewDoc.to.address_line1}</span>{previewDoc.to.address_line2&&<span>{previewDoc.to.address_line2}</span>}<span>{[previewDoc.to.city,previewDoc.to.state_region,previewDoc.to.postal_code].filter(Boolean).join(", ")}</span><span>{previewDoc.to.country}</span><span>{previewDoc.to.billing_email}</span><span>{previewDoc.to.billing_phone}</span>{previewDoc.to.tax_registration_number&&<span>Tax ID: {previewDoc.to.tax_registration_number}</span>}</section></div>
   <div className="biz-sub-meta"><span><b>Invoice date:</b> {dateLabel(previewDoc.issued_at)}</span><span><b>Due date:</b> {dateLabel(previewDoc.due_at)}</span><span><b>Service period:</b> {dateLabel(previewDoc.service_period_start||previewDoc.billing_period_start)} – {dateLabel(previewDoc.service_period_end||previewDoc.billing_period_end)}</span>{previewDoc.rfq_number&&<span><b>RFQ reference:</b> {previewDoc.rfq_number}</span>}</div>
-  <h2>SERVICE & BILLING BASIS</h2><table className="biz-sub-service-table"><thead><tr><th>Service</th><th>Billing basis</th><th>Minimum term</th></tr></thead><tbody><tr><td>{previewDoc.service_name||previewDoc.description}</td><td>Recurring monthly subscription</td><td>3 consecutive months</td></tr></tbody></table>
-  <h2>SUBSCRIPTION DURATION & PRICING</h2><table className="biz-sub-pricing"><thead><tr><th>CUSTOMER OPTION</th><th>CALCULATION</th><th>TOTAL PRICE</th></tr></thead><tbody>{[3,6,12].map(n=><tr key={n} className={Number(previewDoc.subscription_months)===n?"selected":""}><td>{n===12?"12 months – prepaid":n+" months"}</td><td>{n===12?"Monthly rate × 12, less 10%":"Monthly rate × "+n}</td><td>{money(Number(previewDoc.monthly_rate||0)*n-(n===12&&Number(previewDoc.subscription_months)===12&&previewDoc.payment_option==="full_advance"?Number(previewDoc.monthly_rate||0)*1.2:0),previewDoc.currency)}{n===Number(previewDoc.subscription_months)&&<small>Selected option</small>}</td></tr>)}</tbody></table>
+  <h2>SERVICE & BILLING BASIS</h2><table className="biz-sub-service-table"><thead><tr><th>Service</th><th>Billing basis</th><th>Minimum term</th></tr></thead><tbody><tr><td>{previewDoc.service_name||previewDoc.description}</td><td>Recurring monthly subscription</td><td>6 consecutive months (standard)</td></tr></tbody></table>
+  <h2>SUBSCRIPTION DURATION & PRICING</h2><table className="biz-sub-pricing"><thead><tr><th>CUSTOMER OPTION</th><th>CALCULATION</th><th>TOTAL PRICE</th></tr></thead><tbody>{[6,12].map(n=><tr key={n} className={Number(previewDoc.subscription_months)===n?"selected":""}><td>{n===12?"12 months – prepaid":n+" months – standard"}</td><td>{n===12?"Monthly rate × 12, less 10%":"Monthly rate × "+n}</td><td>{money(Number(previewDoc.monthly_rate||0)*n-(n===12&&Number(previewDoc.subscription_months)===12&&previewDoc.payment_option==="full_advance"?Number(previewDoc.monthly_rate||0)*1.2:0),previewDoc.currency)}{n===Number(previewDoc.subscription_months)&&<small>Selected option</small>}</td></tr>)}</tbody></table>
   <p className="biz-sub-note">Agreed monthly service rate: {money(previewDoc.monthly_rate,previewDoc.currency)}. {previewDoc.payment_option==="full_advance"?"Full advance payment selected.":"Monthly payment selected; the current invoice covers one service month."} {previewDoc.subscription_discount_percent? "A 10% annual discount is applied only to the 12-month prepaid total.": "The 10% annual discount applies only when the full 12-month amount is paid in advance."}</p>
-  <div className="biz-sub-total"><div><span>Payment option</span><b>{previewDoc.payment_option==="full_advance"?"Full advance":"Monthly payments"}</b></div><div><span>Selected commitment</span><b>{previewDoc.subscription_months} months</b></div><div><span>Commitment value</span><b>{money(previewDoc.commitment_total??(Number(previewDoc.monthly_rate||0)*Number(previewDoc.subscription_months||3)),previewDoc.currency)}</b></div><div className="grand"><span>{previewDoc.payment_option==="full_advance"?"TOTAL DUE":"CURRENT MONTHLY AMOUNT DUE"}</span><b>{money(previewDoc.amount,previewDoc.currency)}</b></div></div>
+  <div className="biz-sub-total"><div><span>Payment option</span><b>{previewDoc.payment_option==="full_advance"?"Full advance":"Monthly payments"}</b></div><div><span>Selected commitment</span><b>{previewDoc.subscription_months} months</b></div><div><span>Commitment value</span><b>{money(previewDoc.commitment_total??(Number(previewDoc.monthly_rate||0)*Number(previewDoc.subscription_months||6)),previewDoc.currency)}</b></div><div className="grand"><span>{previewDoc.payment_option==="full_advance"?"TOTAL DUE":"CURRENT MONTHLY AMOUNT DUE"}</span><b>{money(previewDoc.amount,previewDoc.currency)}</b></div></div>
   <h2>PAYMENT & SERVICE TERMS</h2><ol className="biz-sub-terms">{TERMS.map(t=><li key={t}>{t}</li>)}</ol>
   <h2>PAYMENT DETAILS – WISE</h2><table className="biz-sub-wise"><tbody><tr><th>BENEFICIARY</th><td>Arjun Kumar Rudrapally</td></tr><tr><th>ACCOUNT TYPE</th><td>Checking</td></tr><tr><th>US TRANSFERS (ACH / WIRE)</th><td><b>Routing number:</b> 101019628<br/><b>Account number:</b> 212122057113</td></tr><tr><th>INTERNATIONAL TRANSFERS</th><td><b>SWIFT / BIC:</b> TRWIUS35XXX</td></tr><tr><th>BANK & ADDRESS</th><td><b>Wise US Inc</b><br/>108 W 13th St, Wilmington, DE 19801, United States</td></tr></tbody></table>
-  <div className="biz-sub-footer"><strong>Thank you for choosing Biz3X.<br/>We appreciate your business.</strong><span><b>Important:</b> Minimum subscription is 3 consecutive months. The final invoice reflects the agreed monthly rate, selected term, service period, invoice date and due date.</span></div>
+  <div className="biz-sub-footer"><strong>Thank you for choosing Biz3X.<br/>We appreciate your business.</strong><span><b>Important:</b> Standard subscription duration is 6 consecutive months; longer terms are available. The final invoice reflects the agreed monthly rate, selected term, service period, invoice date and due date.</span></div>
   <div className="biz-sub-page-foot">Biz3X | Subscription Invoice · {previewDoc.invoice_number}</div>
  </div>;
  return <div className="biz-invoice-generator">
@@ -174,7 +175,7 @@ export default function InvoiceGenerator({clients=[],user,onCreated,onNotice,onE
     <label className={fieldClass}>Currency <select value={form.currency} onChange={e=>set("currency",e.target.value)}>{["USD","GBP","INR"].map(x=><option key={x}>{x}</option>)}</select></label>
     <label className={fieldClass+" wide"}>Scope / description <textarea value={form.scope} onChange={e=>set("scope",e.target.value)} placeholder="Describe agreed services, deliverables and scope"/></label>
     <label className={fieldClass}>Agreed monthly service rate * <input type="number" min="0.01" step="0.01" value={form.monthly_rate} onChange={e=>set("monthly_rate",e.target.value)} placeholder="0.00"/></label>
-    <label className={fieldClass}>Subscription term * <select value={form.months} onChange={e=>set("months",e.target.value)}><option value="3">3 consecutive months</option><option value="6">6 consecutive months</option><option value="12">12 consecutive months</option></select></label>
+    <label className={fieldClass}>Subscription term * <select value={form.months} onChange={e=>set("months",e.target.value)}><option value="6">6 consecutive months · Standard</option><option value="12">12 consecutive months</option></select></label>
     <label className={fieldClass}>Payment option * <select value={form.payment_option} onChange={e=>set("payment_option",e.target.value)}><option value="monthly">Monthly payments</option><option value="full_advance">Full advance payment</option></select></label>
     <label className={fieldClass}>Invoice date * <input type="date" value={form.invoice_date} onChange={e=>set("invoice_date",e.target.value)}/></label>
     <label className={fieldClass}>Due date * <input type="date" value={form.due_date} onChange={e=>set("due_date",e.target.value)}/></label>
