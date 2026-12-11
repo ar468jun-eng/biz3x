@@ -6,7 +6,7 @@ import ServiceDetail from "./components/ServiceDetail.jsx";
 import CaseStudiesPage from "./components/CaseStudiesPage.jsx";
 import RestaurantDeliveryCaseStudy from "./components/RestaurantDeliveryCaseStudy.jsx";
 import AboutBiz3X from "./components/AboutBiz3X.jsx";
-import { InsightsHome, InsightsArticle, InsightsAdmin } from "./components/InsightsBlog.jsx";
+import { InsightsHome, InsightsArticle, InsightsAdmin, LegalPage } from "./components/InsightsBlog.jsx";
 import { supabase } from "./lib/supabase";
 import { buildEnquiryPayload, validateEnquiry } from "./lib/validation.js";
 import CountrySearchSelect,{countryFromValue} from "./components/CountrySearchSelect.jsx";
@@ -583,6 +583,8 @@ function App() {
   const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
   if (currentPath === "/about") return <AboutBiz3X />;
   if (currentPath === "/insights/manage") return <InsightsAdmin />;
+  if (currentPath === "/privacy") return <LegalPage type="privacy" />;
+  if (currentPath === "/terms") return <LegalPage type="terms" />;
   if (currentPath === "/insights") return <InsightsHome />;
   if (currentPath.startsWith("/insights/")) return <InsightsArticle slug={decodeURIComponent(currentPath.slice("/insights/".length))} />;
   if (currentPath === "/case-studies") return <CaseStudiesPage />;
@@ -761,7 +763,7 @@ function App() {
         )}
       </main>
 
-      <footer className="footer"><div className="section-wrap"><div className="footer-main"><div className="footer-brand"><a className="brand" href="#home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><p>Business operations and digital solutions for businesses ready to work smarter and grow with confidence.</p></div><div className="footer-links"><div><b>Explore</b><a href="#services">Services</a><a href="#our-work">Our Work</a><a href="#custom-packages">Custom packages</a><a href="/insights">Insights &amp; Blog</a><a href="/about/">About Biz3X</a><a href="/faqs">FAQs</a></div><div><b>Get started</b><a href="#contact">Contact us</a><a href="#contact">Request a quote</a><a href="#contact">Book a consultation</a></div><div><b>Information</b><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a><a href="/insights/manage">Manage Insights</a><button className="footer-auth-link" type="button" onClick={() => setAuthMode("login")}>Log in <ArrowUpRight size={14} /></button></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Made for businesses moving forward <i>✳</i></span><a href="#home">Back to top ↑</a></div></div></footer>
+      <footer className="footer"><div className="section-wrap"><div className="footer-main"><div className="footer-brand"><a className="brand" href="#home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><p>Business operations and digital solutions for businesses ready to work smarter and grow with confidence.</p></div><div className="footer-links"><div><b>Explore</b><a href="#services">Services</a><a href="#our-work">Our Work</a><a href="#custom-packages">Custom packages</a><a href="/insights">Insights &amp; Blog</a><a href="/about/">About Biz3X</a><a href="/faqs">FAQs</a></div><div><b>Get started</b><a href="#contact">Contact us</a><a href="#contact">Request a quote</a><a href="#contact">Book a consultation</a></div><div><b>Information</b><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="/insights/manage">Manage Insights</a><button className="footer-auth-link" type="button" onClick={() => setAuthMode("login")}>Log in <ArrowUpRight size={14} /></button></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Website available 24/7 · Remote worldwide <i>✳</i></span><a href="#home">Back to top ↑</a></div></div></footer>
       {authMode && <AuthModal mode={authMode} recoveryAuthorized={recoveryAuthorized} onClose={() => setAuthMode(null)} />}
     </div>
   );
