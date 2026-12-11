@@ -1041,3 +1041,114 @@ section[id]{scroll-margin-top:96px}
   .hero-visual .visual-metrics strong { font-size: 10px; }
   .hero-visual .floating-chip { max-width: 46%; }
 }
+
+
+\n\n/* BIZ3X TYPOGRAPHY — bold editorial hierarchy, consistent across all pages */
+:root{
+  --font-display:"Syne",sans-serif;
+  --font-body:"Plus Jakarta Sans",sans-serif;
+  --type-hero:clamp(4rem,8vw,7rem);
+  --type-section:clamp(3rem,5.6vw,5rem);
+  --type-subsection:clamp(1.75rem,2.7vw,2.25rem);
+  --type-card:clamp(1.25rem,1.7vw,1.55rem);
+}
+html,body,.site-shell{
+  font-family:var(--font-body)!important;
+  font-optical-sizing:auto;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+.site-shell h1,.site-shell h2,.site-shell h3,.site-shell h4,.site-shell h5,.site-shell h6,
+.site-shell .brand-copy strong,.site-shell .chart-label{
+  font-family:var(--font-display)!important;
+  font-feature-settings:"ss01" on;
+  font-synthesis:none;
+}
+.site-shell h1{
+  font-size:var(--type-hero)!important;
+  font-weight:800!important;
+  line-height:.91!important;
+  letter-spacing:-.075em!important;
+}
+.site-shell h2{
+  font-size:var(--type-section)!important;
+  font-weight:800!important;
+  line-height:.96!important;
+  letter-spacing:-.07em!important;
+}
+.site-shell h3{
+  font-size:var(--type-subsection)!important;
+  font-weight:700!important;
+  line-height:1.08!important;
+  letter-spacing:-.055em!important;
+}
+.site-shell h4,.site-shell h5,.site-shell h6{
+  font-size:var(--type-card)!important;
+  font-weight:700!important;
+  line-height:1.18!important;
+  letter-spacing:-.045em!important;
+}
+.site-shell .hero h1{
+  font-size:var(--type-hero)!important;
+  line-height:.9!important;
+  letter-spacing:-.085em!important;
+}
+.site-shell .section-heading h2,.site-shell .about-copy h2,
+.site-shell .faq-intro h2,.site-shell .insights-inner h2,
+.site-shell .contact-copy h2,.site-shell .custom-packages-copy h2{
+  font-size:var(--type-section)!important;
+  font-weight:800!important;
+  line-height:.95!important;
+  letter-spacing:-.075em!important;
+}
+.site-shell .category-heading h3,.site-shell .service-card h4,
+.site-shell .industry-card h3,.site-shell .process-card h3,
+.site-shell .portfolio-card-copy h3{
+  font-family:var(--font-display)!important;
+  font-weight:700!important;
+  letter-spacing:-.05em!important;
+}
+.site-shell p,.site-shell li,.site-shell .hero-lede,
+.site-shell .section-heading>p,.site-shell .service-card p,
+.site-shell .industry-card p,.site-shell .about-copy>p,
+.site-shell .process-card p,.site-shell .faq-item p,
+.site-shell .contact-copy>p{
+  font-family:var(--font-body)!important;
+  font-weight:500;
+  letter-spacing:-.022em;
+}
+.site-shell .hero-lede,.site-shell .about-copy .about-lede{
+  font-weight:600;
+  line-height:1.7;
+}
+.site-shell .nav,.site-shell .button,.site-shell .text-link,
+.site-shell .announcement,.site-shell .eyebrow,.site-shell .service-card a,
+.site-shell .industry-link,.site-shell .form-heading,
+.site-shell .contact-form label,.site-shell .footer{
+  font-family:var(--font-body)!important;
+}
+.site-shell .nav{font-weight:700}
+.site-shell .button,.site-shell .nav-auth-actions .nav-cta,
+.site-shell .form-submit{font-weight:800;letter-spacing:-.025em}
+.site-shell .eyebrow,.site-shell .form-heading span,
+.site-shell .announcement,.site-shell .category-heading small{
+  font-weight:800;
+}
+.site-shell .brand-copy strong{font-weight:800!important;letter-spacing:-.075em}
+@media(max-width:700px){
+  .site-shell .hero h1{
+    font-size:clamp(3.25rem,13vw,5rem)!important;
+    line-height:.94!important;
+    letter-spacing:-.08em!important;
+  }
+  .site-shell h2,.site-shell .section-heading h2,
+  .site-shell .about-copy h2,.site-shell .faq-intro h2,
+  .site-shell .insights-inner h2,.site-shell .contact-copy h2,
+  .site-shell .custom-packages-copy h2{
+    font-size:clamp(2.65rem,10.5vw,3.9rem)!important;
+    line-height:.98!important;
+    letter-spacing:-.07em!important;
+  }
+  .site-shell h3{font-size:clamp(1.55rem,6vw,2rem)!important}
+  .site-shell h4{font-size:1.25rem!important}
+}
