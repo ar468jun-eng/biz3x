@@ -1672,3 +1672,29 @@ h2,h3,h4,h5,h6{font-weight:700}
  .case-faq-group-heading h3 { font-size:18px!important; }
  .case-faq-bottom { align-items:flex-start; flex-direction:column; padding:22px 20px; }
 }
+
+
+/* Dedicated daily case-study series */
+.daily-case-series{background:#0d1026;color:#fff;padding:104px 0 96px;position:relative;overflow:hidden}
+.daily-case-series:before{content:"";position:absolute;width:520px;height:520px;right:-170px;top:-230px;border-radius:50%;background:radial-gradient(circle,#51439b55,transparent 70%);pointer-events:none}
+.daily-series-heading{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:40px;margin-bottom:38px}
+.daily-series-heading h2{font:800 clamp(36px,4.5vw,54px)/1.12 var(--font-display),sans-serif;letter-spacing:-.055em;color:#fff;margin:20px 0 0}
+.daily-series-heading h2 span{background:linear-gradient(100deg,#a795ff,#45d4dc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.daily-series-heading>p{max-width:430px;color:#a9acc1;font-size:13px;line-height:1.85;margin:0 0 4px}
+.daily-series-banner{position:relative;display:flex;align-items:center;justify-content:space-between;gap:25px;padding:25px 28px;margin-bottom:25px;border:1px solid #393b5b;border-radius:10px;background:linear-gradient(110deg,#1b1e3b,#171a32)}
+.daily-series-banner>div{display:flex;flex-direction:column;gap:7px}
+.daily-series-banner>div>span{font-size:9px;letter-spacing:.16em;font-weight:800;color:#9d8cff}
+.daily-series-banner strong{font:700 19px var(--font-display);color:#fff}
+.daily-series-banner small{font-size:11px;line-height:1.6;color:#a9acc1;max-width:650px}
+.daily-case-grid{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.daily-case-card{min-height:168px;padding:19px 19px 17px;border:1px solid #30334f;border-radius:8px;background:#14172f;display:flex;flex-direction:column;transition:.2s}
+.daily-case-card:hover{transform:translateY(-3px);border-color:#7567c5;background:#191d3a}
+.daily-case-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:19px}
+.daily-case-card-top>span:first-child{font:800 11px var(--font-display);letter-spacing:.1em;color:#9b88ff}
+.daily-case-status{font-size:7px;letter-spacing:.12em;color:#8f96b2;border:1px solid #3b3f5e;padding:5px 7px;border-radius:20px}
+.daily-case-card>small{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:#7ed5d8;font-weight:700}
+.daily-case-card h3{font:700 15px/1.45 var(--font-display);letter-spacing:-.02em;color:#f4f3ff;margin:8px 0 15px}
+.daily-case-read{display:flex;align-items:center;gap:6px;margin-top:auto;font-size:9px;color:#aaa0ff;font-weight:700}
+.daily-series-note{position:relative;margin:20px 0 0;color:#8388a5;font-size:10px;line-height:1.7}
+@media(max-width:850px){.daily-series-heading{display:block}.daily-series-heading>p{margin-top:22px;max-width:650px}.daily-case-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.daily-series-banner{align-items:flex-start;flex-direction:column}}
+@media(max-width:520px){.daily-case-grid{grid-template-columns:1fr}.daily-case-card{min-height:145px}.daily-case-series{padding:76px 0}.daily-series-banner{padding:21px}}
