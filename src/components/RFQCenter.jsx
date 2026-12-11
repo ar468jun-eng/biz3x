@@ -56,7 +56,7 @@ export default function RFQCenter({user,profile,isStaff=false}){
   await loadAttachments(id);
  };
  const save=async submit=>{
-  if(!contactCountry||!/^\\+?[0-9 ()-]{7,20}$/.test(contactPhone.trim())||!rfq.project_name?.trim()||!lines.length||lines.some(x=>!x.category||!x.service_name||!x.description?.trim()||Number(x.quantity)<=0)){
+  if(!contactCountry||!/^\+?[0-9 ()-]{7,20}$/.test(contactPhone.trim())||!rfq.project_name?.trim()||!lines.length||lines.some(x=>!x.category||!x.service_name||!x.description?.trim()||Number(x.quantity)<=0)){
    E("Choose your country, enter a valid phone number, add a request title and complete every service item.");return;
   }
   B(true);E("");M("");
