@@ -85,6 +85,7 @@ const process = [
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeServiceSlug, setActiveServiceSlug] = useState(() => window.location.pathname.match(/^\/services\/([^/]+)/)?.[1] || "");
+  const [activeDivisionSlug, setActiveDivisionSlug] = useState(() => window.location.pathname.match(/^\/divisions\/([^/]+)/)?.[1] || "");
   const [faqOpen, setFaqOpen] = useState(0);
   const [form, setForm] = useState({ name: "", business: "", email: "", phone: "", phoneCountryCode: "US", service: "Not sure yet", message: "", projectDetails: "", requestType: "general", startDate: "", consultationDate: "", budget: "", website: "" });
   const [submitted, setSubmitted] = useState(false);
@@ -98,7 +99,7 @@ function App() {
   const [profileError, setProfileError] = useState("");
 
   useEffect(() => {
-    const syncServiceRoute = () => setActiveServiceSlug(window.location.pathname.match(/^\/services\/([^/]+)/)?.[1] || "");
+    const syncServiceRoute = () => { setActiveServiceSlug(window.location.pathname.match(/^\/services\/([^/]+)/)?.[1] || ""); setActiveDivisionSlug(window.location.pathname.match(/^\/divisions\/([^/]+)/)?.[1] || ""); };
     window.addEventListener("popstate", syncServiceRoute);
     return () => window.removeEventListener("popstate", syncServiceRoute);
   }, []);
