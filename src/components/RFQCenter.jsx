@@ -132,7 +132,8 @@ export default function RFQCenter({user,profile,isStaff=false}){
  const locked=isStaff||rfq.status!=="draft";
  const set=(k,v)=>R(x=>({...x,[k]:v}));
  return <section className="biz-rfq-center">
-  <button className="biz-rfq-back" onClick={()=>{R(null);load();}}><ArrowLeft size={15}/> All RFQs</button>\n  <div className="biz-rfq-detail-toolbar"><button className="biz-btn secondary" onClick={downloadPDF}><Download size={15}/> Download as PDF</button></div>
+  <button className="biz-rfq-back" onClick={()=>{R(null);load();}}><ArrowLeft size={15}/> All RFQs</button>
+  <div className="biz-rfq-detail-toolbar"><button className="biz-btn secondary" onClick={downloadPDF}><Download size={15}/> Download as PDF</button></div>
   <div className="biz-rfq-paper">
    <header className="biz-rfq-brand"><div><b>Biz<span>3X</span></b><small>BUSINESS GROWTH. SIMPLIFIED.</small></div><div><strong>REQUEST FOR QUOTATION</strong><small>CUSTOMER SERVICE REQUEST</small></div></header>
    <div className="biz-rfq-meta"><b>{rfq.rfq_number}</b><span>{S[rfq.status]}</span><span>{new Date(rfq.created_at||Date.now()).toLocaleDateString()}</span></div>
