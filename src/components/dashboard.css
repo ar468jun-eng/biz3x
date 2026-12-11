@@ -475,3 +475,72 @@
 
 /* RFQ subscription term selector helper */
 .biz-rfq-grid label small{display:block;margin-top:5px;color:#77847b;font-size:10px;line-height:1.45}
+
+
+/* BIZ3X WORKSPACE MOBILE OPTIMIZATION */
+@media (max-width: 760px) {
+  .biz-workspace { min-width: 0; overflow-x: clip; }
+  .biz-workspace-header { gap: 12px; padding: 10px 14px; }
+  .biz-workspace-brand { font-size: 21px; }
+  .biz-workspace-actions { gap: 7px; }
+  .biz-workspace-actions button { min-height: 42px; padding: 9px 10px; }
+  .biz-workspace-content { width: calc(100% - 28px); padding: 26px 0 42px; }
+  .biz-workspace-welcome { gap: 12px; }
+  .biz-workspace-welcome h1 { font-size: clamp(27px, 8vw, 38px); overflow-wrap: anywhere; }
+  .biz-account-card { padding: 15px; gap: 12px; }
+  .biz-account-status { margin-left: 0; }
+  .biz-app-layout { display: block; min-height: auto; }
+  .biz-sidebar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; flex-direction: row; align-items: center;
+    gap: 6px; padding: 8px 12px;
+    border-right: 0; border-bottom: 1px solid #e9eaf1;
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scrollbar-width: none; white-space: nowrap;
+  }
+  .biz-sidebar::-webkit-scrollbar { display: none; }
+  .biz-sidebar-label, .biz-sidebar-profile { display: none; }
+  .biz-sidebar > button { width: auto; flex: 0 0 auto; min-height: 42px; padding: 10px 12px; font-size: 11px; }
+  .biz-main-panel { padding: 24px 14px 42px; }
+  .biz-page-top { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .biz-page-top h1 { font-size: clamp(25px, 7vw, 34px); overflow-wrap: anywhere; }
+  .biz-stat-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; }
+  .biz-stat-card, .biz-panel { min-width: 0; padding: 14px; }
+  .biz-stat-card strong { font-size: 25px; overflow-wrap: anywhere; }
+  .biz-panel-heading, .biz-toolbar { align-items: stretch; flex-direction: column; }
+  .biz-toolbar-actions, .biz-team-controls { flex-wrap: wrap; }
+  .biz-search { max-width: none; min-width: 0; }
+  .biz-table-wrap { max-width: 100%; -webkit-overflow-scrolling: touch; }
+  .biz-form-grid { grid-template-columns: minmax(0,1fr) !important; }
+  .biz-form-grid > * { min-width: 0; }
+  .biz-field input, .biz-field select, .biz-field textarea,
+  .biz-workspace input, .biz-workspace select, .biz-workspace textarea {
+    min-width: 0; max-width: 100%; font-size: 16px;
+  }
+  .biz-btn { min-height: 42px; }
+  .biz-invoice-layout { grid-template-columns: minmax(0,1fr); }
+  .biz-invoice-calculation { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .biz-invoice-preview-backdrop { padding: 0; align-items: stretch; }
+  .biz-invoice-preview-shell { width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; padding: 12px; }
+  .biz-invoice-preview-toolbar { top: -12px; flex-wrap: wrap; }
+  .biz-sub-invoice-paper { overflow-wrap: anywhere; }
+}
+@media (max-width: 480px) {
+  .biz-workspace-header { align-items: center; }
+  .biz-workspace-actions button { font-size: 11px; }
+  .biz-workspace-grid { grid-template-columns: minmax(0,1fr); }
+  .biz-stat-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .biz-stat-card { padding: 12px; }
+  .biz-stat-card strong { font-size: 22px; }
+  .biz-main-panel { padding-inline: 12px; }
+  .biz-panel { padding: 12px; border-radius: 12px; }
+  .biz-table-wrap table { min-width: 620px; }
+  .biz-toolbar-actions .biz-btn { flex: 1 1 auto; }
+  .biz-invoice-calculation { grid-template-columns: minmax(0,1fr); }
+  .biz-invoice-actions { justify-content: stretch; }
+  .biz-invoice-actions .biz-btn { flex: 1 1 100%; }
+  .biz-sub-invoice-paper { padding: 18px 12px 38px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .biz-sidebar { scroll-behavior: auto; }
+}
