@@ -84,7 +84,9 @@ const process = [
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeServiceSlug, setActiveServiceSlug] = useState(() => window.location.pathname.match(/^\/services\/([^/]+)/)?.[1] || "");
-  const [faqOpen, setFaqOpen] = useState(0);
+  const [faqOpen, setFaqOpen] = useState("");
+  const [faqCategory, setFaqCategory] = useState("All industries");
+  const [faqQuery, setFaqQuery] = useState("");
   const [form, setForm] = useState({ name: "", business: "", email: "", phone: "", phoneCountryCode: "US", service: "Not sure yet", message: "", projectDetails: "", requestType: "general", startDate: "", consultationDate: "", budget: "", website: "" });
   const [submitted, setSubmitted] = useState(false);
   const [submitBusy, setSubmitBusy] = useState(false);
@@ -366,12 +368,177 @@ function App() {
   };
 
   const faqs = [
-    ["What does Biz3X help with?", "We bring remote business support and digital solutions together—from administration and reporting to websites, marketing and e-commerce operations."],
-    ["How does pricing work?", "We learn about your goals and requirements first, then prepare a tailored proposal and quotation. We do not publish one-size-fits-all prices."],
-    ["Can I choose only the services I need?", "Yes. We shape the scope around your business priorities and the support you actually need."],
-    ["When does a service begin?", "Work begins after the agreed scope is confirmed and the payment has been received and verified."],
-    ["Can I work with Biz3X from outside India?", "Yes. We are based in India and work with small businesses in the USA, UK and other locations worldwide."]
-  ];
+  {
+    "category": "Restaurants & Food",
+    "q": "How can you help restaurants overwhelmed by delivery apps?",
+    "a": "Menus, prices, photos, modifiers, hours and item availability can drift across DoorDash, Uber Eats, Grubhub and direct ordering. Biz3X can maintain approved listings, organize menu data, coordinate routine updates and prepare order or sales summaries using the access you authorize. Platform integrations and account changes are scoped before work begins."
+  },
+  {
+    "category": "Restaurants & Food",
+    "q": "Can you support cafés, bakeries, food trucks and catering teams?",
+    "a": "We can organize catering and custom-order enquiries, update approved menus, coordinate follow-ups, maintain website details, schedule approved content and track customer requests. This reduces missed enquiries and repetitive administration."
+  },
+  {
+    "category": "Hospitality & Travel",
+    "q": "How can you help hotels, guest houses and serviced apartments?",
+    "a": "We can maintain approved website and listing information, organize booking enquiries, coordinate routine guest follow-ups, prepare message templates and compile reports from your systems. We do not replace property-management or booking platforms."
+  },
+  {
+    "category": "Hospitality & Travel",
+    "q": "Can you support travel agencies and tour operators?",
+    "a": "We can structure quote enquiries, organize lead records, prepare itinerary and quotation templates from your information, update destination pages and track follow-ups. Your team controls travel advice, availability and final bookings."
+  },
+  {
+    "category": "Retail & E-commerce",
+    "q": "How can you help physical retail stores and boutiques?",
+    "a": "We can maintain product catalogues, SKU and variant data, supplier price lists, approved promotions, customer enquiry workflows and inventory spreadsheets—helping keep store and online information consistent."
+  },
+  {
+    "category": "Retail & E-commerce",
+    "q": "Can you manage e-commerce product listings and online orders?",
+    "a": "Yes. We can support product uploads, titles, descriptions, categories, images, variants, approved price and stock updates, routine order administration and customer enquiry tracking on agreed platforms."
+  },
+  {
+    "category": "Retail & E-commerce",
+    "q": "What can you do for grocery, supermarket and convenience stores?",
+    "a": "We can organize large product masters, supplier data, promotional updates, stock spreadsheets and online grocery catalogue information. We can also help track recurring customer enquiries and routine admin tasks."
+  },
+  {
+    "category": "Healthcare & Wellness",
+    "q": "How can you help clinics, dental practices and diagnostic centres?",
+    "a": "We can organize non-clinical enquiries, appointment-request workflows, approved reminders, website information and administrative trackers. We do not diagnose, triage emergencies, provide medical advice or make clinical decisions. Patient-data handling requires an explicit privacy and security review."
+  },
+  {
+    "category": "Healthcare & Wellness",
+    "q": "Can you support physiotherapy, counselling and wellness practices?",
+    "a": "We can maintain service pages, organize non-clinical enquiries, coordinate appointment requests and prepare approved informational content. Practitioners retain responsibility for clinical advice, records and care decisions."
+  },
+  {
+    "category": "Professional Services",
+    "q": "How can you help accounting, bookkeeping and tax practices?",
+    "a": "We can assist with administrative data entry, invoice processing, document checklists, file organization, client follow-up tracking and report preparation. Licensed professionals remain responsible for accounting judgments, tax advice, filings and regulatory sign-off."
+  },
+  {
+    "category": "Professional Services",
+    "q": "What support can law firms and legal consultants outsource?",
+    "a": "We can help with non-legal administration such as enquiry logging, calendar coordination, document formatting, file naming, CRM updates and website administration. We do not provide legal advice or case strategy; confidentiality and access controls are agreed first."
+  },
+  {
+    "category": "Professional Services",
+    "q": "Can consultants, coaches and agencies use Biz3X?",
+    "a": "Yes. We can organize prospect enquiries, CRM records, schedules, proposals using your approved templates, project trackers, invoices, newsletters, website updates and social content."
+  },
+  {
+    "category": "Real Estate & Property",
+    "q": "How can you help real estate agents and brokers?",
+    "a": "We can organize leads from portals and websites, maintain approved property descriptions and images, update listing information, schedule content and track viewing follow-ups. Your licensed team handles representations, negotiations and transactions."
+  },
+  {
+    "category": "Real Estate & Property",
+    "q": "Can you support property managers and landlords?",
+    "a": "We can maintain maintenance-request logs, coordinate non-emergency follow-ups, organize vendor and property records, prepare notices from approved templates and produce status reports. Emergency response and regulated property decisions remain with your local team."
+  },
+  {
+    "category": "Construction & Home Services",
+    "q": "How can you help construction companies and contractors?",
+    "a": "We can organize RFQs, supplier and job records, format quotations from approved pricing, track document status, process invoices and update websites or project portfolios. Technical estimates and site-safety decisions stay with qualified staff."
+  },
+  {
+    "category": "Construction & Home Services",
+    "q": "Can plumbers, electricians and HVAC businesses outsource admin?",
+    "a": "We can organize incoming enquiries, maintain job schedules and customer records, send approved follow-ups, track estimates and invoices, and improve local service pages. Your team confirms availability, diagnosis, pricing and on-site work."
+  },
+  {
+    "category": "Manufacturing & Distribution",
+    "q": "How can you help manufacturers manage product and supplier information?",
+    "a": "We can structure product masters, maintain approved catalogue data, organize supplier records, process routine purchase and sales documents, track RFQs and prepare operational reports. Engineering approvals and quality release remain with your specialists."
+  },
+  {
+    "category": "Manufacturing & Distribution",
+    "q": "What can you do for wholesalers, importers and distributors?",
+    "a": "We can maintain SKU data and approved price lists, organize orders and invoices, track supplier follow-ups, clean customer records and prepare stock or sales summaries from your systems."
+  },
+  {
+    "category": "Automotive & Mobility",
+    "q": "How can you support dealerships, repair shops and auto-parts sellers?",
+    "a": "We can maintain approved inventory details, organize service requests, update parts catalogues, track customer follow-ups, prepare promotions and keep website information current. Mechanical assessments and safety advice remain with qualified staff."
+  },
+  {
+    "category": "Education & Training",
+    "q": "Can you help schools, tutors and training institutes?",
+    "a": "We can organize admissions enquiries, maintain course pages, update schedules supplied by your team, prepare communication templates and track registrations. Academic decisions, safeguarding and assessments remain with your institution."
+  },
+  {
+    "category": "Logistics & Transportation",
+    "q": "How can you help courier, freight and fleet businesses?",
+    "a": "We can assist with data entry, shipment-document organization, customer enquiry routing, status trackers, billing administration and recurring reports using your systems. We do not control dispatch decisions or guarantee delivery outcomes."
+  },
+  {
+    "category": "Fitness & Personal Care",
+    "q": "What can you do for gyms, yoga studios and personal trainers?",
+    "a": "We can maintain service and timetable pages, organize membership enquiries, track trial follow-ups, prepare approved promotional content and compile attendance or lead reports from your records."
+  },
+  {
+    "category": "Fitness & Personal Care",
+    "q": "Can salons, spas and beauty clinics outsource customer admin?",
+    "a": "We can maintain service listings, organize booking enquiries, update approved menus and prices, prepare response templates and coordinate content. Treatments and suitability advice remain with qualified practitioners."
+  },
+  {
+    "category": "Non-profits & Community",
+    "q": "How can you help charities, NGOs and membership organizations?",
+    "a": "We can organize contact records, maintain website updates, process routine documents, prepare approved communications and compile activity reports. Fundraising compliance, beneficiary decisions and financial oversight stay with your organization."
+  },
+  {
+    "category": "Technology & SaaS",
+    "q": "Can Biz3X support software companies and SaaS startups?",
+    "a": "We can support CRM administration, non-technical customer support workflows, data cleanup, help-centre content, website updates, email campaigns and reporting. Product engineering and security incident response remain with your team."
+  },
+  {
+    "category": "Finance & Insurance",
+    "q": "Can you help financial advisers, brokers and insurance businesses?",
+    "a": "We can support approved non-advisory workflows such as enquiry routing, document checklists, CRM updates, appointment coordination and administration. We do not provide financial, lending, tax or insurance advice or make regulated decisions."
+  },
+  {
+    "category": "Agriculture & Food Production",
+    "q": "How can you help farms, food producers and agricultural suppliers?",
+    "a": "We can organize inventory and order spreadsheets, maintain product catalogues, track supplier follow-ups, process routine invoices and prepare sales or operations summaries. Food-safety and technical decisions remain with qualified personnel."
+  },
+  {
+    "category": "Events & Entertainment",
+    "q": "Can you help event planners, venues and entertainment businesses?",
+    "a": "We can organize enquiries and registrations, maintain event pages, prepare approved promotional content, coordinate routine vendor follow-ups and compile post-event reports. Contracting, crowd safety and on-site decisions remain with your team."
+  },
+  {
+    "category": "Pet Care & Veterinary",
+    "q": "How can you support veterinary clinics, groomers and pet-care businesses?",
+    "a": "We can organize non-clinical enquiries, maintain service pages, coordinate appointment requests and prepare approved reminders. Veterinary diagnosis, treatment and animal-welfare decisions remain with qualified professionals."
+  },
+  {
+    "category": "General & Getting Started",
+    "q": "Do you work with industries not listed here?",
+    "a": "Yes. These examples are not a closed list. If your business has recurring administration, customer communication, product-data, website, marketing or reporting work, tell us how it operates and we will assess whether it fits our capabilities."
+  },
+  {
+    "category": "General & Getting Started",
+    "q": "Do you work remotely with businesses outside India?",
+    "a": "Biz3X operates remotely from India and can support businesses in the USA, UK and other locations where working hours, communication and scope can be agreed."
+  },
+  {
+    "category": "General & Getting Started",
+    "q": "Can I combine back-office support, websites and marketing?",
+    "a": "Yes. We can combine services into one tailored scope—for example, catalogue administration with e-commerce support, or enquiry management with website updates and social media. Dependencies and deliverables are agreed before work starts."
+  },
+  {
+    "category": "General & Getting Started",
+    "q": "How do pricing and minimum commitment work?",
+    "a": "Pricing depends on the agreed services, workload, complexity and service levels. Subscription engagements require a minimum three-month commitment to begin. We provide the scope and quotation before work starts."
+  },
+  {
+    "category": "General & Getting Started",
+    "q": "How do you protect business information?",
+    "a": "We use only the access and information needed for the agreed work. Sensitive or regulated data requires a specific review of systems, safeguards, contractual terms and applicable privacy obligations. Never send passwords or unnecessary personal or payment information through the public enquiry form."
+  }
+];
 
   if (authLoading) return <div className="biz-dashboard-loading"><div className="biz-dashboard-spinner" /><p>Restoring your secure Biz3X session…</p></div>;
 
@@ -406,6 +573,7 @@ function App() {
   }
 
   const activeService = services.find((service) => service.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") === activeServiceSlug);
+  const visibleFaqs = faqs.filter((item) => (faqCategory === "All industries" || item.category === faqCategory) && (!faqQuery.trim() || `${item.q} ${item.a} ${item.category}`.toLowerCase().includes(faqQuery.trim().toLowerCase())));
 
 
   if (activeService) {
@@ -422,7 +590,7 @@ function App() {
         </a>
         <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X /> : <Menu />}</button>
         <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          {[["Services", "/#services"], ["Our Work", "/#our-work"], ["Custom Packages", "/#custom-packages"], ["About", "/#about"], ["Insights", "/#insights"], ["Contact", "/#contact"]].map(([label, href]) => <a key={label} href={href} onClick={closeMenu}>{label}</a>)}
+          {[["Services", "/#services"], ["Our Work", "/#our-work"], ["Custom Packages", "/#custom-packages"], ["Industries & FAQs", "/#faq"], ["About", "/#about"], ["Contact", "/#contact"]].map(([label, href]) => <a key={label} href={href} onClick={closeMenu}>{label}</a>)}
           <div className="nav-auth-actions"><button className="nav-cta nav-login" type="button" onClick={() => { closeMenu(); setAuthMode("login"); }}>Log in <ArrowUpRight size={16} /></button><button className="nav-cta nav-register" type="button" onClick={() => { closeMenu(); setAuthMode("register"); }}>Create account <ArrowUpRight size={16} /></button></div><a className="nav-cta" href="#contact" onClick={closeMenu}>Let's talk <ArrowUpRight size={16} /></a>
         </nav>
       </header>
@@ -539,7 +707,15 @@ function App() {
 
         <section className="process-section"><div className="section-wrap"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> HOW WE WORK</div><h2>Simple steps.<br /><span>Meaningful progress.</span></h2></div><p>A clear, collaborative process keeps the work focused and makes it easier to see what comes next.</p></div><div className="process-grid">{process.map(([num,title,desc]) => <article className="process-card" key={num}><span>{num}</span><div className="process-line" /><h3>{title}</h3><p>{desc}</p></article>)}</div></div></section>
 
-        <section className="section section-wrap faq-section" id="insights"><div className="faq-intro"><div className="eyebrow"><span className="eyebrow-line" /> GOOD TO KNOW</div><h2>A few things<br /><span>you might be wondering.</span></h2><p>Have a question we haven't covered? We're happy to talk it through.</p><a className="text-link" href="#contact">Ask us anything <ArrowUpRight size={17} /></a></div><div className="faq-list">{faqs.map(([q,a],i)=><div className={faqOpen===i?"faq-item faq-active":"faq-item"} key={q}><button onClick={()=>setFaqOpen(faqOpen===i?-1:i)}><span>{q}</span><ChevronDown size={19}/></button>{faqOpen===i&&<p>{a}</p>}</div>)}</div></section>
+        <section className="section section-wrap biz3x-industry-faq" id="faq">
+<style>{`
+.biz3x-industry-faq{scroll-margin-top:100px}.biz3x-faq-heading{max-width:760px;margin-bottom:26px}.biz3x-faq-heading h2{margin:12px 0}.biz3x-faq-heading p{max-width:680px;line-height:1.75}.biz3x-faq-search{display:block;position:relative;margin:24px 0 16px}.biz3x-faq-search input{width:100%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.045);color:inherit;border-radius:12px;padding:14px 16px 14px 42px;font:inherit;outline:none}.biz3x-faq-search input:focus{border-color:#8d7aff}.biz3x-faq-search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.65}.biz3x-faq-categories{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}.biz3x-faq-categories button{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.035);color:inherit;border-radius:999px;padding:9px 13px;font:inherit;font-size:12px;cursor:pointer}.biz3x-faq-categories button[aria-pressed="true"]{background:#b9f36b;color:#101326;border-color:#b9f36b;font-weight:700}.biz3x-faq-count{font-size:12px;opacity:.62;margin:0 0 14px}.biz3x-faq-list{display:grid;gap:10px}.biz3x-faq-item{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.025);border-radius:14px;overflow:hidden}.biz3x-faq-item>button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:18px;text-align:left;padding:19px 20px;border:0;background:transparent;color:inherit;font:inherit;font-weight:650;cursor:pointer}.biz3x-faq-item>button svg{flex:0 0 auto;transition:transform .2s}.biz3x-faq-item.biz3x-faq-open>button svg{transform:rotate(180deg)}.biz3x-faq-answer{padding:0 20px 20px;max-width:940px;line-height:1.8;opacity:.82;margin:0}.biz3x-faq-empty{padding:24px;border:1px dashed rgba(255,255,255,.2);border-radius:14px;opacity:.8}@media(max-width:640px){.biz3x-faq-item>button{padding:16px}.biz3x-faq-answer{padding:0 16px 18px}}`}</style>
+<div className="biz3x-faq-heading"><div className="eyebrow"><span className="eyebrow-line" /> INDUSTRY-SPECIFIC SUPPORT</div><h2>Real business challenges.<br /><span>Practical Biz3X solutions.</span></h2><p>Every industry has its own day-to-day pressures. Explore how Biz3X can help reduce admin overload, organize customer operations, improve digital visibility and give your team more time to focus on the work that matters.</p><a className="text-link" href="#contact">Discuss your business with us <ArrowUpRight size={17} /></a></div>
+<label className="biz3x-faq-search"><Search size={17}/><input type="search" value={faqQuery} onChange={(event)=>{setFaqQuery(event.target.value);setFaqOpen("");}} placeholder="Search an industry or business challenge…" aria-label="Search industry FAQs"/></label>
+<div className="biz3x-faq-categories" aria-label="Filter FAQs by industry"><button type="button" aria-pressed={faqCategory==="All industries"} onClick={()=>{setFaqCategory("All industries");setFaqOpen("");}}>All industries</button>{["Restaurants & Food","Hospitality & Travel","Retail & E-commerce","Healthcare & Wellness","Professional Services","Real Estate & Property","Construction & Home Services","Manufacturing & Distribution","Automotive & Mobility","Education & Training","Logistics & Transportation","Fitness & Personal Care","Non-profits & Community","Technology & SaaS","Finance & Insurance","Agriculture & Food Production","Events & Entertainment","Pet Care & Veterinary","General & Getting Started"].map((category)=><button type="button" key={category} aria-pressed={faqCategory===category} onClick={()=>{setFaqCategory(category);setFaqOpen("");}}>{category}</button>)}</div>
+<p className="biz3x-faq-count">Showing {visibleFaqs.length} of {faqs.length} answers</p>
+<div className="biz3x-faq-list">{visibleFaqs.length?visibleFaqs.map(item=><article className={faqOpen===item.q?"biz3x-faq-item biz3x-faq-open":"biz3x-faq-item"} key={item.q}><button type="button" aria-expanded={faqOpen===item.q} onClick={()=>setFaqOpen(faqOpen===item.q?"":item.q)}><span><small style={{display:"block",fontSize:10,letterSpacing:".12em",textTransform:"uppercase",opacity:.55,marginBottom:6}}>{item.category}</small>{item.q}</span><ChevronDown size={19}/></button>{faqOpen===item.q&&<p className="biz3x-faq-answer">{item.a}</p>}</article>):<div className="biz3x-faq-empty">No matching answers yet. Try another search, or <a href="#contact">tell us about your business</a>.</div>}</div>
+</section>
 
         <section className="insights-banner"><div className="section-wrap insights-inner"><div><div className="eyebrow"><span className="eyebrow-line" /> IDEAS THAT MOVE BUSINESS FORWARD</div><h2>Fresh thinking for<br /><span>your next big step.</span></h2><p>Practical perspectives on business operations, digital marketing, e-commerce and sustainable growth.</p></div><div className="insights-placeholder"><div className="insights-orb"><Search size={32}/></div><span>INSIGHTS & RESOURCES</span><small>Useful ideas. Clear next steps.</small><a href="#contact">Get in touch for updates <ArrowUpRight size={15}/></a></div></div></section>
 
@@ -552,7 +728,7 @@ function App() {
 </select></label><label>Anything else we should know?<textarea rows="4" value={form.message} onChange={update("message")} placeholder="Tell us about your goals, challenges or project..." /></label><button className="button button-primary form-submit" type="submit" disabled={submitBusy}>{submitBusy ? "Sending enquiry…" : "Send enquiry"} <ArrowRight size={18}/></button>{submitError&&<p className="form-feedback form-feedback-error" role="alert">{submitError}</p>}{submitted&&<p className="form-feedback" role="status">Thank you. Your enquiry has been received by Biz3X. Our team will review it and get back to you.</p>}<small className="form-privacy">By submitting, you agree that Biz3X may use these details to respond to your enquiry.</small></form></div></section>
       </main>
 
-      <footer className="footer"><div className="section-wrap"><div className="footer-main"><div className="footer-brand"><a className="brand" href="#home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><p>Practical business support and digital solutions for small businesses ready to move forward.</p></div><div className="footer-links"><div><b>Explore</b><a href="#services">Services</a><a href="#our-work">Our Work</a><a href="#custom-packages">Custom packages</a><a href="#about">About Biz3X</a><a href="#insights">Insights</a></div><div><b>Get started</b><a href="#contact">Contact us</a><a href="#contact">Request a quote</a><a href="#contact">Book a consultation</a></div><div><b>Information</b><a href="#terms">Terms of service</a><a href="#privacy">Privacy policy</a><button className="footer-auth-link" type="button" onClick={() => setAuthMode("login")}>Log in <ArrowUpRight size={14} /></button></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Made for businesses moving forward <i>✳</i></span><a href="#home">Back to top ↑</a></div></div></footer>
+      <footer className="footer"><div className="section-wrap"><div className="footer-main"><div className="footer-brand"><a className="brand" href="#home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><p>Practical business support and digital solutions for small businesses ready to move forward.</p></div><div className="footer-links"><div><b>Explore</b><a href="#services">Services</a><a href="#our-work">Our Work</a><a href="#custom-packages">Custom packages</a><a href="#about">About Biz3X</a><a href="#faq">Industries & FAQs</a></div><div><b>Get started</b><a href="#contact">Contact us</a><a href="#contact">Request a quote</a><a href="#contact">Book a consultation</a></div><div><b>Information</b><a href="#terms">Terms of service</a><a href="#privacy">Privacy policy</a><button className="footer-auth-link" type="button" onClick={() => setAuthMode("login")}>Log in <ArrowUpRight size={14} /></button></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Made for businesses moving forward <i>✳</i></span><a href="#home">Back to top ↑</a></div></div></footer>
       {authMode && <AuthModal mode={authMode} recoveryAuthorized={recoveryAuthorized} onClose={() => setAuthMode(null)} />}
     </div>
   );
