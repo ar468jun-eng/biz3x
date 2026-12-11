@@ -375,6 +375,12 @@ function App() {
 
   if (authLoading) return <div className="biz-dashboard-loading"><div className="biz-dashboard-spinner" /><p>Restoring your secure Biz3X session…</p></div>;
 
+  // A verified password-recovery session must show the password form before the normal workspace.
+  // Do not let profile loading/dashboard rendering obscure the recovery action.
+  if (session && authMode === "recovery") {
+    return <AuthModal mode="recovery" recoveryAuthorized={recoveryAuthorized} onClose={() => setAuthMode(null)} />;
+  }
+
   if (session) {
     return (
       <>
