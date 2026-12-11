@@ -5,6 +5,7 @@ import RFQCenter from "./RFQCenter";
 import NotificationCenter from "./NotificationCenter";
 import ServiceCycleCenter from "./ServiceCycleCenter";
 import ServiceLifecycleDashboard from "./ServiceLifecycleDashboard";
+import BusinessDirectory from "./BusinessDirectory";
 import { ClipboardList, CalendarClock } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import "./dashboard.css";
@@ -49,6 +50,7 @@ export default function ClientDashboard({profile,user,onSignOut}){
  const tabs=[
   {id:"overview",label:"Business overview",icon:LayoutDashboard},
   {id:"enquiries",label:"Enquiries & clients",icon:Users},
+  {id:"businesses",label:"Business directory",icon:Users},
   {id:"team",label:"Team & access",icon:UserCog},
   {id:"rfqs",label:"Service Requests & RFQs",icon:ClipboardList},
   {id:"proposals",label:"Proposals & agreements",icon:FileText},
@@ -75,7 +77,7 @@ export default function ClientDashboard({profile,user,onSignOut}){
    }else{
     const requests=[
      supabase.from("enquiries").select("*").order("created_at",{ascending:false}).limit(200),
-     supabase.from("profiles").select("id,email,full_name,business_name,phone,role,account_status,created_at").order("created_at",{ascending:false}).limit(300),
+     supabase.from("profiles").select("id,business_id,email,full_name,business_name,phone,role,account_status,created_at").order("created_at",{ascending:false}).limit(300),
      supabase.from("proposals").select("*,items:proposal_items(*),client:profiles!proposals_client_id_fkey(full_name,business_name,email)").order("created_at",{ascending:false}).limit(200),
      supabase.from("invoices").select("*,client:profiles!invoices_client_id_fkey(full_name,business_name)").order("created_at",{ascending:false}).limit(200),
      supabase.from("payments").select("*,invoice:invoices(invoice_number),client:profiles!payments_client_id_fkey(full_name,business_name)").order("created_at",{ascending:false}).limit(200)
@@ -243,6 +245,7 @@ export default function ClientDashboard({profile,user,onSignOut}){
     <div className="biz-page-top"><div><p className="biz-workspace-eyebrow">BIZ3X MANAGEMENT CONSOLE</p><h1>{pageTitle}</h1><p>Welcome back, {name}. Manage your business from one place.</p></div><div className="biz-page-top-actions"><NotificationCenter user={user} onOpenRfq={openNotificationRfq}/><button className="biz-btn secondary" onClick={load} disabled={busy}><RefreshCw size={15}/> Refresh</button></div></div>
     {error&&<div className="biz-alert error"><AlertCircle size={17}/>{error}</div>}{notice&&<div className="biz-alert success"><CheckCircle2 size={17}/>{notice}</div>}
     {busy&&<div className="biz-loading-line"/>}
+    {tab==="businesses"&&isStaff&&<BusinessDirectory clients={clients} user={user} onRefresh={load} onNotice={setNotice} onError={setError}/>}
     {tab==="email"&&isStaff&&<EmailCenter user={user} profile={profile}/>}
     {tab==="lifecycle"&&isStaff&&<ServiceLifecycleDashboard user={user}/>}
     {tab==="rfqs"&&isStaff&&<RFQCenter user={user} profile={profile} isStaff openRfqId={openRfqId} onOpenRfqHandled={()=>setOpenRfqId(null)}/>}
