@@ -4,7 +4,7 @@ import CountrySearchSelect from "./CountrySearchSelect.jsx";
 
 const details = {
   "01": {
-    image: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=2000&q=88",
+    image: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=76",
     imageAlt: "Invoice processing and finance administration workspace",
     intro: "Clear, dependable invoice administration that helps you keep supplier records organized and gives your team a more reliable view of what needs attention.",
     overview: "We support the administrative side of your accounts payable workflow. From capturing invoice information to organizing supporting documents and matching invoices against purchase orders, we help make routine finance administration more consistent.",
@@ -13,7 +13,7 @@ const details = {
     boundary: "Biz3X provides administrative processing and record organization—not statutory accounting, tax advice, audit, payment authorization or regulated financial services."
   },
   "02": {
-    image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=2000&q=88",
+    image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=76",
     imageAlt: "Organized warehouse inventory and product storage",
     intro: "Better product information and stock visibility, with practical support for the catalogues, supplier lists and inventory records your team relies on.",
     overview: "We help maintain accurate, consistent product and inventory information across spreadsheets, POS tools and e-commerce platforms. The workflow is shaped around your existing systems and the way your products move.",
@@ -22,7 +22,7 @@ const details = {
     boundary: "Inventory updates depend on the source records and system access you authorize. Physical stock counts and independent verification are scoped separately."
   },
   "03": {
-    image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=2000&q=88",
+    image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=76",
     imageAlt: "Remote team collaborating on business operations",
     intro: "A reliable extra pair of hands for the daily coordination tasks that compete with your time and attention.",
     overview: "We provide remote administrative assistance built around agreed priorities. Work can be scheduled as recurring support or arranged for a defined project, with clear task lists and communication routines.",
@@ -31,7 +31,7 @@ const details = {
     boundary: "We work within permissions and instructions you provide. Sensitive approvals, financial transactions and legally binding decisions remain with your authorized team."
   },
   "04": {
-    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=2000&q=88",
+    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=76",
     imageAlt: "Business data analytics dashboard on a screen",
     intro: "Turn scattered spreadsheets and operational records into structured information your team can understand and act on.",
     overview: "We clean, organize and consolidate business data, then prepare practical trackers and reports around the questions you need answered. We focus on clarity, consistency and repeatable reporting.",
@@ -40,7 +40,7 @@ const details = {
     boundary: "Reports are based on the completeness and accuracy of source data supplied. We do not provide statutory audit, assurance or regulated financial advice."
   },
   "05": {
-    image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=2000&q=88",
+    image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=76",
     imageAlt: "Web developer workspace with code on a laptop",
     intro: "Build a digital presence and practical business software that make it easier for customers to engage with you and for your team to get work done.",
     overview: "Biz3X plans, designs and develops websites and web-based tools around your business goals. We begin by understanding your audience, workflows and required features, then shape the right solution—from a focused landing page to a multi-page website, e-commerce storefront, customer portal or internal business application. The agreed scope covers the design, development, testing and handover needed for a usable launch.",
@@ -58,7 +58,7 @@ const details = {
     boundary: "The proposal will specify pages, features, user roles, integrations, hosting, domain costs, third-party subscriptions, data migration, maintenance and support. Paid services and external platform charges are separate unless expressly included. No feature is treated as included until it is documented in the agreed scope."
   },
   "06": {
-    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=2000&q=88",
+    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=76",
     imageAlt: "Digital marketing analytics and performance dashboard",
     intro: "Make your business easier to find, clearer to understand and more consistent across the digital channels your customers use.",
     overview: "Biz3X helps organize digital marketing around your audience, location and business objectives. We can strengthen the foundations of your website, improve local-search information, plan useful content and coordinate social or paid campaigns. Activities are agreed in advance and reported transparently, with an emphasis on sustainable visibility rather than unrealistic ranking or sales promises.",
@@ -76,7 +76,7 @@ const details = {
     boundary: "Advertising budgets, platform subscriptions, premium tools, photography, video and specialist creative production are quoted separately where applicable. Search rankings, reach, leads, sales and advertising performance depend on factors outside Biz3X's control and are not guaranteed. Client approval is required for campaign spend and published claims."
   },
   "07": {
-    image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=2000&q=88",
+    image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=76",
     imageAlt: "E-commerce checkout and online order payment",
     intro: "Keep your online store organized and customers informed with dependable remote support for catalogue, order and fulfilment administration.",
     overview: "Biz3X supports the day-to-day operational tasks behind online selling. We can maintain product information, coordinate catalogue changes, monitor order queues, track exceptions and help keep customer communications moving. Work is carried out within the permissions and procedures agreed with you, using your existing e-commerce platform, marketplace and fulfilment partners.",
@@ -94,7 +94,7 @@ const details = {
     boundary: "The client retains ownership and control of store and marketplace accounts, pricing decisions, refunds, payment processing, customer-data permissions and fulfilment approvals. Biz3X performs only the tasks and system actions explicitly authorized in the agreed scope; inventory accuracy depends on the source data and integrations provided."
   },
   "08": {
-    image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=2000&q=88",
+    image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=76",
     imageAlt: "Online marketplace and digital storefront operations displayed on a laptop",
     intro: "Keep your products, menus, services and business listings accurate across the online platforms where customers discover, order and book.",
     overview: "Biz3X provides remote operational support for businesses selling or accepting bookings through third-party platforms. We maintain the information customers see—product and menu listings, descriptions, images, categories, prices, availability, store details and agreed order or booking administration. We work within client-authorized merchant access, platform permissions and documented approval workflows.",
@@ -111,11 +111,11 @@ const details = {
     fit: "Restaurants, grocery retailers, independent retailers, marketplace sellers, online stores, salons, wellness businesses and other service providers that rely on third-party digital platforms.",
     boundary: "The client retains ownership and control of all platform accounts, pricing decisions, refunds, payouts, customer-data permissions and business approvals. Biz3X acts only through authorized staff access and permitted platform tools or integrations. Some marketplaces require seller approval or invitation; POS-connected menus may need changes made through the POS. Platform availability, permissions and features vary by provider and region. Postmates is treated as a legacy Uber Eats-related workflow where applicable, not as a separate currently operating marketplace.",
     platformGroups: [
-      { title: "Food delivery & restaurant marketplaces", description: "Menu, modifier, photo, price, availability and store-hour maintenance for restaurant merchants.", image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=85", imageAlt: "Restaurant dining room prepared for online food orders", platforms: ["DoorDash", "Uber Eats", "Grubhub", "Postmates legacy support"] },
-      { title: "E-commerce marketplaces", description: "Product listings, catalog attributes, SKU data, approved price and stock updates.", image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=85", imageAlt: "E-commerce order and product management workspace", platforms: ["Amazon Seller Central", "Walmart Marketplace", "eBay", "Etsy", "Target Plus", "Faire"] },
-      { title: "Online store platforms", description: "Storefront catalog, collections, product content, promotions and routine store administration.", image: "https://images.unsplash.com/photo-1556741979-3b7e2e5c6f4d?auto=format&fit=crop&w=1200&q=85", imageAlt: "Online retail product packing and fulfillment workspace", platforms: ["Shopify", "WooCommerce", "BigCommerce", "Squarespace Commerce"] },
-      { title: "Grocery & local delivery", description: "Grocery product catalogs, store information, availability and local delivery listings.", image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=85", imageAlt: "Fresh grocery produce displayed in a store", platforms: ["Instacart", "Shipt", "Uber Direct", "Gopuff"] },
-      { title: "Reservations, appointments & services", description: "Business profiles, service menus, booking information, hours and appointment details.", image: "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1200&q=85", imageAlt: "Service business team coordinating customer appointments", platforms: ["OpenTable", "Resy", "Mindbody", "Fresha"] }
+      { title: "Food delivery & restaurant marketplaces", description: "Menu, modifier, photo, price, availability and store-hour maintenance for restaurant merchants.", image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=75", imageAlt: "Restaurant dining room prepared for online food orders", platforms: ["DoorDash", "Uber Eats", "Grubhub", "Postmates legacy support"] },
+      { title: "E-commerce marketplaces", description: "Product listings, catalog attributes, SKU data, approved price and stock updates.", image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=75", imageAlt: "E-commerce order and product management workspace", platforms: ["Amazon Seller Central", "Walmart Marketplace", "eBay", "Etsy", "Target Plus", "Faire"] },
+      { title: "Online store platforms", description: "Storefront catalog, collections, product content, promotions and routine store administration.", image: "https://images.unsplash.com/photo-1556741979-3b7e2e5c6f4d?auto=format&fit=crop&w=900&q=75", imageAlt: "Online retail product packing and fulfillment workspace", platforms: ["Shopify", "WooCommerce", "BigCommerce", "Squarespace Commerce"] },
+      { title: "Grocery & local delivery", description: "Grocery product catalogs, store information, availability and local delivery listings.", image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=75", imageAlt: "Fresh grocery produce displayed in a store", platforms: ["Instacart", "Shipt", "Uber Direct", "Gopuff"] },
+      { title: "Reservations, appointments & services", description: "Business profiles, service menus, booking information, hours and appointment details.", image: "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=900&q=75", imageAlt: "Service business team coordinating customer appointments", platforms: ["OpenTable", "Resy", "Mindbody", "Fresha"] }
     ]
   }
 };
