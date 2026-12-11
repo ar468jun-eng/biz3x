@@ -34,7 +34,7 @@ const BUCKET="client-rfq-files";
 
 export default function RFQCenter({user,profile,isStaff=false}){
  const [list,L]=useState([]),[rfq,R]=useState(null),[lines,Q]=useState([item()]),[attachments,A]=useState([]),[pendingFiles,PF]=useState([]),[err,E]=useState(""),[msg,M]=useState(""),[busy,B]=useState(false),[filter,F]=useState("all"),[preview,P]=useState(false);
- const [contactCountry,CC]=useState(""),[contactPhone,CP]=useState(""),[messages,MSG]=useState([]),[history,HIST]=useState([]),[reply,REPLY]=useState("");
+ const [contactCountry,CC]=useState(""),[contactPhone,CP]=useState(""),[messages,MSG]=useState([]),[history,HIST]=useState([]),[reply,REPLY]=useState("");\n const [quoteOpen,QUOTE]=useState(false),[quoteTitle,QT]=useState(""),[quoteDescription,QD]=useState(""),[quoteCurrency,QC]=useState("USD"),[quoteValid,QV]=useState(""),[quoteLines,QL]=useState([]),[quoteBusy,QB]=useState(false);
  const load=async()=>{
   B(true);E("");
   const {data,error}=await supabase.from("client_rfqs").select("*,client:profiles!client_rfqs_client_id_fkey(full_name,business_name,email)").order("created_at",{ascending:false});
@@ -143,10 +143,42 @@ export default function RFQCenter({user,profile,isStaff=false}){
   const previous=document.title;document.title=(rfq.rfq_number||"Biz3X-RFQ")+".pdf";window.print();window.setTimeout(()=>{document.title=previous;},1000);
  };
  const locked=isStaff||rfq.status!=="draft";
+ const startQuotation=()=>{
+  QL(lines.map(x=>({...x,quantity:Number(x.quantity)||1,unit_price:"0"})));
+  QT(rfq.project_name||"Biz3X service proposal");
+  QD([rfq.project_description,rfq.additional_requirements].filter(Boolean).join("\\n\\n"));
+  QC("USD");QV("");QUOTE(true);E("");M("");
+ };
+ const updateQuoteLine=(i,key,value)=>QL(a=>a.map((x,n)=>n===i?{...x,[key]:value}:x));
+ const createQuotation=async()=>{
+  if(!quoteTitle.trim()||!quoteLines.length||quoteLines.some(x=>!x.service_name||Number(x.quantity)<=0||Number(x.unit_price)<0||x.unit_price==="")){E("Complete the proposal title and check every service quantity and unit price.");return;}
+  QB(true);E("");M("");
+  try{
+   const total=quoteLines.reduce((sum,x)=>sum+(Number(x.quantity)*Number(x.unit_price)),0);
+   const {data:proposal,error:proposalError}=await supabase.from("proposals").insert({
+    client_id:rfq.client_id,rfq_id:rfq.id,title:quoteTitle.trim(),
+    description:quoteDescription.trim()||null,amount:total,currency:quoteCurrency,
+    status:"draft",valid_until:quoteValid||null,created_by:user.id
+   }).select().single();
+   if(proposalError)throw proposalError;
+   const {error:itemError}=await supabase.from("proposal_items").insert(quoteLines.map((x,i)=>({
+    proposal_id:proposal.id,source_rfq_item_id:x.id||null,category:x.category||null,
+    service_name:x.service_name,description:x.description||null,quantity:Number(x.quantity),
+    unit:x.unit||null,unit_price:Number(x.unit_price),sort_order:i
+   })));
+   if(itemError)throw itemError;
+   const {error:statusError}=await supabase.from("client_rfqs").update({status:"quotation_preparation",updated_at:new Date().toISOString()}).eq("id",rfq.id);
+   if(statusError)throw statusError;
+   const notice=await supabase.functions.invoke("send-rfq-update",{body:{action:"status",rfq_id:rfq.id}});
+   M("Draft quotation created and linked to "+rfq.rfq_number+". Total: "+new Intl.NumberFormat("en-US",{style:"currency",currency:quoteCurrency}).format(total)+". "+(notice.error||notice.data?.error?"Customer email notification could not be sent.":"Customer notified of the status update."));
+   QUOTE(false);await open({...rfq,status:"quotation_preparation"});await load();
+  }catch(e){E(e.message||"Unable to create quotation.");}
+  QB(false);
+ };
  const set=(k,v)=>R(x=>({...x,[k]:v}));
  return <section className="biz-rfq-center">
   <button className="biz-rfq-back" onClick={()=>{R(null);load();}}><ArrowLeft size={15}/> All RFQs</button>
-  <div className="biz-rfq-detail-toolbar"><button className="biz-btn secondary" onClick={downloadPDF}><Download size={15}/> Download as PDF</button></div>
+  <div className="biz-rfq-detail-toolbar">{isStaff&&<button className="biz-btn primary" onClick={startQuotation}><FileText size={15}/> Create quotation</button>}<button className="biz-btn secondary" onClick={downloadPDF}><Download size={15}/> Download as PDF</button></div>
   <div className="biz-rfq-paper">
    <header className="biz-rfq-brand"><div><b>Biz<span>3X</span></b><small>BUSINESS GROWTH. SIMPLIFIED.</small></div><div><strong>REQUEST FOR QUOTATION</strong><small>CUSTOMER SERVICE REQUEST</small></div></header>
    <div className="biz-rfq-meta"><b>{rfq.rfq_number}</b><span>{S[rfq.status]}</span><span>{new Date(rfq.created_at||Date.now()).toLocaleDateString()}</span></div>
@@ -163,6 +195,7 @@ export default function RFQCenter({user,profile,isStaff=false}){
   </div>
   {err&&<div className="biz-alert error">{err}</div>}{msg&&<div className="biz-alert success">{msg}</div>}
   {!locked&&<div className="biz-rfq-actions"><button className="biz-btn secondary" disabled={busy} onClick={()=>save(false)}><Save size={15}/> Save draft</button><button className="biz-btn secondary" disabled={busy} onClick={()=>P(true)}><Eye size={15}/> Preview</button><button className="biz-btn primary" disabled={busy} onClick={()=>save(true)}><Send size={15}/> Send for review to Biz3X team</button></div>}
+  {isStaff&&quoteOpen&&<div className="biz-rfq-preview-backdrop"><section className="biz-rfq-preview" style={{maxWidth:900,width:"min(900px,94vw)",maxHeight:"90vh",overflowY:"auto"}}><button className="biz-rfq-preview-close" onClick={()=>QUOTE(false)}>Close</button><p className="biz-workspace-eyebrow">QUOTATION BUILDER · {rfq.rfq_number}</p><h2>Create client quotation</h2><p>Customer service selections have been copied from this RFQ. Add your commercial pricing before saving the draft.</p><div className="biz-rfq-grid"><label className="wide">Proposal title<input value={quoteTitle} onChange={e=>QT(e.target.value)}/></label><label>Currency<select value={quoteCurrency} onChange={e=>QC(e.target.value)}><option>USD</option><option>GBP</option><option>INR</option></select></label><label>Valid until<input type="date" value={quoteValid} onChange={e=>QV(e.target.value)}/></label><label className="wide">Proposal summary / commercial scope<textarea value={quoteDescription} onChange={e=>QD(e.target.value)}/></label></div>{quoteLines.map((x,i)=><div className="biz-rfq-item" key={i}><b>{i+1}. {x.service_name}</b><p>{x.category} · {x.description}</p><div className="biz-rfq-grid"><label>Quantity<input type="number" min="0.01" step="0.01" value={x.quantity} onChange={e=>updateQuoteLine(i,"quantity",e.target.value)}/></label><label>Unit<input value={x.unit||""} onChange={e=>updateQuoteLine(i,"unit",e.target.value)}/></label><label>Unit price ({quoteCurrency})<input type="number" min="0" step="0.01" value={x.unit_price} onChange={e=>updateQuoteLine(i,"unit_price",e.target.value)}/></label><label>Line total<strong>{new Intl.NumberFormat("en-US",{style:"currency",currency:quoteCurrency}).format((Number(x.quantity)||0)*(Number(x.unit_price)||0))}</strong></label></div></div>)}<div className="biz-rfq-commercial-note"><b>Quotation total: {new Intl.NumberFormat("en-US",{style:"currency",currency:quoteCurrency}).format(quoteLines.reduce((sum,x)=>sum+(Number(x.quantity)||0)*(Number(x.unit_price)||0),0))}</b><br/>This creates a draft proposal linked to the RFQ. It does not send the quotation or create an invoice.</div><div className="biz-rfq-actions"><button className="biz-btn secondary" onClick={()=>QUOTE(false)}>Cancel</button><button className="biz-btn primary" disabled={quoteBusy} onClick={createQuotation}>{quoteBusy?"Creating…":"Save draft quotation"}</button></div></section></div>}
   {locked&&<div className="biz-rfq-tracking"><div className="biz-rfq-track-head"><div><p className="biz-workspace-eyebrow">REQUEST TRACKING</p><h3>Progress & updates</h3></div><span className="biz-status">{S[rfq.status]||rfq.status}</span></div><div className="biz-rfq-timeline">{history.map(h=><div className="biz-rfq-timeline-item" key={h.id}><i/><div><b>{S[h.new_status]||h.new_status}</b><small>{new Date(h.created_at).toLocaleString()}</small></div></div>)}</div><div className="biz-rfq-conversation"><h3><MessageCircle size={16}/> Conversation with Biz3X</h3>{messages.length===0&&<p className="biz-empty">No messages yet. If you have a question, send it to the Biz3X team here.</p>}{messages.map(m=><article className={m.sender_id===user.id?"biz-rfq-message mine":"biz-rfq-message"} key={m.id}><b>{m.sender_role==="client"?"You":"Biz3X team"}</b><p>{m.message}</p><small>{new Date(m.created_at).toLocaleString()}</small></article>)}<div className="biz-rfq-reply"><textarea value={reply} onChange={e=>REPLY(e.target.value)} placeholder={isStaff?"Write a clarification or update for the customer…":"Reply to the Biz3X team…"} maxLength={10000}/><button className="biz-btn primary" disabled={busy||!reply.trim()} onClick={sendReply}><Send size={14}/> Send message</button></div></div></div>}
   {!isStaff&&rfq.status==="draft"&&<div className="biz-rfq-admin-actions"><p>This is a draft. You can edit it, save it for later, or cancel it.</p><button className="biz-btn secondary" onClick={async()=>{const {data,error}=await supabase.rpc("withdraw_client_rfq",{target_rfq_id:rfq.id});if(error)E(error.message);else if(!data)E("Draft could not be cancelled.");else{R(null);load();}}}><XCircle size={14}/> Cancel draft</button></div>}
   {locked&&rfq.status==="submitted"&&!isStaff&&<div className="biz-rfq-admin-actions"><p>Didn’t receive your confirmation email?</p><button className="biz-btn secondary" onClick={async()=>{B(true);const r=await supabase.functions.invoke("send-rfq-confirmation",{body:{rfq_id:rfq.id}});if(r.error||r.data?.error)E(r.data?.error||r.error.message);else M("Confirmation email sent to "+r.data.recipient+".");B(false);}} disabled={busy}><Send size={14}/> Resend confirmation email</button></div>}
