@@ -37,7 +37,8 @@ export default function RestaurantOperations({ form, update, onSubmit, submitBus
   return (
     <div className="site-shell" style={{background:"#f7f7f1",color:ink}}>
       <style>{`
-        .rest-page{font-family:inherit}.rest-wrap{width:min(1220px,calc(100% - 48px));margin:auto}
+        @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap");
+        .rest-page{font-family:"DM Sans",Arial,sans-serif}.rest-wrap{width:min(1220px,calc(100% - 48px));margin:auto}
         .rest-top{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e2e5dc}
         .rest-brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:${ink};font-weight:800;font-size:22px}
         .rest-mark{display:grid;place-items:center;width:40px;height:40px;background:${ink};color:${lime};border-radius:50%;font-size:18px}
