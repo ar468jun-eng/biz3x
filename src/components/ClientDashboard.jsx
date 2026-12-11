@@ -6,6 +6,8 @@ import NotificationCenter from "./NotificationCenter";
 import ServiceLifecycleDashboard from "./ServiceLifecycleDashboard";
 import BusinessDirectory from "./BusinessDirectory";
 import BillingProfileCenter from "./BillingProfileCenter";
+import ClientSubscriptionSummary from "./ClientSubscriptionSummary";
+import ClientInvoiceCenter from "./ClientInvoiceCenter";
 import { ClipboardList, CalendarClock, ReceiptText } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import "./dashboard.css";
