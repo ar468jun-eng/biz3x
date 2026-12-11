@@ -47,16 +47,17 @@ export default function ServiceLifecycleDashboard({user}){
   return {...a,related,pending,nextDue:pending[0]||null,verified,paidPeriods,remaining,progress};
  }),[agreements,invoices,payments]);
  const recurring=rows.filter(a=>!["completed","cancelled"].includes(a.status));
- const active=recurring.filter(a=>a.status==="active"&&(!a.end_date||a.remaining>=0));
+ const active=recurring.filter(a=>a.status==="active"&&(a.remaining===null||a.remaining>=0));
  const ending=active.filter(a=>a.remaining!==null&&a.remaining<=30);
  const ended=recurring.filter(a=>a.status==="active"&&a.remaining!==null&&a.remaining<0);
  const awaiting=recurring.filter(a=>["sent","accepted"].includes(a.status));
- const mrr=active.filter(a=>a.payment_choice==="monthly").reduce((s,a)=>s+Number(a.monthly_amount||0),0);
+ const mrrByCurrency=active.filter(a=>a.payment_choice==="monthly").reduce((acc,a)=>{const c=a.currency||"USD";acc[c]=(acc[c]||0)+Number(a.monthly_amount||0);return acc;},{});
+ const mrrLabel=Object.entries(mrrByCurrency).map(([c,v])=>money(v,c)).join(" · ")||"—";
  const filtered=rows.filter(a=>{
   const q=search.toLowerCase();
   const matches=!q||[a.title,a.agreement_number,a.client?.business_name,a.client?.full_name,a.client?.email].some(v=>String(v||"").toLowerCase().includes(q));
   const label=statusLabel(a);
-  const state=filter==="all"||(filter==="active"&&a.status==="active"&&a.remaining>=0)||(filter==="ending"&&label==="Ending soon")||(filter==="ended"&&label.startsWith("Ended"))||(filter==="awaiting"&&["sent","accepted"].includes(a.status))||(filter==="completed"&&["completed","cancelled"].includes(a.status));
+  const state=filter==="all"||(filter==="active"&&a.status==="active"&&(a.remaining===null||a.remaining>=0))||(filter==="ending"&&label==="Ending soon")||(filter==="ended"&&label.startsWith("Ended"))||(filter==="awaiting"&&["sent","accepted"].includes(a.status))||(filter==="completed"&&["completed","cancelled"].includes(a.status));
   return matches&&state;
  }).sort((a,b)=>{
   const order=x=>x.status==="active"?(x.remaining??99999):x.status==="accepted"?-2:x.status==="sent"?-1:999999;
@@ -89,7 +90,7 @@ export default function ServiceLifecycleDashboard({user}){
   <div className="biz-panel biz-lifecycle-hero"><div><p className="biz-workspace-eyebrow">OPERATIONS CONTROL</p><h2>Service lifecycle monitor</h2><p>One live view of recurring services, activation dates, contract end dates, billing and renewal attention.</p></div><button className="biz-btn secondary" onClick={load} disabled={busy}><RefreshCw size={14}/> Refresh</button></div>
   {error&&<div className="biz-alert error">{error}</div>}{notice&&<div className="biz-alert success"><CheckCircle2 size={16}/>{notice}</div>}
   <div className="biz-lifecycle-metrics">{metrics.map(m=><article className={"biz-stat-card tone-"+m.tone} key={m.label}><div><span>{m.label}</span><strong>{m.value}</strong><small>{m.detail}</small></div><m.icon size={21}/></article>)}</div>
-  <div className="biz-lifecycle-summary"><div><span>Monthly recurring value</span><strong>{money(mrr,active.find(a=>a.payment_choice==="monthly")?.currency||"USD")}</strong><small>Active monthly agreements only</small></div><div><span>Services tracked</span><strong>{rows.length}</strong><small>Recurring service agreements</small></div><div><span>Next invoice due</span><strong>{date(invoices.filter(i=>!["paid","void"].includes(i.status)&&i.due_at&&i.due_at>=isoToday()).sort((a,b)=>a.due_at.localeCompare(b.due_at))[0]?.due_at)}</strong><small>Across all tracked agreements</small></div></div>
+  <div className="biz-lifecycle-summary"><div><span>Monthly recurring value</span><strong>{mrrLabel}</strong><small>Active monthly agreements only</small></div><div><span>Services tracked</span><strong>{rows.length}</strong><small>Recurring service agreements</small></div><div><span>Next invoice due</span><strong>{date(invoices.filter(i=>!["paid","void"].includes(i.status)&&i.due_at&&i.due_at>=isoToday()).sort((a,b)=>a.due_at.localeCompare(b.due_at))[0]?.due_at)}</strong><small>Across all tracked agreements</small></div></div>
   <section className="biz-panel">
    <div className="biz-panel-heading"><div><h2>Service portfolio</h2><p>Monitor start/end dates and act before a service expires.</p></div><span>{filtered.length} records</span></div>
    <div className="biz-lifecycle-toolbar"><label className="biz-search"><Search size={15}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search client, service or agreement"/></label><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All services</option><option value="active">Active</option><option value="ending">Ending soon</option><option value="ended">Ended · closeout</option><option value="awaiting">Awaiting activation</option><option value="completed">Completed / cancelled</option></select></div>
