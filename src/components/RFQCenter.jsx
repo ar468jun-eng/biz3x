@@ -32,8 +32,8 @@ const compactImage=async file=>{
 };
 const BUCKET="client-rfq-files";
 
-export default function RFQCenter({user,profile,isStaff=false}){
- const [list,L]=useState([]),[rfq,R]=useState(null),[lines,Q]=useState([item()]),[attachments,A]=useState([]),[pendingFiles,PF]=useState([]),[err,E]=useState(""),[msg,M]=useState(""),[busy,B]=useState(false),[filter,F]=useState("all"),[preview,P]=useState(false);
+export default function RFQCenter({user,profile,isStaff=false,openRfqId=null,onOpenRfqHandled}){
+ const [list,L]=useState([]),[unreadByRfq,UBR]=useState({}),[rfq,R]=useState(null),[lines,Q]=useState([item()]),[attachments,A]=useState([]),[pendingFiles,PF]=useState([]),[err,E]=useState(""),[msg,M]=useState(""),[busy,B]=useState(false),[filter,F]=useState("all"),[preview,P]=useState(false);
  const [contactCountry,CC]=useState(""),[contactPhone,CP]=useState(""),[messages,MSG]=useState([]),[history,HIST]=useState([]),[reply,REPLY]=useState("");
  const [quoteOpen,QUOTE]=useState(false),[quoteTitle,QT]=useState(""),[quoteDescription,QD]=useState(""),[quoteCurrency,QC]=useState("USD"),[quoteValid,QV]=useState(""),[quoteLines,QL]=useState([]),[quoteBusy,QB]=useState(false);
  const [linkedProposal,LP]=useState(null),[quoteDuration,QDuration]=useState(3),[quotePayment,QP]=useState(""),[quotePaymentUrl,QPU]=useState("");
@@ -41,6 +41,8 @@ export default function RFQCenter({user,profile,isStaff=false}){
   B(true);E("");
   const {data,error}=await supabase.from("client_rfqs").select("*,client:profiles!client_rfqs_client_id_fkey(full_name,business_name,email)").order("created_at",{ascending:false});
   if(error)E(error.message);else L(data||[]);
+  const notices=await supabase.from("rfq_notifications").select("rfq_id").eq("recipient_id",user.id).is("read_at",null);
+  if(notices.error)E(notices.error.message);else UBR((notices.data||[]).reduce((counts,row)=>({...counts,[row.rfq_id]:(counts[row.rfq_id]||0)+1}),{}));
   B(false);
  };
  useEffect(()=>{load();},[]);
@@ -50,7 +52,9 @@ export default function RFQCenter({user,profile,isStaff=false}){
  };
  const newRFQ=()=>{CC("");CP(profile.phone||"");R({rfq_number:makeNumber(),project_name:"",project_description:"",delivery_location:"",expected_delivery_date:"",additional_requirements:"",status:"draft"});Q([item()]);A([]);PF([]);P(false);E("");M("");};
  const open=async x=>{
-  R(x);CC(x.contact_country||"");CP(x.contact_phone||profile.phone||"");P(false);PF([]);
+  R(x);
+  const readResult=await supabase.from("rfq_notifications").update({read_at:new Date().toISOString()}).eq("rfq_id",x.id).eq("recipient_id",user.id).is("read_at",null);
+  if(readResult.error)E(readResult.error.message);else UBR(current=>{const next={...current};delete next[x.id];return next;});CC(x.contact_country||"");CP(x.contact_phone||profile.phone||"");P(false);PF([]);
   const {data,error}=await supabase.from("client_rfq_items").select("*").eq("rfq_id",x.id).order("sort_order");
   if(error)E(error.message);
   Q(data?.length?data.map(a=>({...a,quantity:String(a.quantity)})):[item()]);
@@ -60,6 +64,7 @@ export default function RFQCenter({user,profile,isStaff=false}){
   if(thread.error)E(thread.error.message);else MSG(thread.data||[]);
   if(timeline.error)E(timeline.error.message);else HIST(timeline.data||[]);
  };
+ useEffect(()=>{if(!openRfqId||!list.length)return;const target=list.find(row=>row.id===openRfqId);if(target){open(target);onOpenRfqHandled?.();}},[openRfqId,list]);
  const refreshMessages=async(id=rfq?.id)=>{
   if(!id)return;
   const {data,error}=await supabase.from("client_rfq_messages").select("*").eq("rfq_id",id).order("created_at");
@@ -145,7 +150,7 @@ export default function RFQCenter({user,profile,isStaff=false}){
   <div className="biz-rfq-toolbar"><span>{list.filter(x=>filter==="all"||x.status===filter).length} of {list.length} RFQs</span><select value={filter} onChange={e=>F(e.target.value)}><option value="all">All statuses</option>{Object.entries(S).map(([k,v])=><option value={k} key={k}>{v}</option>)}</select><button className="biz-btn secondary" onClick={load} disabled={busy}>Refresh</button></div>
   <div className="biz-table-wrap biz-rfq-table-wrap"><table className="biz-data-table"><thead><tr><th>RFQ reference</th><th>Project / request</th><th>{isStaff?"Client":"Submitted"}</th><th>Status</th><th>Actions</th></tr></thead><tbody>
   {list.filter(x=>filter==="all"||x.status===filter).map(x=><tr key={x.id}>
-   <td><strong>{x.rfq_number}</strong><small>{x.submitted_at?new Date(x.submitted_at).toLocaleDateString():new Date(x.created_at).toLocaleDateString()}</small></td>
+   <td><strong>{x.rfq_number}</strong><small>{x.submitted_at?new Date(x.submitted_at).toLocaleDateString():new Date(x.created_at).toLocaleDateString()}</small>{unreadByRfq[x.id]>0&&<span className="biz-rfq-unread">New · {unreadByRfq[x.id]} unread</span>}</td>
    <td><strong>{x.project_name||"Untitled request"}</strong><small>{x.project_description||x.additional_requirements||"Service requirements submitted to Biz3X"}</small></td>
    <td>{isStaff?(x.client?.business_name||x.client?.full_name||x.client?.email||"Client"):new Date(x.created_at).toLocaleDateString()}</td>
    <td><span className="biz-status">{S[x.status]||x.status}</span></td>
