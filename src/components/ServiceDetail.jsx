@@ -92,6 +92,31 @@ const details = {
     ],
     fit: "Independent online stores, marketplace sellers and multi-channel retailers that need reliable administrative capacity as their product range or order volume grows.",
     boundary: "The client retains ownership and control of store and marketplace accounts, pricing decisions, refunds, payment processing, customer-data permissions and fulfilment approvals. Biz3X performs only the tasks and system actions explicitly authorized in the agreed scope; inventory accuracy depends on the source data and integrations provided."
+  },
+  "08": {
+    image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=2000&q=88",
+    imageAlt: "Online marketplace and digital storefront operations displayed on a laptop",
+    intro: "Keep your products, menus, services and business listings accurate across the online platforms where customers discover, order and book.",
+    overview: "Biz3X provides remote operational support for businesses selling or accepting bookings through third-party platforms. We maintain the information customers see—product and menu listings, descriptions, images, categories, prices, availability, store details and agreed order or booking administration. We work within client-authorized merchant access, platform permissions and documented approval workflows.",
+    deliverables: [
+      "Food delivery menu maintenance, item descriptions, modifiers, images and availability updates",
+      "Marketplace product listing creation, SKU attributes, catalog cleanup and listing quality checks",
+      "Approved price, promotion, inventory and product availability updates",
+      "Online store product, collection, category and content maintenance",
+      "Grocery and local delivery catalog updates and store information maintenance",
+      "Booking profile, service listing, operating hours and appointment information updates",
+      "Order queue, exception, return and booking administration using client-approved procedures",
+      "Cross-platform consistency checks, change logs and weekly or monthly activity reports"
+    ],
+    fit: "Restaurants, grocery retailers, independent retailers, marketplace sellers, online stores, salons, wellness businesses and other service providers that rely on third-party digital platforms.",
+    boundary: "The client retains ownership and control of all platform accounts, pricing decisions, refunds, payouts, customer-data permissions and business approvals. Biz3X acts only through authorized staff access and permitted platform tools or integrations. Some marketplaces require seller approval or invitation; POS-connected menus may need changes made through the POS. Platform availability, permissions and features vary by provider and region. Postmates is treated as a legacy Uber Eats-related workflow where applicable, not as a separate currently operating marketplace.",
+    platformGroups: [
+      { title: "Food delivery & restaurant marketplaces", description: "Menu, modifier, photo, price, availability and store-hour maintenance for restaurant merchants.", image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=85", imageAlt: "Restaurant dining room prepared for online food orders", platforms: ["DoorDash", "Uber Eats", "Grubhub", "Postmates legacy support"] },
+      { title: "E-commerce marketplaces", description: "Product listings, catalog attributes, SKU data, approved price and stock updates.", image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=85", imageAlt: "E-commerce order and product management workspace", platforms: ["Amazon Seller Central", "Walmart Marketplace", "eBay", "Etsy", "Target Plus", "Faire"] },
+      { title: "Online store platforms", description: "Storefront catalog, collections, product content, promotions and routine store administration.", image: "https://images.unsplash.com/photo-1556741979-3b7e2e5c6f4d?auto=format&fit=crop&w=1200&q=85", imageAlt: "Online retail product packing and fulfillment workspace", platforms: ["Shopify", "WooCommerce", "BigCommerce", "Squarespace Commerce"] },
+      { title: "Grocery & local delivery", description: "Grocery product catalogs, store information, availability and local delivery listings.", image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=85", imageAlt: "Fresh grocery produce displayed in a store", platforms: ["Instacart", "Shipt", "Uber Direct", "Gopuff"] },
+      { title: "Reservations, appointments & services", description: "Business profiles, service menus, booking information, hours and appointment details.", image: "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1200&q=85", imageAlt: "Service business team coordinating customer appointments", platforms: ["OpenTable", "Resy", "Mindbody", "Fresha"] }
+    ]
   }
 };
 
@@ -124,6 +149,16 @@ export default function ServiceDetail({ service, onBack, form, update, onSubmit,
           <article className="service-detail-overview"><div className="eyebrow"><span className="eyebrow-line"/> HOW WE CAN HELP</div><h2>Practical support.<br/><span>Built around your workflow.</span></h2><p>{detail.overview}</p><div className="service-fit"><b>Who this is for</b><p>{detail.fit}</p></div></article>
           <article className="service-deliverables"><div className="eyebrow"><span className="eyebrow-line"/> TYPICAL SCOPE</div><h3>What we can take care of</h3><ul>{detail.deliverables.map(item => <li key={item}><CheckCircle2 size={17}/>{item}</li>)}</ul><div className="service-boundary"><ShieldCheck size={18}/><p>{detail.boundary}</p></div></article>
         </section>
+
+        {service.number === "08" && <section className="platform-coverage section-wrap">
+          <div className="eyebrow"><span className="eyebrow-line"/> PLATFORMS WE CAN SUPPORT</div>
+          <div className="platform-coverage-heading"><h2>One operations partner.<br/><span>Multiple online platforms.</span></h2><p>Support is scoped around the platforms your business already uses. We confirm account eligibility, permissions and available workflows before work begins.</p></div>
+          <div className="platform-group-grid">{detail.platformGroups.map((group) => <article className="platform-group-card" key={group.title}>
+            <img src={group.image} alt={group.imageAlt} loading="lazy" decoding="async"/>
+            <div className="platform-group-copy"><h3>{group.title}</h3><p>{group.description}</p><div className="platform-brand-list">{group.platforms.map((platform) => <span key={platform}>{platform}</span>)}</div></div>
+          </article>)}</div>
+          <p className="platform-availability-note">Platform names are shown to describe the types of systems we may support. Biz3X is an independent service provider and is not affiliated with or endorsed by these platforms. Support depends on client authorization, platform terms, account eligibility, regional availability and any required POS or marketplace integrations. Postmates is listed for legacy transition support only.</p>
+        </section>}
 
         <section className="service-custom-band"><div className="section-wrap service-custom-inner"><div><div className="eyebrow"><span className="eyebrow-line"/> NOT A ONE-SIZE-FITS-ALL PACKAGE</div><h2>Need something a little<br/><span>different?</span></h2><p>We do custom services too. Combine tasks, request a dedicated workflow or tell us about a challenge that doesn't fit neatly into a service list. We'll review your requirements and propose a scope that makes sense.</p></div><div className="custom-points"><div><CheckCircle2/><span><b>Choose only what you need</b><small>Start small or combine multiple services.</small></span></div><div><CheckCircle2/><span><b>Scope around your process</b><small>We discuss tools, volume, timelines and outcomes.</small></span></div><div><CheckCircle2/><span><b>Clear quotation before work</b><small>Deliverables, assumptions and pricing are agreed first.</small></span></div></div></div></section>
 
