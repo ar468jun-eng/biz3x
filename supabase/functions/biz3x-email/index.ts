@@ -74,6 +74,42 @@ Deno.serve(async(req)=>{
   const {data:staff}=await admin.from("profiles").select("id,email,full_name,role,account_status").eq("id",user.id).maybeSingle();
   if(!staff||!["owner","admin","sales"].includes(staff.role)||staff.account_status!=="active")return reply({error:"Active Biz3X staff access is required."},403);
   let body:any;try{body=await req.json();}catch{return reply({error:"Invalid JSON body."},400);}
+  if(body.action==="test"||body.action==="send"){
+    const [{data:settings},{data:smtpPassword}]=await Promise.all([
+      admin.from("email_settings").select("smtp_host,smtp_port,smtp_secure,smtp_username,from_email,from_name,reply_to,is_enabled,signature,smtp_secret_id").eq("user_id",user.id).maybeSingle(),
+      admin.rpc("get_biz3x_smtp_secret",{target_user_id:user.id})
+    ]);
+    if(!settings||!settings.is_enabled||!settings.smtp_secret_id||typeof smtpPassword!=="string"||!smtpPassword)return reply({error:"Configure and enable your SMTP account in Email Centre before sending email."},409);
+    const recipient=body.action==="test"?user.email:body.to;
+    const subject=body.action==="test"?"Biz3X SMTP connection test":body.subject;
+    const message=body.action==="test"?"Your Biz3X admin email account is configured correctly. This is a test message.":body.message;
+    const emailType=body.action==="test"?"smtp_test":(typeof body.email_type==="string"?body.email_type.slice(0,60):"manual");
+    if(!validEmail(recipient))return reply({error:"Enter a valid recipient email address."},400);
+    if(typeof subject!=="string"||!subject.trim()||subject.length>180)return reply({error:"Subject is required and must be under 180 characters."},400);
+    if(typeof message!=="string"||!message.trim()||message.length>20000)return reply({error:"Message is required and must be under 20,000 characters."},400);
+    const key=typeof body.idempotency_key==="string"?body.idempotency_key.slice(0,120):crypto.randomUUID();
+    const {data:existing}=await admin.from("email_delivery_logs").select("id,status,provider_message_id").eq("idempotency_key",key).maybeSingle();
+    if(existing?.status==="sent")return reply({ok:true,duplicate:true,message_id:existing.provider_message_id});
+    const payload={recipient_email:recipient,subject:subject.trim(),body_text:String(message).trim(),email_type:emailType,status:"queued",sent_by:user.id,sender_user_id:user.id,sender_email:settings.from_email,reply_to:settings.reply_to||settings.from_email,attempt_count:1,idempotency_key:key,error_message:null};
+    let logId=existing?.id||null;
+    if(logId){await admin.from("email_delivery_logs").update(payload).eq("id",logId);}
+    else{const {data:row,error}=await admin.from("email_delivery_logs").insert(payload).select("id").single();if(error)return reply({error:"Could not create email delivery log."},500);logId=row.id;}
+    let transporter:any=null;
+    try{
+      transporter=nodemailer.createTransport({host:settings.smtp_host,port:Number(settings.smtp_port),secure:Boolean(settings.smtp_secure),requireTLS:!settings.smtp_secure&&Number(settings.smtp_port)===587,auth:{user:settings.smtp_username,pass:smtpPassword},connectionTimeout:15000,greetingTimeout:10000,socketTimeout:20000});
+      await transporter.verify();
+      const signature=typeof settings.signature==="string"&&settings.signature.trim()?"\\n\\n"+settings.signature.trim():"";
+      const textBody=String(message).trim()+signature;
+      const html="<div style=\\"font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.6\\">"+String(message).trim().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+"</div><hr><small>Biz3X · Business Growth. Simplified.</small>";
+      const info=await transporter.sendMail({from:{name:settings.from_name||"Biz3X",address:settings.from_email},to:recipient,replyTo:settings.reply_to||settings.from_email,subject:subject.trim(),text:textBody,html});
+      await admin.from("email_delivery_logs").update({status:"sent",provider_message_id:info.messageId||null,sent_at:new Date().toISOString(),error_message:null}).eq("id",logId);
+      return reply({ok:true,message_id:info.messageId||null,recipient});
+    }catch(error){
+      const detail=error instanceof Error?error.message.slice(0,1000):"SMTP delivery failed";
+      await admin.from("email_delivery_logs").update({status:"failed",error_message:detail}).eq("id",logId);
+      return reply({error:detail,log_id:logId},502);
+    }finally{try{transporter?.close();}catch{}}
+  }
   if(body.action!=="send_document"||!["agreement","invoice"].includes(body.document_type)||typeof body.document_id!=="string")return reply({error:"A valid agreement or invoice reference is required."},400);
   const kind=body.document_type as "agreement"|"invoice";
   const [{data:settings},{data:smtpPassword}]=await Promise.all([
