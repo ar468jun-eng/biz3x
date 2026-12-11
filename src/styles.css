@@ -924,3 +924,33 @@ section[id]{scroll-margin-top:96px}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Mobile hero containment: keep the floating visual artwork inside its own section. */
+@media (max-width: 760px) {
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+  }
+  .hero-visual {
+    position: relative;
+    z-index: 0;
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-inline: 0;
+    overflow: clip;
+    contain: paint;
+  }
+  .hero-visual .visual-card,
+  .hero-visual .floating-chip,
+  .hero-visual .visual-orbit,
+  .hero-visual .visual-glow,
+  .hero-visual .visual-cross {
+    max-width: 100%;
+  }
+  .hero-bottom-note { z-index: 1; }
+  .trust-strip, #services { position: relative; z-index: 1; }
+}
