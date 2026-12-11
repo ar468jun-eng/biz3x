@@ -332,3 +332,58 @@
 @media(max-width:760px){.biz-page-top-actions{gap:8px}.biz-page-top-actions>.biz-btn{padding:9px 10px}.biz-notification-popover{position:fixed;top:76px;right:12px}}
 
 .biz-workspace-actions .biz-notification-trigger{width:42px;height:42px;padding:0;justify-content:center;border:1px solid #e4e5ed;background:#fff;color:#55586d}
+
+
+/* Service lifecycle operations monitor */
+.biz-lifecycle{display:grid;gap:16px}
+.biz-lifecycle-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;background:linear-gradient(120deg,#fff 0%,#f5fbf8 100%)}
+.biz-lifecycle-hero h2{font-size:21px;margin:0 0 7px;letter-spacing:-.5px}
+.biz-lifecycle-hero p:not(.biz-workspace-eyebrow){margin:0;color:#77798b;font-size:12px;line-height:1.5}
+.biz-lifecycle-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.biz-lifecycle-metrics .biz-stat-card{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0}
+.biz-lifecycle-metrics .biz-stat-card>div{display:grid;gap:8px;min-width:0}
+.biz-lifecycle-metrics .biz-stat-card strong{font-size:29px}
+.biz-lifecycle-metrics .biz-stat-card small{font-size:10px;color:#888a99;line-height:1.4}
+.biz-lifecycle-metrics .biz-stat-card svg{flex:none;color:#87918c}
+.biz-lifecycle-metrics .tone-active{border-top:3px solid #3a9b78}
+.biz-lifecycle-metrics .tone-warning{border-top:3px solid #d59b3c}
+.biz-lifecycle-metrics .tone-danger{border-top:3px solid #d66c6c}
+.biz-lifecycle-metrics .tone-pending{border-top:3px solid #7892bf}
+.biz-lifecycle-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.biz-lifecycle-summary>div{background:#102f2b;color:#fff;border-radius:13px;padding:17px;display:grid;gap:7px}
+.biz-lifecycle-summary span{font-size:10px;color:#b6cbc4;font-weight:700}
+.biz-lifecycle-summary strong{font-size:21px;letter-spacing:-.5px}
+.biz-lifecycle-summary small{font-size:10px;color:#b6cbc4}
+.biz-lifecycle-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.biz-lifecycle-toolbar select{border:1px solid #e4e5ed;border-radius:9px;background:#fff;padding:10px 12px;font:inherit;font-size:11px;color:#55586d}
+.biz-lifecycle-toolbar .biz-search{max-width:430px}
+.biz-lifecycle-list{display:grid;gap:11px}
+.biz-lifecycle-card{border:1px solid #e9eaf1;border-radius:13px;padding:17px;background:#fff}
+.biz-lifecycle-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}
+.biz-lifecycle-ref{font-size:9px;letter-spacing:.8px;font-weight:900;color:#8b8e9d}
+.biz-lifecycle-card h3{font-size:16px;margin:5px 0}
+.biz-lifecycle-card-head p{font-size:11px;color:#77798b;margin:0}
+.biz-lifecycle-pill{display:inline-flex;align-items:center;border-radius:30px;padding:7px 10px;font-size:9px;font-weight:900;white-space:nowrap}
+.biz-lifecycle-pill.active{background:#e8f8f2;color:#147b63}
+.biz-lifecycle-pill.warning{background:#fff5e5;color:#a16b1c}
+.biz-lifecycle-pill.danger{background:#fff0f0;color:#a44b4b}
+.biz-lifecycle-pill.pending{background:#edf3ff;color:#45649a}
+.biz-lifecycle-pill.neutral{background:#f1f1f5;color:#696b7b}
+.biz-lifecycle-dates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:17px;padding:14px 0;border-top:1px solid #f0f0f4;border-bottom:1px solid #f0f0f4}
+.biz-lifecycle-dates>div{display:grid;gap:5px;min-width:0}
+.biz-lifecycle-dates span,.biz-lifecycle-progress span{font-size:9px;letter-spacing:.5px;text-transform:uppercase;color:#9294a4;font-weight:800}
+.biz-lifecycle-dates strong{font-size:12px;color:#303247}
+.biz-lifecycle-dates small{font-size:10px;color:#85879a;line-height:1.4}
+.biz-lifecycle-progress{margin-top:13px}
+.biz-lifecycle-progress>div:first-child{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.biz-lifecycle-progress strong{font-size:10px;color:#55586d}
+.biz-lifecycle-progress-track{height:7px;border-radius:10px;background:#eef0f2;overflow:hidden}
+.biz-lifecycle-progress-track i{height:100%;display:block;background:#8acb9c;border-radius:10px}
+.biz-lifecycle-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:13px}
+.biz-lifecycle-actions details{position:relative}
+.biz-lifecycle-actions summary{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:10px;font-weight:800;color:#5d6471;list-style:none;padding:8px 10px;border:1px solid #e5e7eb;border-radius:8px}
+.biz-lifecycle-date-edit{display:flex;align-items:flex-end;gap:9px;flex-wrap:wrap;padding:12px;margin-top:7px;background:#f8faf9;border:1px solid #e9eeeb;border-radius:10px}
+.biz-lifecycle-date-edit label{display:grid;gap:5px;font-size:10px;color:#77798b;font-weight:700}
+.biz-lifecycle-date-edit input{border:1px solid #dfe4e1;border-radius:7px;padding:8px;font:inherit;font-size:11px;color:#303247}
+@media(max-width:900px){.biz-lifecycle-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.biz-lifecycle-dates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.biz-lifecycle-summary{grid-template-columns:1fr}.biz-lifecycle-toolbar,.biz-lifecycle-hero{align-items:stretch;flex-direction:column}.biz-lifecycle-toolbar .biz-search{max-width:none;width:auto}.biz-lifecycle-card-head{flex-direction:column}.biz-lifecycle-dates{gap:15px}}
