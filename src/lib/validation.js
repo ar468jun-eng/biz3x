@@ -1,3 +1,4 @@
+import { countries } from "../data/countries.js";
 export function validatePasswordReset(password, confirmation) {
   if (typeof password !== "string" || password.length < 8) return "Your new password must contain at least 8 characters.";
   if (password !== confirmation) return "The passwords do not match. Please check both fields.";
