@@ -2037,3 +2037,35 @@ h2,h3,h4,h5,h6{font-weight:700}
   .b3x-admin-post button,
   .b3x-admin-editor-title button { min-width: 44px; }
 }
+
+/* Keep the mobile first paint visually settled; retain static artwork and desktop motion. */
+@media (max-width: 700px) {
+  .announcement:after,
+  .brand-mark:after,
+  .hero-copy,
+  .hero-visual,
+  .hero h1 span,
+  .visual-glow,
+  .visual-orbit,
+  .card-main,
+  .floating-chip,
+  .visual-cross,
+  .about-art-ring,
+  .about-art-core,
+  .about-sticker,
+  .service-explorer-marquee,
+  .site-shell .hero-copy .eyebrow,
+  .site-shell .hero-copy h1,
+  .site-shell .hero-copy .hero-lede,
+  .site-shell .section-heading h2,
+  .site-shell .category-heading h3,
+  .site-shell .about-copy h2,
+  .site-shell .insights-inner h2,
+  .site-shell .contact-copy h2,
+  .site-shell .service-detail-title-row h1,
+  .site-shell .eyebrow-line,
+  .site-shell .hero-copy h1 span,
+  .site-shell .section-heading h2 span {
+    animation: none !important;
+  }
+}
