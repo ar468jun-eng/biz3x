@@ -1,0 +1,145 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import nodemailer from "npm:nodemailer@6.10.1";
+import { PDFDocument, StandardFonts, rgb } from "npm:pdf-lib@1.17.1";
+
+const cors = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json"};
+const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:cors});
+const validEmail=(v:unknown):v is string=>typeof v==="string"&&v.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+const safe=(v:unknown)=>String(v??"—").replace(/[^\x20-\x7E]/g," ");
+const date=(v:unknown)=>v?new Date(String(v).slice(0,10)+"T00:00:00").toLocaleDateString("en-US"):"—";
+const money=(v:unknown,c:string)=>{try{return new Intl.NumberFormat("en-US",{style:"currency",currency:c||"USD"}).format(Number(v||0));}catch{return (c||"USD")+" "+Number(v||0).toFixed(2);}};
+
+async function makePdf(kind:"agreement"|"invoice", doc:any, client:any, agreement:any|null) {
+  const pdf=await PDFDocument.create();
+  const pageSize=[595.28,841.89] as [number,number];
+  const regular=await pdf.embedFont(StandardFonts.Helvetica),bold=await pdf.embedFont(StandardFonts.HelveticaBold);
+  let page=pdf.addPage(pageSize),y=790;
+  const left=48,right=547;
+  const draw=(value:unknown,size=10,strong=false)=>{
+    const text=safe(value),font=strong?bold:regular;
+    const words=text.split(/\s+/);let line="";
+    for(const word of words){
+      const next=line?line+" "+word:word;
+      if(font.widthOfTextAtSize(next,size)>right-left){
+        if(y<55){page=pdf.addPage(pageSize);y=790;}
+        page.drawText(line,{x:left,y,size,font,color:rgb(.13,.22,.19)});y-=size+6;line=word;
+      }else line=next;
+    }
+    if(line){if(y<55){page=pdf.addPage(pageSize);y=790;}page.drawText(line,{x:left,y,size,font,color:rgb(.13,.22,.19)});y-=size+7;}
+  };
+  page.drawText("Biz",{x:left,y,size:26,font:bold,color:rgb(.08,.20,.17)});
+  page.drawText("3X",{x:left+38,y,size:26,font:bold,color:rgb(.45,.61,.24)});
+  page.drawText(kind==="invoice"?"INVOICE":"SERVICE AGREEMENT",{x:350,y:y+8,size:12,font:bold,color:rgb(.08,.20,.17)});
+  y-=30;page.drawText("BUSINESS GROWTH. SIMPLIFIED.",{x:left,y,size:7,font:regular,color:rgb(.4,.48,.43)});y-=22;
+  page.drawLine({start:{x:left,y},end:{x:right,y},thickness:2,color:rgb(.53,.69,.31)});y-=28;
+  if(kind==="agreement"){
+    draw(doc.agreement_number,12,true);draw("Agreement status: "+doc.status);draw("Date created: "+date(doc.created_at));
+    draw("Client: "+(client.business_name||client.full_name||"Client"));draw("Client email: "+client.email);
+    draw("Service: "+doc.title,11,true);draw("Scope of work: "+(doc.scope_of_work||"As defined in the accepted quotation."));
+    draw("Term: "+doc.duration_months+" months");draw("Monthly fee: "+money(doc.monthly_amount,doc.currency));
+    draw("Payment option: "+(doc.payment_choice==="full_advance"?"Full advance":"Monthly payments"));
+    draw("Payment terms: "+(doc.payment_instructions||"As shown on the invoice issued by Biz3X."));
+    draw("Payment link: "+(doc.payment_url||"See the client dashboard for payment instructions."));
+    draw("Start date: "+date(doc.start_date));draw("End date: "+date(doc.end_date));
+    draw("Acceptance: Please review and accept this agreement through your secure Biz3X client dashboard. This agreement becomes active according to the payment and activation terms displayed in the dashboard.");
+    draw("Questions: Reply to this email to contact Biz3X.");
+  } else {
+    draw(doc.invoice_number,12,true);draw("Invoice date: "+date(doc.issued_at));draw("Due date: "+date(doc.due_at));
+    draw("Bill to: "+(client.business_name||client.full_name||"Client"));draw("Email: "+client.email);
+    draw("Description: "+doc.description,11,true);draw("Amount due: "+money(doc.amount,doc.currency),14,true);
+    draw("Status: "+doc.status);if(doc.billing_period_start||doc.billing_period_end)draw("Billing period: "+date(doc.billing_period_start)+" – "+date(doc.billing_period_end));
+    if(agreement)draw("Service agreement: "+agreement.agreement_number+" ("+agreement.duration_months+" months)");
+    draw("Payment method: "+(doc.payment_method||"As agreed"));
+    draw("Payment instructions: "+(doc.wise_payment_instructions||agreement?.payment_instructions||"Please use the payment link or contact Biz3X."));
+    draw("Payment link: "+(doc.wise_payment_url||agreement?.payment_url||"Open your secure client dashboard to submit payment details."));
+    draw("Please submit your payment reference in the Biz3X client dashboard. Payments are verified manually.");
+  }
+  for(const p of pdf.getPages()){p.drawText("Biz3X · "+(kind==="invoice"?doc.invoice_number:doc.agreement_number),{x:left,y:25,size:7,font:regular,color:rgb(.48,.54,.49)});}
+  return await pdf.save({useObjectStreams:true,addDefaultPage:false});
+}
+
+Deno.serve(async(req)=>{
+  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
+  if(req.method!=="POST")return reply({error:"Method not allowed"},405);
+  const url=Deno.env.get("SUPABASE_URL"),anon=Deno.env.get("SUPABASE_ANON_KEY"),serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if(!url||!anon||!serviceKey)return reply({error:"Email service is not configured."},503);
+  const authHeader=req.headers.get("Authorization")||"";
+  if(!authHeader.startsWith("Bearer "))return reply({error:"Authentication required."},401);
+  const userClient=createClient(url,anon,{global:{headers:{Authorization:authHeader}},auth:{persistSession:false,autoRefreshToken:false}});
+  const {data:authData,error:authError}=await userClient.auth.getUser();
+  if(authError||!authData.user)return reply({error:"Invalid session."},401);
+  const user=authData.user;
+  const admin=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
+  const {data:staff}=await admin.from("profiles").select("id,email,full_name,role,account_status").eq("id",user.id).maybeSingle();
+  if(!staff||!["owner","admin","sales"].includes(staff.role)||staff.account_status!=="active")return reply({error:"Active Biz3X staff access is required."},403);
+  let body:any;try{body=await req.json();}catch{return reply({error:"Invalid JSON body."},400);}
+  if(body.action!=="send_document"||!["agreement","invoice"].includes(body.document_type)||typeof body.document_id!=="string")return reply({error:"A valid agreement or invoice reference is required."},400);
+  const kind=body.document_type as "agreement"|"invoice";
+  const [{data:settings},{data:smtpPassword}]=await Promise.all([
+    admin.from("email_settings").select("smtp_host,smtp_port,smtp_secure,smtp_username,from_email,from_name,reply_to,is_enabled,signature,smtp_secret_id").eq("user_id",user.id).maybeSingle(),
+    admin.rpc("get_biz3x_smtp_secret",{target_user_id:user.id})
+  ]);
+  if(!settings||!settings.is_enabled||!settings.smtp_secret_id||typeof smtpPassword!=="string"||!smtpPassword)return reply({error:"Configure and enable your SMTP account in Email Centre before sending documents."},409);
+  if(!settings.smtp_host||!settings.smtp_username||!validEmail(settings.from_email))return reply({error:"SMTP settings are incomplete."},409);
+
+  let doc:any,agreement:any|null=null;
+  if(kind==="agreement"){
+    const {data,error}=await admin.from("service_agreements").select("*").eq("id",body.document_id).maybeSingle();
+    if(error||!data)return reply({error:"Service agreement not found."},404);
+    doc=data;
+    if(!["sent","accepted","active"].includes(doc.status))return reply({error:"Only sent or accepted agreements can be emailed."},409);
+  }else{
+    const {data,error}=await admin.from("invoices").select("*").eq("id",body.document_id).maybeSingle();
+    if(error||!data)return reply({error:"Invoice not found."},404);
+    doc=data;
+    if(doc.agreement_id){const {data:a}=await admin.from("service_agreements").select("*").eq("id",doc.agreement_id).maybeSingle();agreement=a||null;}
+    if(["draft","void"].includes(doc.status))return reply({error:"Only issued invoices can be emailed."},409);
+  }
+  const {data:client}=await admin.from("profiles").select("id,email,full_name,business_name").eq("id",doc.client_id).maybeSingle();
+  const {data:authClient}=await admin.auth.admin.getUserById(doc.client_id);
+  const recipient=validEmail(authClient?.user?.email)?authClient.user.email:client?.email;
+  if(!client||!validEmail(recipient))return reply({error:"The client account does not have a valid registered email address."},409);
+  const {data:ownerProfile}=await admin.from("profiles").select("email").eq("role","owner").eq("account_status","active").limit(1).maybeSingle();
+  const ownerCopy=validEmail(ownerProfile?.email)?ownerProfile.email:(staff.role==="owner"&&validEmail(staff.email)?staff.email:null);
+  const idempotencyKey="document:"+kind+":"+doc.id;
+  const {data:existing}=await admin.from("email_delivery_logs").select("id,status").eq("idempotency_key",idempotencyKey).maybeSingle();
+  if(existing?.status==="sent")return reply({ok:true,duplicate:true,recipient});
+  const docNo=kind==="invoice"?doc.invoice_number:doc.agreement_number;
+  const subject=kind==="invoice"?"Biz3X invoice "+docNo+" is ready":"Biz3X service agreement "+docNo+" for review";
+  const origin=(Deno.env.get("BIZ3X_APP_URL")||"https://biz3x.pages.dev").replace(/\/$/,"");
+  const dashboardUrl=origin+"/#client-proposals";
+  const pdf=await makePdf(kind,doc,client,agreement);
+  const folder=kind==="invoice"?"invoices":"agreements";
+  const storagePath=doc.client_id+"/service-documents/"+folder+"/"+docNo+".pdf";
+  const {error:uploadError}=await admin.storage.from("client-rfq-files").upload(storagePath,pdf,{upsert:true,contentType:"application/pdf",cacheControl:"3600"});
+  if(uploadError)return reply({error:"Could not securely store the PDF: "+uploadError.message},500);
+  const {data:signed,error:signedError}=await admin.storage.from("client-rfq-files").createSignedUrl(storagePath,60*60*24*14);
+  if(signedError||!signed?.signedUrl)return reply({error:"Could not create the secure document link."},500);
+  const amount=kind==="invoice"?money(doc.amount,doc.currency):money(doc.monthly_amount,doc.currency)+"/month";
+  const textBody=kind==="invoice"
+    ? "Hello "+(client.full_name||client.business_name||"there")+",\n\nYour Biz3X invoice "+docNo+" is ready.\nAmount: "+amount+"\nDue date: "+date(doc.due_at)+"\n\nPDF copy: "+signed.signedUrl+"\nClient dashboard: "+dashboardUrl+"\n\nPayment instructions: "+(doc.wise_payment_instructions||agreement?.payment_instructions||"Please use the payment link in your dashboard.")+"\nPayment link: "+(doc.wise_payment_url||agreement?.payment_url||"Open your dashboard to submit payment details.")+"\n\nBiz3X"
+    : "Hello "+(client.full_name||client.business_name||"there")+",\n\nYour Biz3X service agreement "+docNo+" is ready for review.\nService: "+doc.title+"\nTerm: "+doc.duration_months+" months\nFee: "+amount+"\n\nPDF copy: "+signed.signedUrl+"\nReview and accept securely in your client dashboard: "+dashboardUrl+"\n\nBiz3X";
+  const logPayload={recipient_email:recipient,subject,body_text:textBody,email_type:kind==="invoice"?"invoice_document":"service_agreement",status:"queued",sent_by:user.id,sender_user_id:user.id,sender_email:settings.from_email,reply_to:settings.reply_to||settings.from_email,attempt_count:existing?2:1,idempotency_key:idempotencyKey,related_invoice_id:kind==="invoice"?doc.id:null,related_agreement_id:kind==="agreement"?doc.id:(doc.agreement_id||null),attachment_path:storagePath,error_message:null};
+  let logId=existing?.id||null;
+  if(logId){const {error}=await admin.from("email_delivery_logs").update(logPayload).eq("id",logId);if(error)return reply({error:"Could not update the email retry log."},500);}
+  else {const {data:row,error}=await admin.from("email_delivery_logs").insert(logPayload).select("id").single();if(error)return reply({error:"Could not create the email delivery log."},500);logId=row.id;}
+  let transporter:any=null;
+  try{
+    transporter=nodemailer.createTransport({host:settings.smtp_host,port:Number(settings.smtp_port),secure:Boolean(settings.smtp_secure),requireTLS:!settings.smtp_secure&&Number(settings.smtp_port)===587,auth:{user:settings.smtp_username,pass:smtpPassword},connectionTimeout:15000,greetingTimeout:10000,socketTimeout:20000});
+    await transporter.verify();
+    const signature=typeof settings.signature==="string"&&settings.signature.trim()?"\n\n"+settings.signature.trim():"";
+    const html="<div style=\"font-family:Arial,sans-serif;line-height:1.65;color:#17312c\">"+textBody.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>")+signature.replace(/\n/g,"<br>")+"</div><p><a href=\""+signed.signedUrl+"\">Open secure PDF copy</a></p><p><a href=\""+dashboardUrl+"\">Open Biz3X client dashboard</a></p><hr><small>Biz3X · Business Growth. Simplified.</small>";
+    const info=await transporter.sendMail({from:{name:settings.from_name||"Biz3X",address:settings.from_email},to:recipient,cc:ownerCopy&&ownerCopy.toLowerCase()!==recipient.toLowerCase()?ownerCopy:undefined,replyTo:settings.reply_to||settings.from_email,subject,text:textBody+signature,html,attachments:[{filename:docNo+".pdf",content:pdf,contentType:"application/pdf"}]});
+    await admin.from("email_delivery_logs").update({status:"sent",provider_message_id:info.messageId||null,sent_at:new Date().toISOString(),error_message:null}).eq("id",logId);
+    if(kind==="agreement")await admin.from("service_agreements").update({email_sent_at:new Date().toISOString(),email_last_error:null}).eq("id",doc.id);
+    else await admin.from("invoices").update({email_sent_at:new Date().toISOString(),email_last_error:null}).eq("id",doc.id);
+    return reply({ok:true,recipient,owner_copy:ownerCopy,message_id:info.messageId||null,attachment:docNo+".pdf",document_url:signed.signedUrl});
+  }catch(error){
+    const message=error instanceof Error?error.message.slice(0,1000):"SMTP delivery failed";
+    await admin.from("email_delivery_logs").update({status:"failed",error_message:message}).eq("id",logId);
+    if(kind==="agreement")await admin.from("service_agreements").update({email_last_error:message}).eq("id",doc.id);
+    else await admin.from("invoices").update({email_last_error:message}).eq("id",doc.id);
+    return reply({error:message,log_id:logId},502);
+  }finally{try{transporter?.close();}catch{}}
+});
