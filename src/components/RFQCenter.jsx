@@ -65,6 +65,7 @@ export default function RFQCenter({user,profile,isStaff=false,openRfqId=null,onO
  const newRFQ=()=>{CC("");CP(profile.phone||"");R({rfq_number:makeNumber(),project_name:"",project_description:"",delivery_location:"",expected_delivery_date:"",additional_requirements:"",status:"draft"});Q([item()]);A([]);PF([]);P(false);E("");M("");};
  const open=async x=>{
   R(x);
+  const invoiceRows=await supabase.from("invoices").select("*,payments(id,status,reference,proof_path,proof_file_name,amount,created_at)").eq("rfq_id",x.id).order("created_at",{ascending:false});if(invoiceRows.error)E(invoiceRows.error.message);else RFI(invoiceRows.data||[]);
   const readResult=await supabase.from("rfq_notifications").update({read_at:new Date().toISOString()}).eq("rfq_id",x.id).eq("recipient_id",user.id).is("read_at",null);
   if(readResult.error)E(readResult.error.message);else UBR(current=>{const next={...current};delete next[x.id];return next;});CC(x.contact_country||"");CP(x.contact_phone||profile.phone||"");P(false);PF([]);
   const {data,error}=await supabase.from("client_rfq_items").select("*").eq("rfq_id",x.id).order("sort_order");
