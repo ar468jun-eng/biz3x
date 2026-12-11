@@ -756,3 +756,29 @@ h1,h2,h3,h4,h5,h6,
 .contact-form .phone-input-group .country-search-select{width:100%;min-width:0}
 .contact-form .phone-input-group .country-search-select>input{height:43px}
 @media(max-width:380px){.contact-form .phone-input-group{grid-template-columns:1fr}}
+
+
+/* Sticky service explorer: quick switching between service detail pages */
+.service-explorer{position:sticky;top:0;z-index:60;background:rgba(250,250,246,.96);backdrop-filter:blur(14px);border-bottom:1px solid rgba(28,31,25,.10);box-shadow:0 8px 22px rgba(25,28,20,.045)}
+.service-explorer-inner{max-width:1180px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:10px}
+.service-explorer-label{flex:0 0 130px;display:flex;flex-direction:column;gap:3px}
+.service-explorer-label span{font-size:9px;letter-spacing:.13em;font-weight:800;color:#777b70}
+.service-explorer-label small{font-size:10px;color:#85877f}
+.service-explorer-arrow{width:36px;height:36px;flex:0 0 36px;border:1px solid #dfe1d8;border-radius:50%;background:#fff;color:#20231f;display:grid;place-items:center;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.service-explorer-arrow:hover{background:#c8f36b;border-color:#c8f36b;transform:scale(1.04)}
+.service-explorer-track{display:flex;align-items:stretch;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;flex:1;min-width:0;padding:2px 1px}
+.service-explorer-track::-webkit-scrollbar{display:none}
+.service-explorer-card{display:flex;align-items:center;gap:9px;flex:0 0 205px;min-width:0;min-height:48px;padding:7px 10px;border:1px solid #e4e5dd;border-radius:9px;background:#fff;color:#20231f;text-align:left;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+.service-explorer-card:hover{border-color:#b9e85e;transform:translateY(-1px)}
+.service-explorer-card.is-current{background:#eff8dc;border-color:#b8e85c;box-shadow:inset 0 0 0 1px rgba(184,232,92,.25)}
+.service-explorer-icon{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;border-radius:8px;background:#f0edff;color:#7660dc}
+.service-explorer-card-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.service-explorer-card-copy small{font-size:8px;letter-spacing:.1em;color:#777b70;font-weight:800}
+.service-explorer-card-copy b{font-size:10px;line-height:1.25;font-weight:750;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.service-explorer-card>svg{flex:0 0 auto;color:#85877f}
+@media(max-width:760px){
+ .service-explorer-inner{padding:8px 12px;gap:7px}
+ .service-explorer-label{display:none}
+ .service-explorer-arrow{width:32px;height:32px;flex-basis:32px}
+ .service-explorer-card{flex-basis:178px;min-height:46px;padding:6px 8px}
+}
