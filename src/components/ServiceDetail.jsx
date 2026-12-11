@@ -120,6 +120,17 @@ const details = {
   }
 };
 
+const relatedScenarios = {
+  "01": [{ title: "Supplier invoices spread across inboxes and spreadsheets", category: "Wholesale & distribution", challenge: "A growing distributor needs a repeatable way to capture supplier invoices, match supporting documents and track exceptions.", approach: "Biz3X can organize invoice entry, purchase-order reference checks and a clear payable tracker for the client's review." }],
+  "02": [{ title: "Product information changes faster than the catalogue", category: "Retail & grocery", challenge: "A retailer manages frequent SKU, price-list and product-detail changes across several source files.", approach: "Biz3X can standardize product records, maintain approved catalogue updates and flag missing or inconsistent data." }],
+  "03": [{ title: "Daily coordination takes time away from customers", category: "Professional services", challenge: "A lean team needs help keeping inbox follow-ups, calendars, vendor communication and routine documents organized.", approach: "Biz3X can provide a defined remote admin workflow with agreed priorities, task ownership and regular progress updates." }],
+  "04": [{ title: "Operational reports rely on disconnected spreadsheets", category: "Small business operations", challenge: "Managers spend time reconciling multiple spreadsheets before they can review activity, exceptions or trends.", approach: "Biz3X can clean and consolidate agreed source data into repeatable trackers and management summaries." }],
+  "05": [{ title: "A growing business needs a more capable digital front door", category: "Digital transformation", challenge: "A business needs a clearer website journey and practical tools for enquiries, customer access or internal workflows.", approach: "Biz3X can scope and deliver the website or web application, then test the agreed user journeys before handover." }],
+  "06": [{ title: "Customers struggle to find clear, consistent service information", category: "Local and professional services", challenge: "A service business has useful expertise but inconsistent website content, local business information and social updates.", approach: "Biz3X can organize service-page content, improve on-page SEO foundations and coordinate an approved content calendar." }],
+  "07": [{ title: "Online orders grow while catalogue administration falls behind", category: "E-commerce retail", challenge: "Product variants, listing details and order exceptions need consistent attention as a store expands across channels.", approach: "Biz3X can maintain approved product data, monitor agreed order queues and prepare exception summaries for the store team." }],
+  "08": [{ title: "Every delivery platform becomes another job", category: "Restaurants & hospitality", challenge: "A restaurant manages menus, modifiers, availability, store hours and customer-facing information across several delivery platforms.", approach: "Biz3X can maintain an approved menu reference, coordinate authorized listing updates and run a recurring consistency checklist." }]
+};
+
 export default function ServiceDetail({ service, services = [], onSelectService, onBack, form, update, onSubmit, submitBusy, submitError, submitted }) {
   if (!service) return null;
   const detail = details[service.number] || details["01"];
@@ -171,6 +182,12 @@ export default function ServiceDetail({ service, services = [], onSelectService,
           <article className="service-detail-overview"><div className="eyebrow"><span className="eyebrow-line"/> HOW WE CAN HELP</div><h2>Practical support.<br/><span>Built around your workflow.</span></h2><p>{detail.overview}</p><div className="service-fit"><b>Who this is for</b><p>{detail.fit}</p></div></article>
           <article className="service-deliverables"><div className="eyebrow"><span className="eyebrow-line"/> TYPICAL SCOPE</div><h3>What we can take care of</h3><ul>{detail.deliverables.map(item => <li key={item}><CheckCircle2 size={17}/>{item}</li>)}</ul><div className="service-boundary"><ShieldCheck size={18}/><p>{detail.boundary}</p></div></article>
         </section>
+
+        {relatedScenarios[service.number] && <section className="b3x-service-cases section-wrap">
+          <div className="eyebrow"><span className="eyebrow-line"/> RELATED BUSINESS SCENARIOS</div>
+          <div className="b3x-service-cases-heading"><h2>How this support can<br/><span>work in practice.</span></h2><p>Illustrative scenarios based on common business challenges. They describe possible approaches, not verified client outcomes or performance guarantees.</p></div>
+          <div className="b3x-service-cases-grid">{relatedScenarios[service.number].map((item)=><article className="b3x-service-case-card" key={item.title}><span>{item.category}</span><h3>{item.title}</h3><div><b>The challenge</b><p>{item.challenge}</p></div><div><b>A possible Biz3X approach</b><p>{item.approach}</p></div><a className="text-link" href="/#contact">Discuss a similar requirement <ArrowUpRight size={16}/></a></article>)}</div>
+        </section>}
 
         {service.number === "08" && <section className="platform-coverage section-wrap">
           <div className="eyebrow"><span className="eyebrow-line"/> PLATFORMS WE CAN SUPPORT</div>
