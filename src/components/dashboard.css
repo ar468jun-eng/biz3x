@@ -90,3 +90,13 @@
 .biz-enquiry-modal .biz-form-grid{margin-top:18px}
 .biz-enquiry-modal .biz-field textarea{min-height:105px}
 @media(max-width:700px){.biz-enquiry-detail-grid{grid-template-columns:1fr}.biz-enquiry-detail-grid .wide{grid-column:auto}.biz-enquiry-actions{min-width:130px}.biz-enquiry-modal{padding:22px 17px}}
+
+/* Team member invitation controls */
+.biz-team-invite{margin:18px 0 22px;padding:18px;border:1px solid #e8e7f1;border-radius:12px;background:#fbfaff}
+.biz-team-invite h3{font-size:14px;margin:0 0 5px;color:#24243a}
+.biz-team-invite>p{font-size:11px;color:#77798c;margin:0 0 14px}
+.biz-team-invite-grid{display:grid;grid-template-columns:1fr 1.2fr .8fr auto;gap:12px;align-items:end}
+.biz-team-invite-grid .biz-field{min-width:0}
+.biz-team-invite-grid .biz-btn{white-space:nowrap;min-height:40px}
+@media(max-width:900px){.biz-team-invite-grid{grid-template-columns:1fr 1fr}.biz-team-invite-grid .biz-btn{width:100%}}
+@media(max-width:560px){.biz-team-invite-grid{grid-template-columns:1fr}}
