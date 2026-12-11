@@ -34,7 +34,8 @@ const BUCKET="client-rfq-files";
 
 export default function RFQCenter({user,profile,isStaff=false}){
  const [list,L]=useState([]),[rfq,R]=useState(null),[lines,Q]=useState([item()]),[attachments,A]=useState([]),[pendingFiles,PF]=useState([]),[err,E]=useState(""),[msg,M]=useState(""),[busy,B]=useState(false),[filter,F]=useState("all"),[preview,P]=useState(false);
- const [contactCountry,CC]=useState(""),[contactPhone,CP]=useState(""),[messages,MSG]=useState([]),[history,HIST]=useState([]),[reply,REPLY]=useState("");\n const [quoteOpen,QUOTE]=useState(false),[quoteTitle,QT]=useState(""),[quoteDescription,QD]=useState(""),[quoteCurrency,QC]=useState("USD"),[quoteValid,QV]=useState(""),[quoteLines,QL]=useState([]),[quoteBusy,QB]=useState(false);
+ const [contactCountry,CC]=useState(""),[contactPhone,CP]=useState(""),[messages,MSG]=useState([]),[history,HIST]=useState([]),[reply,REPLY]=useState("");
+ const [quoteOpen,QUOTE]=useState(false),[quoteTitle,QT]=useState(""),[quoteDescription,QD]=useState(""),[quoteCurrency,QC]=useState("USD"),[quoteValid,QV]=useState(""),[quoteLines,QL]=useState([]),[quoteBusy,QB]=useState(false);
  const load=async()=>{
   B(true);E("");
   const {data,error}=await supabase.from("client_rfqs").select("*,client:profiles!client_rfqs_client_id_fkey(full_name,business_name,email)").order("created_at",{ascending:false});
