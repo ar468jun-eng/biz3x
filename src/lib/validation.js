@@ -25,7 +25,7 @@ export function buildEnquiryPayload(form, clientId = null) {
     contact_name: String(form.name || "").trim(),
     business_name: String(form.business || "").trim() || null,
     email: String(form.email || "").trim(),
-    phone: [String(form.phoneCountryCode || "+91").trim(), String(form.phone || "").replace(/\s+/g, "").trim()].join(" "),
+    phone: [countries.find(country => country.code === String(form.phoneCountryCode || ""))?.callingCode || String(form.phoneCountryCode || "+91").trim(), String(form.phone || "").replace(/\\s+/g, "").trim()].join(" "),
     interested_services: [String(form.service || "").trim()],
     message: String(form.message || "").trim() || null,
     request_type: String(form.requestType || "general"),
