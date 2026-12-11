@@ -140,7 +140,8 @@ export default function ClientDashboard({profile,user,onSignOut}){
  const submitInvoicePayment=async(inv)=>{
   const details=clientPaymentForms[inv.id]||{},file=details.file,reference=(details.reference||"").trim(),amount=Number(details.amount||inv.amount);
   if(!clientTermsAccepted[inv.id]){setError("Please accept the invoice Terms & Conditions.");return;}
-  if(!reference){setError("Enter your payment transaction reference.");return;}\n  if(inv.rfq_number&&!reference.toUpperCase().includes(inv.rfq_number.toUpperCase())){setError("For this RFQ invoice, include "+inv.rfq_number+" in the payment reference.");return;}
+  if(!reference){setError("Enter your payment transaction reference.");return;}
+  if(inv.rfq_number&&!reference.toUpperCase().includes(inv.rfq_number.toUpperCase())){setError("For this RFQ invoice, include "+inv.rfq_number+" in the payment reference.");return;}
   if(!file){setError("Attach your payment proof (PDF or image).");return;}
   if(file.size>10*1024*1024){setError("Payment proof must be 10 MB or smaller.");return;}
   if(!Number.isFinite(amount)||amount<=0){setError("Enter a valid payment amount.");return;}
