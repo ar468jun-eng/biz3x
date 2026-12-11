@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, LogOut, ShieldCheck, Users, FileText, CreditCard, BarChart3, LayoutDashboard, Search, Plus, RefreshCw, CheckCircle2, Clock3, AlertCircle, X, UserCog, Mail } from "lucide-react";
 import EmailCenter from "./EmailCenter";
-import RFQCenter from "./RFQCenter";\nimport { ClipboardList } from "lucide-react";
+import RFQCenter from "./RFQCenter";
+import { ClipboardList } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import "./dashboard.css";
 
