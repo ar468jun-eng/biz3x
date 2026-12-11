@@ -4,7 +4,7 @@ import ClientDashboard from "./components/ClientDashboard.jsx";
 import ServiceDetail from "./components/ServiceDetail.jsx";
 import { supabase } from "./lib/supabase";
 import { buildEnquiryPayload, validateEnquiry } from "./lib/validation.js";
-import CountrySearchSelect from "./components/CountrySearchSelect.jsx";
+import CountrySearchSelect,{countryFromValue} from "./components/CountrySearchSelect.jsx";
 import {
   ArrowRight, ArrowUpRight, Menu, X, Check, Sparkles, Globe2,
   Code2, Megaphone, ShoppingBag, ClipboardList, BarChart3, Store,
@@ -296,8 +296,8 @@ function App() {
             _subject: `New Biz3X website enquiry — ${form.name}`,
             _template: "table",
             business: form.business || "Not provided",
-            phone: `${form.phoneCountryCode} ${form.phone}`,
-            country_calling_code: form.phoneCountryCode,
+            phone: `${countryFromValue(form.phoneCountryCode)?.callingCode || form.phoneCountryCode} ${form.phone}`,
+            country_calling_code: countryFromValue(form.phoneCountryCode)?.callingCode || form.phoneCountryCode,
             requested_service: form.service,
             message: requestMessage() || "No additional message provided",
             request_type: form.requestType || "general",
