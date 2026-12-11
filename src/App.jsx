@@ -10,7 +10,7 @@ import {
   ArrowRight, ArrowUpRight, Menu, X, Check, Sparkles, Globe2,
   Code2, Megaphone, ShoppingBag, ClipboardList, BarChart3, Store,
   Boxes, Headphones, Search, Zap, ShieldCheck, Target, Layers,
-  ChevronDown, Mail, CalendarDays
+  ChevronDown, Mail, MessageCircle, CalendarDays
 } from "lucide-react";
 
 const services = [
