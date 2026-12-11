@@ -8,7 +8,7 @@ import AboutBiz3X from "./components/AboutBiz3X.jsx";
 import { InsightsHome, InsightsArticle, InsightsAdmin, LegalPage } from "./components/InsightsBlog.jsx";
 import { supabase } from "./lib/supabase";
 import { buildEnquiryPayload, validateEnquiry } from "./lib/validation.js";
-import CountrySearchSelect,{countryFromValue} from "./components/CountrySearchSelect.jsx";
+import CountrySearchSelect from "./components/CountrySearchSelect.jsx";
 import {
   ArrowRight, ArrowUpRight, Menu, X, Check, Sparkles, Globe2,
   Code2, Megaphone, ShoppingBag, ClipboardList, BarChart3, Store,
@@ -315,53 +315,25 @@ function App() {
 
     setSubmitBusy(true);
     try {
-      const { data: { session: currentSession }, error: sessionError } = await supabase.auth.getSession();
-      if (sessionError) throw sessionError;
-      const { error } = await supabase.from("enquiries").insert(
-        buildEnquiryPayload({ ...form, message: requestMessage() }, currentSession?.user?.id ?? null)
-      );
+      // Use the already-restored React session instead of making an extra
+      // getSession network round-trip before every public form submission.
+      const { data: enquiry, error } = await supabase.from("enquiries").insert(
+        buildEnquiryPayload({ ...form, message: requestMessage() }, session?.user?.id ?? null)
+      ).select("id").single();
       if (error) throw error;
 
-      // Keep Supabase as the system of record and send a separate email notification.
-      // FormSubmit requires a one-time recipient activation after the first real submission.
-      let notificationError = "";
-      try {
-        const emailResponse = await fetch("https://formsubmit.co/ajax/biz3xofficial@gmail.com", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-          },
-          body: JSON.stringify({
-            name: form.name,
-            email: form.email,
-            _replyto: form.email,
-            _subject: `New Biz3X website enquiry — ${form.name}`,
-            _template: "table",
-            business: form.business || "Not provided",
-            phone: `${countryFromValue(form.phoneCountryCode)?.callingCode || form.phoneCountryCode} ${form.phone}`,
-            country_calling_code: countryFromValue(form.phoneCountryCode)?.callingCode || form.phoneCountryCode,
-            requested_service: form.service,
-            message: requestMessage() || "No additional message provided",
-            request_type: form.requestType || "general",
-            expected_start_date: form.startDate || "Not provided",
-            consultation_or_target_date: form.consultationDate || "Not provided",
-            estimated_budget: form.budget || "Not provided",
-            source: "https://biz3x.pages.dev/#contact"
-          })
-        });
-        const emailResult = await emailResponse.json();
-        if (String(emailResult?.success) !== "true") {
-          throw new Error(emailResult?.message || "Email notification was not accepted.");
-        }
-      } catch (emailError) {
-        console.error("Biz3X enquiry email notification failed:", emailError);
-        notificationError = " Your enquiry is saved, but the email notification could not be sent. Please also email biz3xofficial@gmail.com.";
-      }
-
+      // The database insert is the submission's success condition. Trigger
+      // email delivery in the background so SMTP latency never holds the form open.
       setSubmitted(true);
-      if (notificationError) setSubmitError(notificationError);
       setForm({ name: "", business: "", email: "", phone: "", phoneCountryCode: "US", service: "Not sure yet", message: "", projectDetails: "", requestType: "general", startDate: "", consultationDate: "", budget: "", website: "" });
+
+      void supabase.functions.invoke("public-enquiry-notification", {
+        body: { enquiryId: enquiry.id }
+      }).then(({ error: notificationError }) => {
+        if (notificationError) console.error("Biz3X enquiry notification queued but delivery failed:", notificationError);
+      }).catch((notificationError) => {
+        console.error("Biz3X enquiry notification request failed:", notificationError);
+      });
     } catch (error) {
       console.error("Biz3X enquiry submission failed:", error);
       setSubmitError("We couldn't submit your enquiry. Please try again or email biz3xofficial@gmail.com.");
