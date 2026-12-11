@@ -1,0 +1,185 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { AlertCircle, CheckCircle2, Mail, RefreshCw, Send, Settings2, History, ShieldCheck } from "lucide-react";
+import { supabase } from "../lib/supabase";
+
+const errorText = e => e?.message || "Something went wrong. Please try again.";
+const templates = {
+  manual: ["", ""],
+  welcome: ["Welcome to Biz3X", "Hello {{client_name}},\n\nWelcome to Biz3X. We're glad to have you with us.\n\nIf you need assistance, simply reply to this email."],
+  invoice: ["Your Biz3X invoice is ready", "Hello {{client_name}},\n\nYour invoice {{invoice_number}} is ready. Amount: {{invoice_amount}}. Due date: {{due_date}}.\n\nPlease refer to the invoice and payment instructions shared with you."],
+  payment: ["Payment update from Biz3X", "Hello {{client_name}},\n\nThis is an update regarding your payment for invoice {{invoice_number}}."],
+  reminder: ["Reminder: Biz3X invoice due", "Hello {{client_name}},\n\nThis is a friendly reminder that invoice {{invoice_number}} for {{invoice_amount}} is due on {{due_date}}."],
+  proposal: ["Your Biz3X proposal", "Hello {{client_name}},\n\nPlease find the proposal details below. Let us know if you have any questions."],
+  enquiry: ["Thank you for contacting Biz3X", "Hello {{client_name}},\n\nThank you for your enquiry. Our team will review your requirements and get back to you."],
+  support: ["Biz3X support response", "Hello {{client_name}},\n\nThank you for contacting Biz3X Support.\n\n"]
+};
+
+export default function EmailCenter({ user, profile }) {
+  const [section, setSection] = useState("settings");
+  const [settings, setSettings] = useState({
+    smtp_host: "smtp.gmail.com", smtp_port: 465, smtp_secure: true,
+    smtp_username: user?.email || "", from_email: user?.email || "",
+    from_name: profile?.full_name || "Biz3X", reply_to: user?.email || "",
+    is_enabled: false, signature: "", has_password: false
+  });
+  const [password, setPassword] = useState("");
+  const [logs, setLogs] = useState([]);
+  const [to, setTo] = useState("");
+  const [emailType, setEmailType] = useState("manual");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const loadSettings = useCallback(async () => {
+    const { data, error: e } = await supabase.rpc("get_my_biz3x_email_settings");
+    if (e) throw e;
+    if (data?.length) setSettings(v => ({ ...v, ...data[0] }));
+  }, []);
+
+  const loadLogs = useCallback(async () => {
+    const { data, error: e } = await supabase.from("email_delivery_logs")
+      .select("id,recipient_email,subject,email_type,status,error_message,provider_message_id,created_at,sent_at,body_text")
+      .eq("sender_user_id", user.id).order("created_at", { ascending: false }).limit(100);
+    if (e) throw e;
+    setLogs(data || []);
+  }, [user.id]);
+
+  useEffect(() => {
+    Promise.all([loadSettings(), loadLogs()]).catch(e => setError(errorText(e)));
+  }, [loadSettings, loadLogs]);
+
+  const saveSettings = async () => {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const row = {
+        user_id: user.id,
+        smtp_host: settings.smtp_host.trim(),
+        smtp_port: Number(settings.smtp_port),
+        smtp_secure: Boolean(settings.smtp_secure),
+        smtp_username: settings.smtp_username.trim(),
+        from_email: settings.from_email.trim(),
+        from_name: settings.from_name.trim() || "Biz3X",
+        reply_to: settings.reply_to.trim() || null,
+        signature: settings.signature || null,
+        is_enabled: false,
+        updated_at: new Date().toISOString()
+      };
+      const { error: saveError } = await supabase.from("email_settings").upsert(row, { onConflict: "user_id" });
+      if (saveError) throw saveError;
+      if (password.trim()) {
+        const { error: secretError } = await supabase.rpc("set_my_biz3x_smtp_secret", { secret_value: password });
+        if (secretError) throw secretError;
+        const { error: enableError } = await supabase.from("email_settings").update({ is_enabled: true }).eq("user_id", user.id);
+        if (enableError) throw enableError;
+        setSettings(v => ({ ...v, has_password: true, is_enabled: true }));
+        setPassword("");
+      } else if (settings.has_password) {
+        const { error: enableError } = await supabase.from("email_settings").update({ is_enabled: true }).eq("user_id", user.id);
+        if (enableError) throw enableError;
+        setSettings(v => ({ ...v, is_enabled: true }));
+      } else {
+        setSettings(v => ({ ...v, is_enabled: false }));
+      }
+      setNotice("Your SMTP settings were saved securely.");
+      await loadSettings();
+    } catch (e) { setError(errorText(e)); }
+    finally { setBusy(false); }
+  };
+
+  const clearPassword = async () => {
+    if (!window.confirm("Remove your saved SMTP password and disable email sending?")) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const { error: e } = await supabase.rpc("clear_my_biz3x_smtp_secret");
+      if (e) throw e;
+      setSettings(v => ({ ...v, has_password: false, is_enabled: false }));
+      setPassword("");
+      setNotice("SMTP credential removed. Email sending is disabled until you configure it again.");
+    } catch (e) { setError(errorText(e)); }
+    finally { setBusy(false); }
+  };
+
+  const send = async (action = "send", retryLog = null) => {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const payload = retryLog ? {
+        action: "send", to: retryLog.recipient_email, subject: retryLog.subject,
+        message: retryLog.body_text, email_type: retryLog.email_type,
+        idempotency_key: crypto.randomUUID()
+      } : action === "test" ? { action: "test" } : {
+        action: "send", to: to.trim(), subject: subject.trim(), message,
+        email_type: emailType, idempotency_key: crypto.randomUUID()
+      };
+      const { data, error: invokeError } = await supabase.functions.invoke("biz3x-email", { body: payload });
+      if (invokeError) throw invokeError;
+      if (data?.error) throw new Error(data.error);
+      setNotice(action === "test" ? "Test email sent to your login email address." : "Email sent successfully.");
+      if (!retryLog && action !== "test") { setTo(""); setSubject(""); setMessage(""); setEmailType("manual"); }
+      await loadLogs();
+    } catch (e) { setError(errorText(e)); await loadLogs().catch(() => {}); }
+    finally { setBusy(false); }
+  };
+
+  const chooseTemplate = value => {
+    setEmailType(value);
+    setSubject(templates[value][0]);
+    setMessage(templates[value][1]);
+  };
+
+  return <div className="biz-email-center">
+    <div className="biz-email-intro">
+      <div><h2>Email Centre</h2><p>Configure your own sending account, compose client emails and review delivery history.</p></div>
+      <span className={settings.is_enabled ? "biz-email-ready" : "biz-email-not-ready"}>{settings.is_enabled ? "SMTP enabled" : "SMTP not configured"}</span>
+    </div>
+    <div className="biz-email-tabs">
+      <button className={section === "settings" ? "active" : ""} onClick={() => setSection("settings")}><Settings2 size={15}/> SMTP settings</button>
+      <button className={section === "compose" ? "active" : ""} onClick={() => setSection("compose")}><Send size={15}/> Compose email</button>
+      <button className={section === "logs" ? "active" : ""} onClick={() => { setSection("logs"); loadLogs().catch(e => setError(errorText(e))); }}><History size={15}/> Delivery history</button>
+    </div>
+    {error && <div className="biz-alert error"><AlertCircle size={17}/>{error}</div>}
+    {notice && <div className="biz-alert success"><CheckCircle2 size={17}/>{notice}</div>}
+
+    {section === "settings" && <>
+      <div className="biz-panel">
+        <div className="biz-panel-heading"><div><h2>Your SMTP account</h2><p>Only your logged-in account can access these settings. Your password is stored in Supabase Vault and is never displayed again.</p></div></div>
+        <div className="biz-email-security-note"><ShieldCheck size={18}/><span>Gmail recommendation: use an App Password, not your normal Google password. Port 465 with SSL/TLS is used for the Supabase Edge email service.</span></div>
+        <div className="biz-form-grid">
+          <label className="biz-field">SMTP provider<select value={settings.smtp_host} onChange={e => setSettings(v => ({...v, smtp_host:e.target.value, smtp_port: e.target.value === "smtp.gmail.com" ? 465 : v.smtp_port, smtp_secure: e.target.value === "smtp.gmail.com" ? true : v.smtp_secure}))}><option value="smtp.gmail.com">Gmail</option><option value="smtp.office365.com">Microsoft 365 / Outlook</option><option value="custom">Custom SMTP</option></select></label>
+          <label className="biz-field">SMTP host<input value={settings.smtp_host === "custom" ? "" : settings.smtp_host} onChange={e => setSettings(v => ({...v, smtp_host:e.target.value}))} placeholder="smtp.example.com"/></label>
+          <label className="biz-field">SMTP port<input type="number" min="1" max="65535" value={settings.smtp_port} onChange={e => setSettings(v => ({...v, smtp_port:e.target.value}))}/></label>
+          <label className="biz-field">Encryption<select value={settings.smtp_secure ? "ssl" : "starttls"} onChange={e => setSettings(v => ({...v, smtp_secure:e.target.value === "ssl", smtp_port:e.target.value === "ssl" ? 465 : 587}))}><option value="ssl">SSL / TLS (465)</option><option value="starttls">STARTTLS (587)</option></select></label>
+          <label className="biz-field">SMTP username<input autoComplete="username" value={settings.smtp_username} onChange={e => setSettings(v => ({...v, smtp_username:e.target.value}))} placeholder="you@example.com"/></label>
+          <label className="biz-field">Sender email<input type="email" value={settings.from_email} onChange={e => setSettings(v => ({...v, from_email:e.target.value}))} placeholder="you@example.com"/></label>
+          <label className="biz-field">Sender name<input value={settings.from_name} onChange={e => setSettings(v => ({...v, from_name:e.target.value}))} placeholder="Your name"/></label>
+          <label className="biz-field">Reply-To email<input type="email" value={settings.reply_to || ""} onChange={e => setSettings(v => ({...v, reply_to:e.target.value}))} placeholder="you@example.com"/></label>
+          <label className="biz-field">SMTP password / App Password<input type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} placeholder={settings.has_password ? "Saved securely — enter only to replace" : "Enter SMTP password or app password"}/></label>
+          <label className="biz-field">Email signature<textarea rows="3" value={settings.signature || ""} onChange={e => setSettings(v => ({...v, signature:e.target.value}))} placeholder={"Regards,\n" + (profile.full_name || "Your name") + "\nBiz3X"}/></label>
+        </div>
+        <div className="biz-modal-actions"><button className="biz-btn secondary" disabled={busy || !settings.has_password} onClick={clearPassword}>Remove SMTP password</button><button className="biz-btn primary" disabled={busy || !settings.smtp_host || !settings.smtp_username || !settings.from_email || (!password && !settings.has_password)} onClick={saveSettings}>{busy ? "Saving…" : "Save SMTP settings"}</button></div>
+      </div>
+      <div className="biz-panel biz-email-test"><div><h2>Connection test</h2><p>Send a test message to your signed-in email address to verify the SMTP configuration.</p></div><button className="biz-btn secondary" disabled={busy || !settings.is_enabled} onClick={() => send("test")}><Mail size={15}/> Send test email</button></div>
+    </>}
+
+    {section === "compose" && <div className="biz-panel">
+      <div className="biz-panel-heading"><div><h2>Compose & send</h2><p>Emails are sent using the SMTP account belonging to the admin currently signed in.</p></div></div>
+      <div className="biz-form-grid">
+        <label className="biz-field">Email category<select value={emailType} onChange={e => chooseTemplate(e.target.value)}>{Object.keys(templates).map(k => <option key={k} value={k}>{k.replaceAll("_"," ").replace(/^./,c=>c.toUpperCase())}</option>)}</select></label>
+        <label className="biz-field">Recipient email<input type="email" value={to} onChange={e => setTo(e.target.value)} placeholder="client@example.com"/></label>
+        <label className="biz-field">Subject<input value={subject} onChange={e => setSubject(e.target.value)} placeholder="Email subject"/></label>
+        <label className="biz-field">Message<textarea rows="10" value={message} onChange={e => setMessage(e.target.value)} placeholder="Write your email…"/></label>
+      </div>
+      <p className="biz-email-hint">Template variables such as {{client_name}} and {{invoice_number}} are placeholders for now; replace them with the client's actual details before sending.</p>
+      <div className="biz-modal-actions"><button className="biz-btn primary" disabled={busy || !settings.is_enabled || !to.trim() || !subject.trim() || !message.trim()} onClick={() => send("send")}><Send size={15}/>{busy ? "Sending…" : "Send email"}</button></div>
+      {!settings.is_enabled && <p className="biz-empty">Configure and test your SMTP account before sending emails.</p>}
+    </div>}
+
+    {section === "logs" && <div className="biz-panel">
+      <div className="biz-panel-heading"><div><h2>Your email activity</h2><p>Only emails sent from your own admin account are listed here.</p></div><button className="biz-btn secondary" onClick={() => loadLogs().catch(e => setError(errorText(e)))}><RefreshCw size={14}/> Refresh</button></div>
+      <div className="biz-table-wrap"><table><thead><tr><th>Recipient</th><th>Subject</th><th>Category</th><th>Status</th><th>Sent / Created</th><th>Action</th></tr></thead><tbody>
+        {logs.map(log => <tr key={log.id}><td>{log.recipient_email}</td><td><strong>{log.subject}</strong>{log.error_message && <small>{log.error_message}</small>}</td><td>{log.email_type}</td><td><span className={"biz-status status-" + log.status}>{log.status}</span></td><td>{log.sent_at ? new Date(log.sent_at).toLocaleString() : new Date(log.created_at).toLocaleString()}</td><td>{log.status === "failed" && log.body_text ? <button className="biz-btn mini secondary" disabled={busy} onClick={() => send("send", log)}>Retry</button> : "—"}</td></tr>)}
+      </tbody></table>{!logs.length && <p className="biz-empty">No email activity yet.</p>}</div>
+    </div>}
+  </div>;
+}
