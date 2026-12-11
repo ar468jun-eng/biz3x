@@ -26,7 +26,10 @@ test("enquiry payload stores country calling code with phone number", () => {
     phone: " 987 654 3210 ", phoneCountryCode: "+91", service: " Support ", message: " Hello "
   }), {
     client_id: null, contact_name: "Alex", business_name: "Acme", email: "alex@example.com",
-    phone: "+91 9876543210", interested_services: ["Support"], message: "Hello"
+    phone: "+91 9876543210", interested_services: ["Support"], message: "Hello",
+    request_type: "general", expected_start_date: null,
+    consultation_or_target_date: null, estimated_budget: null,
+    source_url: "https://biz3x.pages.dev/#contact"
   });
 });
 
