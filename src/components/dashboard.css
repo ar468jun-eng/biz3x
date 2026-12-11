@@ -150,3 +150,19 @@
 .biz-rfq-overview-metrics strong{font-size:22px;color:#27233d}
 .biz-rfq-overview-metrics span{font-size:11px;color:#77768b}
 @media(max-width:640px){.biz-rfq-overview-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.biz-client-rfq-overview .biz-panel-heading{align-items:flex-start;flex-direction:column;gap:12px}}
+
+
+/* RFQ document export: browser-native Save as PDF layout */
+.biz-rfq-detail-toolbar{display:flex;justify-content:flex-end;margin:0 0 14px}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff!important}
+ body *{visibility:hidden!important}
+ .biz-rfq-paper,.biz-rfq-paper *{visibility:visible!important}
+ .biz-rfq-paper{position:absolute!important;left:0!important;top:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:#fff!important}
+ .biz-rfq-back,.biz-rfq-detail-toolbar,.biz-rfq-actions,.biz-rfq-admin-actions,.biz-rfq-preview-backdrop,.biz-rfq-center>.biz-alert,.biz-rfq-center>.biz-rfq-back,.biz-rfq-center>.biz-rfq-detail-toolbar{display:none!important}
+ .biz-rfq-paper input,.biz-rfq-paper textarea,.biz-rfq-paper select{border:0!important;background:transparent!important;box-shadow:none!important;color:#17192e!important;appearance:none!important;padding-left:0!important}
+ .biz-rfq-paper textarea{resize:none!important;overflow:visible!important}
+ .biz-rfq-paper h3,.biz-rfq-item,.biz-rfq-commercial-note{break-inside:avoid}
+ .biz-rfq-file button{display:none!important}
+}
