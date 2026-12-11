@@ -1203,3 +1203,93 @@ h2,h3,h4,h5,h6{font-weight:700}
   .biz-workspace-welcome h1{font-size:clamp(2rem,8vw,3rem);line-height:1}
   .biz-section-heading h2{font-size:clamp(1.35rem,5vw,1.8rem)}
 }
+
+
+/* BIZ3X MOBILE EXPERIENCE PASS — layout, readability, touch and safe-area */
+@media (max-width: 760px) {
+  html { scroll-padding-top: 76px; }
+  body { min-width: 320px; overflow-x: hidden; }
+  .site-shell { width: 100%; overflow-x: clip; }
+  .section-wrap { width: min(100% - 36px, 620px); }
+  .header { min-height: 66px; height: auto; padding: 10px 18px; }
+  .brand-mark { width: 35px; height: 35px; }
+  .brand-copy strong { font-size: 18px; }
+  .mobile-menu { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+  .nav { max-height: calc(100dvh - 66px); overflow-y: auto; overscroll-behavior: contain; padding: 12px 18px calc(18px + env(safe-area-inset-bottom)); }
+  .nav > a, .nav button { min-height: 44px; }
+  .nav-auth-actions { grid-template-columns: 1fr 1fr; }
+  .hero { width: 100%; padding-inline: 0; }
+  .hero-copy { width: 100%; }
+  .hero h1 { max-width: 12ch; overflow-wrap: anywhere; }
+  .hero-lede { max-width: 58ch; font-size: 15px; }
+  .hero-actions { align-items: stretch; }
+  .hero-actions .button, .hero-actions .text-link { min-height: 48px; }
+  .section { padding-block: 64px; }
+  .section-heading { gap: 14px; }
+  .section-heading h2, .about-copy h2, .faq-intro h2,
+  .insights-inner h2, .contact-copy h2 { max-width: 14ch; }
+  .category-heading { align-items: flex-start; }
+  .category-icon { flex: 0 0 44px; width: 44px; height: 44px; }
+  .service-card, .industry-card, .portfolio-card,
+  .process-card, .contact-form { min-width: 0; }
+  .service-card p, .industry-card p, .process-card p { font-size: 13px; }
+  .industry-grid { gap: 10px; }
+  .industry-card { overflow-wrap: anywhere; }
+  .about-art { max-width: 100%; overflow: hidden; }
+  .about-stamp, .about-sticker { max-width: 45%; }
+  .faq-item button { min-height: 52px; padding-block: 15px; }
+  .contact-layout, .contact-form, .form-row { min-width: 0; }
+  .contact-form input, .contact-form select, .contact-form textarea,
+  input, select, textarea { font-size: 16px; }
+  .contact-form label { font-size: 12px; }
+  .contact-form .form-submit, .form-submit { min-height: 48px; }
+  .footer { padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+  .footer-links { min-width: 0; }
+  .footer-links a { overflow-wrap: anywhere; }
+  .whatsapp-float { bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .service-detail-title-row h1 { font-size: clamp(34px, 9vw, 54px); line-height: 1.02; overflow-wrap: anywhere; }
+  .service-detail-title-row p { font-size: 15px; }
+  .service-rfq-form input, .service-rfq-form select,
+  .service-rfq-form textarea { min-height: 46px; font-size: 16px; }
+  .service-rfq-form button, .service-rfq-form .button { min-height: 48px; }
+  .service-rfq-form .phone-input-group select { max-width: 100%; flex-basis: auto; }
+  .service-explorer-inner { padding-inline: 14px; }
+  .service-explorer-track { scroll-snap-type: x proximity; }
+  .service-explorer-track > * { scroll-snap-align: start; }
+  .platform-group-card { min-width: 0; }
+  .platform-group-copy { min-width: 0; overflow-wrap: anywhere; }
+  .portfolio-card-copy { min-width: 0; }
+  .custom-packages-layout { min-width: 0; }
+  .custom-packages-copy h2 { overflow-wrap: anywhere; }
+}
+@media (max-width: 480px) {
+  .section-wrap { width: calc(100% - 32px); }
+  .announcement { min-height: 32px; height: auto; padding: 7px 12px; text-align: center; line-height: 1.4; }
+  .header { padding-inline: 14px; }
+  .hero { padding-top: 34px; padding-bottom: 54px; }
+  .hero h1 { font-size: clamp(42px, 12vw, 58px) !important; line-height: .98 !important; }
+  .hero-lede { font-size: 14px; line-height: 1.7; }
+  .hero-actions { gap: 10px; }
+  .hero-actions .button, .hero-actions .text-link { width: 100%; }
+  .hero-visual { max-width: 100%; }
+  .trust-inner div { gap: 8px 12px; }
+  .section { padding-block: 54px; }
+  .section-heading h2, .about-copy h2, .faq-intro h2,
+  .insights-inner h2, .contact-copy h2 { font-size: clamp(32px, 9vw, 42px) !important; }
+  .industry-grid { grid-template-columns: minmax(0,1fr); }
+  .industry-card { padding: 20px; }
+  .about-art { height: 300px; }
+  .about-art-ring { width: min(250px, 75vw); height: min(250px, 75vw); }
+  .contact-form { padding: 20px 16px; }
+  .footer-links { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .footer-bottom { font-size: 10px; }
+}
+@media (hover: none) and (pointer: coarse) {
+  .button, .nav a, .nav button, .faq-item button,
+  .service-card-link, .industry-link, .footer a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .button, .nav-cta, .form-submit, .service-rfq-form button {
+    min-height: 46px;
+  }
+}
