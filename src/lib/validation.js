@@ -9,11 +9,11 @@ export function validateEnquiry(form) {
   if (!String(form?.name || "").trim()) return "Please enter your name.";
   if (!String(form?.email || "").trim()) return "Please enter your email address.";
   const email = String(form.email).trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "Please enter a valid email address.";
+  if (!countries.some(country => country.code === String(form.phoneCountryCode || "") || country.callingCode === String(form.phoneCountryCode || ""))) return "Please select a valid country and calling code.";
   if (!String(form?.phone || "").trim()) return "Please enter your phone number.";
   const phoneDigits = String(form.phone).replace(/\D/g, "");
   if (phoneDigits.length < 6 || phoneDigits.length > 15) return "Please enter a valid phone number (6–15 digits).";
-  if (!/^\+\d{1,4}$/.test(String(form.phoneCountryCode || ""))) return "Please select a valid country calling code.";
+  if (!countries.some(country => country.code === String(form.phoneCountryCode || "") || country.callingCode === String(form.phoneCountryCode || ""))) return "Please select a valid country and calling code.";
   if (["quote", "consultation"].includes(form?.requestType) && !String(form.projectDetails || "").trim()) return "Please describe your project requirements.";
   if (!String(form?.service || "").trim()) return "Please select the service you need.";
   return "";
