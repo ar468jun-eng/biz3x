@@ -46,7 +46,7 @@ async function makePdf(kind:"agreement"|"invoice", doc:any, client:any, agreemen
     draw("Questions: Reply to this email to contact Biz3X.");
   } else {
     draw(doc.invoice_number,12,true);draw("Invoice date: "+date(doc.issued_at));draw("Due date: "+date(doc.due_at));
-    draw("Bill to: "+(client.business_name||client.full_name||"Client"));draw("Email: "+client.email);
+    draw("Bill to: "+(client.business_name||client.full_name||"Client"));draw("Business ID: "+(doc.business_id||client.business_id||"—"));draw("RFQ reference: "+(doc.rfq_number||"Not linked"));draw("Email: "+client.email);
     draw("Description: "+doc.description,11,true);draw("Amount due: "+money(doc.amount,doc.currency),14,true);
     draw("Status: "+doc.status);if(doc.billing_period_start||doc.billing_period_end)draw("Billing period: "+date(doc.billing_period_start)+" – "+date(doc.billing_period_end));
     if(agreement)draw("Service agreement: "+agreement.agreement_number+" ("+agreement.duration_months+" months)");
@@ -147,7 +147,7 @@ Deno.serve(async(req)=>{
     if(doc.agreement_id){const {data:a}=await admin.from("service_agreements").select("*").eq("id",doc.agreement_id).maybeSingle();agreement=a||null;}
     if(["draft","void"].includes(doc.status))return reply({error:"Only issued invoices can be emailed."},409);
   }
-  const {data:client}=await admin.from("profiles").select("id,email,full_name,business_name").eq("id",doc.client_id).maybeSingle();
+  const {data:client}=await admin.from("profiles").select("id,email,full_name,business_name,business_id").eq("id",doc.client_id).maybeSingle();
   const {data:authClient}=await admin.auth.admin.getUserById(doc.client_id);
   const recipient=validEmail(authClient?.user?.email)?authClient.user.email:client?.email;
   if(!client||!validEmail(recipient))return reply({error:"The client account does not have a valid registered email address."},409);
