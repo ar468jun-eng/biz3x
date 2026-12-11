@@ -10,10 +10,10 @@ const TERMS=[
  "Service activation or continuation is subject to payment confirmation. Any agreed scope, deliverables and service dates should be documented in the accepted proposal or service agreement."
 ];
 const WISE="BENEFICIARY: Arjun Kumar Rudrapally\nACCOUNT TYPE: Checking\nUS TRANSFERS (ACH / WIRE): Routing number: 101019628 | Account number: 212122057113\nINTERNATIONAL TRANSFERS: SWIFT / BIC: TRWIUS35XXX\nBANK & ADDRESS: Wise US Inc, 108 W 13th St, Wilmington, DE 19801, United States";
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
 const dateLabel=v=>v?new Date(v+"T00:00:00").toLocaleDateString("en-US"):"—";
 const money=(v,c="USD")=>{try{return new Intl.NumberFormat("en-US",{style:"currency",currency:c}).format(Number(v||0));}catch{return c+" "+Number(v||0).toFixed(2);}};
-const addMonths=(value,months)=>{const d=new Date(value+"T00:00:00");d.setMonth(d.getMonth()+months);d.setDate(d.getDate()-1);return d.toISOString().slice(0,10);};
+const addMonths=(value,months)=>{const [y,m,day]=value.split("-").map(Number);const d=new Date(y,m-1,day);d.setMonth(d.getMonth()+months);d.setDate(d.getDate()-1);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
 const defaultForm={client_id:"",rfq_id:"",service_name:"",scope:"",monthly_rate:"",currency:"USD",months:"3",payment_option:"monthly",invoice_date:today(),due_date:"",service_start:today(),payment_url:"",notes:""};
 const fieldClass="biz-field";
 
@@ -38,7 +38,7 @@ export default function InvoiceGenerator({clients=[],user,onCreated,onNotice,onE
  const invoiceAmount=form.payment_option==="full_advance"?commitmentTotal:rate;
  const periodEnd=form.service_start?addMonths(form.service_start,months):"";
  const selectedRfq=rfqs.find(r=>r.id===form.rfq_id);
- const invoiceNo=activeInvoice?.invoice_number||"B3X-SUB-"+form.invoice_date.replaceAll("-","")+"-"+Math.random().toString(36).slice(2,8).toUpperCase();
+ const invoiceNo=activeInvoice?.invoice_number||"B3X-SUB-DRAFT";
  const showError=e=>{const m=e?.message||String(e||"Something went wrong.");setLocalError(m);onError?.(m);};
  const showNotice=m=>{setLocalNotice(m);onNotice?.(m);};
  const load=async()=>{
@@ -90,40 +90,41 @@ export default function InvoiceGenerator({clients=[],user,onCreated,onNotice,onE
   if(saving)return;
   setLocalError("");setLocalNotice("");
   try{validate();}catch(e){showError(e);return;}
+  if(activeInvoice&&activeInvoice.status!=="draft"){showError(new Error("Issued invoices are locked. Start a new invoice to make changes."));return;}
   setSaving(true);
   try{
+   const number=activeInvoice?.invoice_number||("B3X-SUB-"+form.invoice_date.replaceAll("-","")+"-"+crypto.randomUUID().slice(0,6).toUpperCase());
+   const payload={
+    client_id:form.client_id,created_by:user?.id||null,invoice_number:number,
+    description:form.service_name+(form.scope?" — "+form.scope:""),
+    service_name:form.service_name,amount:invoiceAmount,currency:form.currency,status:"draft",
+    issued_at:form.invoice_date,due_at:form.due_date,rfq_id:form.rfq_id||null,
+    rfq_number:selectedRfq?.rfq_number||null,business_id:selectedRfq?.business_id||selectedClient?.business_id||null,
+    invoice_kind:form.payment_option==="full_advance"?"full_advance":"monthly",
+    service_mode:"recurring",service_duration_months:months,monthly_rate:rate,
+    subscription_months:months,subscription_discount_percent:discountPercent,
+    subscription_discount_amount:discountAmount,payment_option:form.payment_option,
+    billing_basis:"Recurring monthly subscription",service_period_start:form.service_start,
+    service_period_end:periodEnd,billing_period_start:form.service_start,billing_period_end:periodEnd,
+    payment_method:"wise",wise_payment_url:form.payment_url||null,wise_payment_instructions:WISE,
+    terms_text:TERMS.map((t,i)=>(i+1)+". "+t).join("\n"),updated_at:new Date().toISOString()
+   };
    let inv=activeInvoice;
    if(!inv){
-    const ref=selectedRfq?.rfq_number||null;
-    const number="B3X-SUB-"+form.invoice_date.replaceAll("-","")+"-"+crypto.randomUUID().slice(0,6).toUpperCase();
-    const payload={
-     client_id:form.client_id,created_by:user?.id||null,invoice_number:number,
-     description:form.service_name+(form.scope?" — "+form.scope:""),
-     service_name:form.service_name,amount:invoiceAmount,currency:form.currency,status:"draft",
-     issued_at:form.invoice_date,due_at:form.due_date,rfq_id:form.rfq_id||null,rfq_number:ref,
-     business_id:selectedRfq?.business_id||selectedClient?.business_id||null,
-     invoice_kind:form.payment_option==="full_advance"?"full_advance":"monthly",service_mode:"recurring",service_duration_months:months,
-     monthly_rate:rate,subscription_months:months,subscription_discount_percent:discountPercent,
-     subscription_discount_amount:discountAmount,payment_option:form.payment_option,
-     billing_basis:"Recurring monthly subscription",service_period_start:form.service_start,
-     service_period_end:periodEnd,billing_period_start:form.service_start,billing_period_end:periodEnd,
-     payment_method:"wise",wise_payment_url:form.payment_url||null,wise_payment_instructions:WISE,
-     terms_text:TERMS.map((t,i)=>(i+1)+". "+t).join("\n"),
-     updated_at:new Date().toISOString()
-    };
     const {data,error}=await supabase.from("invoices").insert(payload).select("*").single();
     if(error)throw error;inv=data;setActiveInvoice(data);
-   }
-   if(issue&&inv.status==="draft"){
-    const {data,error}=await supabase.from("invoices").update({status:"sent",updated_at:new Date().toISOString()}).eq("id",inv.id).select("*").single();
+   }else{
+    const {data,error}=await supabase.from("invoices").update(payload).eq("id",inv.id).eq("status","draft").select("*").single();
     if(error)throw error;inv=data;setActiveInvoice(data);
    }
    if(issue){
+    const {data,error}=await supabase.from("invoices").update({status:"sent",updated_at:new Date().toISOString()}).eq("id",inv.id).eq("status","draft").select("*").single();
+    if(error)throw error;inv=data;setActiveInvoice(data);
     const {data:mail,error:mailError}=await supabase.functions.invoke("biz3x-email",{body:{action:"send_document",document_type:"invoice",document_id:inv.id}});
-    if(mailError||mail?.error){showNotice("Invoice "+inv.invoice_number+" issued and saved. Email delivery failed: "+(mail?.error||mailError.message)+". You can still print or save the invoice PDF.");}
+    if(mailError||mail?.error)showNotice("Invoice "+inv.invoice_number+" issued and saved. Email delivery failed: "+(mail?.error||mailError.message)+". You can still print or save the invoice PDF.");
     else showNotice("Invoice "+inv.invoice_number+" issued and emailed to the client.");
    }else showNotice("Invoice "+inv.invoice_number+" saved as draft.");
-   setActiveInvoice(inv);await load();
+   await load();
   }catch(e){showError(e);}
   finally{setSaving(false);}
  };
