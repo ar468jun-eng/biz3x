@@ -30,7 +30,6 @@ const compactImage=async file=>{
   return new File([blob],file.name.replace(/\.(jpe?g|png|webp)$/i,".webp"),{type:"image/webp",lastModified:file.lastModified});
  }catch{return file;}
 };
-const COUNTRIES=countries;
 const BUCKET="client-rfq-files";
 
 export default function RFQCenter({user,profile,isStaff=false}){
