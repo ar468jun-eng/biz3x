@@ -49,3 +49,16 @@ The live Supabase project already contains production records. Database changes 
 
 ## CI
 GitHub Actions runs the Node regression tests and a Vite production build on pushes and pull requests to `main`.
+
+## Public website content
+- The public Insights & Blog is available at /insights; individual articles use /insights/<slug>.
+- Biz3X owners and admins can manage posts at /insights/manage after signing in. Drafts are private; published posts are publicly readable.
+- Blog content is stored in public.blog_posts. Row Level Security permits public reads only for published posts and permits content management only for active owner and admin profiles.
+- The initial editorial library contains four practical articles. New articles can be created, edited, published or returned to draft from the content studio.
+- Service pages contain related illustrative business scenarios. These are not presented as named-client results or verified performance claims.
+- The public sitemap is public/sitemap.xml; update it when adding important public routes or initial editorial URLs.
+
+## Client payments
+- Biz3X currently uses its existing manual payment-link and payment-verification workflow. No payment gateway is embedded in the public website.
+- Admins issue a custom payment link or instructions with the invoice; the payment remains pending until Biz3X verifies it in the client workspace.
+- Recurring subscriptions have a minimum initial term of three months unless an accepted proposal or service agreement expressly states otherwise.
