@@ -59,7 +59,7 @@ export default function AuthModal({ mode = "login", onClose }) {
           password,
           options: {
             data: { full_name: fullName.trim(), business_name: businessName.trim() },
-            emailRedirectTo: window.location.origin
+            emailRedirectTo: `${window.location.origin}/auth/confirm`
           }
         });
         if (error) throw error;
