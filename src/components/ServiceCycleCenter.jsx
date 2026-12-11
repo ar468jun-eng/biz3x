@@ -31,7 +31,8 @@ export default function ServiceCycleCenter({user,profile,isStaff=false}){
   if(!form||!form.title.trim()||Number(form.monthly_amount)<=0){setError("Enter an agreement title and a monthly amount greater than zero.");return;}
   setBusy(true);setError("");setNotice("");
   const agreementNumber=number();
-  const {error:e}=await supabase.from("service_agreements").insert({...form,agreement_number:agreementNumber,monthly_amount:Number(form.monthly_amount),duration_months:Number(form.duration_months),status:"sent",created_by:user.id});
+  const {client_email,...agreementValues}=form;
+  const {error:e}=await supabase.from("service_agreements").insert({...agreementValues,agreement_number:agreementNumber,monthly_amount:Number(form.monthly_amount),duration_months:Number(form.duration_months),status:"sent",created_by:user.id});
   if(e)setError(e.message);else{
    setForm(null);
    const emailResult=await supabase.functions.invoke("biz3x-email",{body:{action:"send",to:form.client_email,subject:"Your Biz3X service agreement — "+agreementNumber,email_type:"service_agreement",idempotency_key:"agreement-"+agreementNumber,message:["Hello,","","Your Biz3X service agreement is ready for review.","","Agreement: "+agreementNumber,"Service: "+form.title,"Monthly amount: "+money(form.monthly_amount,form.currency),"Duration: "+form.duration_months+" months","","Scope of work:",form.scope_of_work||"As discussed in your quotation.","","Please sign in to your Biz3X client workspace to review and accept the agreement, choose your payment option and view the related invoice when issued.","","https://biz3x.pages.dev/#client-proposals","","Regards,","Biz3X Team"].join("\n")}});
