@@ -3,6 +3,8 @@ import AuthModal from "./components/AuthModal.jsx";
 import ClientDashboard from "./components/ClientDashboard.jsx";
 import WorkspaceErrorBoundary from "./components/WorkspaceErrorBoundary.jsx";
 import ServiceDetail from "./components/ServiceDetail.jsx";
+import CaseStudiesPage from "./components/CaseStudiesPage.jsx";
+import RestaurantDeliveryCaseStudy from "./components/RestaurantDeliveryCaseStudy.jsx";
 import { supabase } from "./lib/supabase";
 import { buildEnquiryPayload, validateEnquiry } from "./lib/validation.js";
 import CountrySearchSelect,{countryFromValue} from "./components/CountrySearchSelect.jsx";
@@ -575,6 +577,10 @@ function App() {
   const activeService = services.find((service) => service.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") === activeServiceSlug);
   const visibleFaqs = faqs.filter((item) => (faqCategory === "All industries" || item.category === faqCategory) && (!faqQuery.trim() || `${item.q} ${item.a} ${item.category}`.toLowerCase().includes(faqQuery.trim().toLowerCase())));
 
+
+  const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
+  if (currentPath === "/case-studies") return <CaseStudiesPage />;
+  if (currentPath === "/case-studies/restaurant-delivery-menu-management") return <RestaurantDeliveryCaseStudy />;
 
   if (activeService) {
     return <ServiceDetail service={activeService} services={services} onSelectService={navigateToService} onBack={returnToServices} form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />;
