@@ -1429,3 +1429,92 @@ h2,h3,h4,h5,h6{font-weight:700}
     display: none !important;
   }
 }
+
+
+/* BIZ3X MOTION SYSTEM — expressive headings with restrained, premium movement */
+@keyframes b3x-heading-rise {
+  from { opacity: 0; transform: translate3d(0, 34px, 0); filter: blur(8px); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+}
+@keyframes b3x-gradient-flow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+@keyframes b3x-line-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.site-shell .hero-copy .eyebrow {
+  animation: b3x-heading-rise .65s cubic-bezier(.2,.75,.25,1) both;
+}
+.site-shell .hero-copy h1 {
+  animation: b3x-heading-rise .95s cubic-bezier(.2,.75,.25,1) .08s both;
+  transform-origin: 0 100%;
+}
+.site-shell .hero-copy h1 span {
+  display: inline-block;
+  color: transparent !important;
+  background: linear-gradient(105deg, #7257dc 0%, #9a72ef 28%, #26b9c3 54%, #7257dc 78%, #9a72ef 100%);
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: b3x-gradient-flow 7s linear infinite;
+}
+.site-shell .hero-copy .hero-lede {
+  animation: b3x-heading-rise .8s ease .28s both;
+}
+.site-shell .section-heading h2,
+.site-shell .category-heading h3,
+.site-shell .about-copy h2,
+.site-shell .insights-inner h2,
+.site-shell .contact-copy h2,
+.site-shell .service-detail-title-row h1 {
+  animation: b3x-heading-rise .8s cubic-bezier(.2,.75,.25,1) both;
+}
+.site-shell .section-heading h2 span {
+  display: inline-block;
+  color: transparent;
+  background: linear-gradient(100deg, #7257dc, #25b7c1, #7257dc);
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: b3x-gradient-flow 8s linear infinite;
+}
+.site-shell .eyebrow-line {
+  transform-origin: left center;
+  animation: b3x-line-draw .75s cubic-bezier(.2,.75,.25,1) both;
+}
+@supports (animation-timeline: view()) {
+  .site-shell .section-heading h2,
+  .site-shell .category-heading h3,
+  .site-shell .about-copy h2,
+  .site-shell .insights-inner h2,
+  .site-shell .contact-copy h2 {
+    animation: b3x-heading-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 45%;
+  }
+}
+@media (max-width: 760px) {
+  .site-shell .hero-copy h1 { animation-duration: .75s; }
+  .site-shell .hero-copy h1 span { animation-duration: 9s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-shell .hero-copy .eyebrow,
+  .site-shell .hero-copy h1,
+  .site-shell .hero-copy .hero-lede,
+  .site-shell .section-heading h2,
+  .site-shell .category-heading h3,
+  .site-shell .about-copy h2,
+  .site-shell .insights-inner h2,
+  .site-shell .contact-copy h2,
+  .site-shell .service-detail-title-row h1,
+  .site-shell .eyebrow-line,
+  .site-shell .hero-copy h1 span,
+  .site-shell .section-heading h2 span {
+    animation: none !important;
+    transform: none !important;
+    filter: none !important;
+    background-position: 0 50%;
+  }
+}
