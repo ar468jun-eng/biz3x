@@ -959,8 +959,8 @@ section[id]{scroll-margin-top:96px}
 /* Header account actions: separate sign-in and client registration paths. */
 .nav-auth-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .nav .nav-auth-actions .nav-cta{min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 15px;font-size:12px;white-space:nowrap}
-.nav .nav-auth-actions .nav-login{background:transparent!important;color:#20251f!important;border:1px solid #9b9f92!important;box-shadow:none!important}
-.nav .nav-auth-actions .nav-login:hover{background:#f0f2e9!important;border-color:#20251f!important;transform:translateY(-1px)}
+.nav .nav-auth-actions .nav-login{background:#e8edff!important;color:#3448a5!important;border:1px solid #b8c6ff!important;box-shadow:none!important}
+.nav .nav-auth-actions .nav-login:hover{background:#dbe4ff!important;border-color:#879cf0!important;color:#263b96!important;transform:translateY(-1px)}
 .nav .nav-auth-actions .nav-register{background:#20251f!important;color:#fff!important;border:1px solid #20251f!important;box-shadow:none!important}
 .nav .nav-auth-actions .nav-register:hover{background:#596b35!important;border-color:#596b35!important;transform:translateY(-1px)}
 @media(max-width:700px){
