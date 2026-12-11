@@ -85,9 +85,9 @@ async function makePdf(kind:"agreement"|"invoice", doc:any, client:any, agreemen
     page.drawText("Monthly service rate: "+money(rate,doc.currency),{x:355,y:y-44,size:7,font:regular,color:muted});
     y-=39;page.drawLine({start:{x:left,y},end:{x:right,y},thickness:2,color:green});y-=18;
     const gap=10,pw=(W-gap)/2,top=y;
-    panel(left,top,pw,96,"SERVICE PROVIDER",sellerRows);
-    panel(left+pw+gap,top,pw,96,"CLIENT / BILL TO",buyerRows);
-    y=top-108;
+    panel(left,top,pw,115,"SERVICE PROVIDER",sellerRows);
+    panel(left+pw+gap,top,pw,115,"CLIENT / BILL TO",buyerRows);
+    y=top-127;
     const meta=[["INVOICE DATE",date(doc.issued_at)],["DUE DATE",date(doc.due_at)],["SERVICE PERIOD",date(doc.service_period_start||doc.billing_period_start)+" – "+date(doc.service_period_end||doc.billing_period_end)],["RFQ REFERENCE",doc.rfq_number||"—"]];
     const mw=W/4;
     meta.forEach((m,i)=>{page.drawText(m[0],{x:left+i*mw,y,size:6.3,font:bold,color:muted});page.drawText(safe(m[1]),{x:left+i*mw,y:y-12,size:7,font:bold,color:ink});});
