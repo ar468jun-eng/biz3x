@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import AuthModal from "./components/AuthModal.jsx";
 import ClientDashboard from "./components/ClientDashboard.jsx";
+import WorkspaceErrorBoundary from "./components/WorkspaceErrorBoundary.jsx";
 import ServiceDetail from "./components/ServiceDetail.jsx";
 import { supabase } from "./lib/supabase";
 import { buildEnquiryPayload, validateEnquiry } from "./lib/validation.js";
@@ -341,7 +342,7 @@ function App() {
     return (
       <>
         {profileLoading && <div className="biz-dashboard-loading"><div className="biz-dashboard-spinner" /><p>Loading your Biz3X workspace…</p></div>}
-        {!profileLoading && profile && profile.account_status === "active" && <ClientDashboard profile={profile} user={session.user} onSignOut={signOut} />}
+        {!profileLoading && profile && profile.account_status === "active" && <WorkspaceErrorBoundary><ClientDashboard profile={profile} user={session.user} onSignOut={signOut} /></WorkspaceErrorBoundary>}
         {!profileLoading && profile && profile.account_status !== "active" && (
           <div className="biz-dashboard-loading"><div className="biz-dashboard-message">
             <strong>Your Biz3X account is not active.</strong>
