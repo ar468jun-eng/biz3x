@@ -43,9 +43,9 @@ export default function RestaurantOperations({ form, update, onSubmit, submitBus
         .rest-brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:${ink};font-weight:800;font-size:22px}
         .rest-mark{display:grid;place-items:center;width:40px;height:40px;background:${ink};color:${lime};border-radius:50%;font-size:18px}
         .rest-top a:last-child{background:${lime};color:${ink};padding:13px 18px;text-decoration:none;font-size:12px;font-weight:800}
-        .rest-hero{display:grid;grid-template-columns:1fr .9fr;gap:58px;align-items:center;padding:86px 0 92px}
+        .rest-hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.88fr);gap:54px;align-items:center;padding:86px 0 92px}.rest-hero>div:first-child{min-width:0;position:relative;z-index:2}.rest-photo{min-width:0;z-index:1}
         .rest-kicker{font-size:10px;letter-spacing:.18em;font-weight:800;color:${purple};text-transform:uppercase}
-        .rest-hero h1{font-family:"Playfair Display",Georgia,serif;font-size:clamp(44px,5.2vw,68px);line-height:1.04;letter-spacing:-.055em;font-weight:700;margin:22px 0;max-width:680px}
+        .rest-hero h1{font-family:"Playfair Display",Georgia,serif!important;font-size:clamp(42px,4.2vw,58px)!important;line-height:1.12!important;letter-spacing:-.035em!important;font-weight:600!important;margin:22px 0!important;max-width:590px!important;overflow-wrap:normal;position:relative;z-index:2}.rest-heading h2,.rest-split h2,.rest-form-layout h2,.rest-visual-strip h3{font-family:"Playfair Display",Georgia,serif!important}
         .rest-hero h1 em{font-style:normal;color:${purple}}
         .rest-lede{font-size:17px;line-height:1.85;color:#555f53;max-width:570px}
         .rest-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
