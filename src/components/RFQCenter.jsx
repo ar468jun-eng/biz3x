@@ -12,6 +12,23 @@ const S={draft:"Draft",submitted:"Sent for review to Biz3X team",under_review:"U
 const item=()=>({category:"",service_name:"",description:"",quantity:"1",unit:""});
 const makeNumber=()=> "B3X-RFQ-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+crypto.randomUUID().slice(0,6).toUpperCase();
 const MAX_FILE=20*1024*1024;
+// Resize and convert image attachments to WebP when this reduces their size.
+// PDFs and office documents are preserved unchanged.
+const compactImage=async file=>{
+ if(!file.type.startsWith("image/")||file.type==="image/gif")return file;
+ try{
+  const bitmap=await createImageBitmap(file);
+  const scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);
+  bitmap.close?.();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.78));
+  if(!blob||blob.size>=file.size)return file;
+  return new File([blob],file.name.replace(/\.(jpe?g|png|webp)$/i,".webp"),{type:"image/webp",lastModified:file.lastModified});
+ }catch{return file;}
+};
 const COUNTRIES=["United States (+1)","United Kingdom (+44)","India (+91)","Canada (+1)","Australia (+61)","United Arab Emirates (+971)","Saudi Arabia (+966)","Singapore (+65)","New Zealand (+64)","Ireland (+353)","Germany (+49)","France (+33)","Netherlands (+31)","South Africa (+27)","Pakistan (+92)","Bangladesh (+880)","Sri Lanka (+94)","Other / Not listed"];
 const BUCKET="client-rfq-files";
 
@@ -46,11 +63,13 @@ export default function RFQCenter({user,profile,isStaff=false}){
   e.target.value="";
  };
  const uploadFiles=async id=>{
-  for(const file of pendingFiles){
+  for(const original of pendingFiles){
+   const file=await compactImage(original);
+   if(file.size>MAX_FILE)throw new Error("File "+original.name+" exceeds the 20 MB limit after optimization.");
    const path=user.id+"/"+id+"/"+crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
    const up=await supabase.storage.from(BUCKET).upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});
    if(up.error)throw up.error;
-   const meta=await supabase.from("client_rfq_attachments").insert({rfq_id:id,file_name:file.name,storage_path:path,mime_type:file.type||null,file_size:file.size,uploaded_by:user.id});
+   const meta=await supabase.from("client_rfq_attachments").insert({rfq_id:id,file_name:original.name,storage_path:path,mime_type:file.type||null,file_size:file.size,uploaded_by:user.id});
    if(meta.error)throw meta.error;
   }
   PF([]);
