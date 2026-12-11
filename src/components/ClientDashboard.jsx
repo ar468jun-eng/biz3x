@@ -115,9 +115,16 @@ export default function ClientDashboard({profile,user,onSignOut}){
    values.client_id=values.client_id||null;
    if(kind==="proposal"||kind==="invoice") values.created_by=user.id;
    if(kind==="invoice"&&!values.invoice_number)values.invoice_number="B3X-"+Date.now().toString().slice(-8);
-   const {error:e}=await supabase.from(table==="proposal"?"proposals":table==="invoice"?"invoices":table).insert(values);
+   const {data:created,error:e}=await supabase.from(table==="proposal"?"proposals":table==="invoice"?"invoices":table).insert(values).select("*").single();
    if(e)throw e;
-   setForm(null);setNotice("Record created successfully.");await load();
+   setForm(null);
+   if(kind==="invoice"&&values.status==="sent"){
+    const recipient=clients.find(x=>x.id===values.client_id);
+    const emailResult=await supabase.functions.invoke("biz3x-email",{body:{action:"send",to:recipient?.email,subject:"Biz3X invoice "+created.invoice_number,email_type:"service_invoice",idempotency_key:"invoice-"+created.id,message:["Hello,","","Your Biz3X invoice is ready.","","Invoice: "+created.invoice_number,"Description: "+created.description,"Amount due: "+money(created.amount,created.currency),"Due date: "+date(created.due_at),"","Please sign in to your Biz3X client workspace to view the invoice and payment instructions.","","https://biz3x.pages.dev/#client-invoices","","Regards,","Biz3X Team"].join("\n")}});
+    if(emailResult.error||emailResult.data?.error)setError("Invoice created, but email could not be sent: "+(emailResult.data?.error||emailResult.error.message)+". Check Email Centre SMTP settings.");
+    else setNotice("Invoice created and emailed to "+(recipient?.email||"the client")+".");
+   }else setNotice("Record created successfully.");
+   await load();
   }catch(e){setError(errorText(e));}
   finally{setBusy(false);}
  };
@@ -143,8 +150,20 @@ export default function ClientDashboard({profile,user,onSignOut}){
  const verifyPayment=async(payment,status)=>{
   setBusy(true);setError("");setNotice("");
   const patch={status,verified_by:user.id,verified_at:new Date().toISOString()};
+  const before=await supabase.from("invoices").select("id,agreement_id,sequence_no").eq("id",payment.invoice_id).maybeSingle();
   const {error:e}=await supabase.from("payments").update(patch).eq("id",payment.id);
-  if(e)setError(errorText(e));else{setNotice("Payment review saved.");await load();}
+  if(e)setError(errorText(e));else{
+   let emailNotice="";
+   if(status==="verified"&&before.data?.agreement_id){
+    const next=await supabase.from("invoices").select("*").eq("agreement_id",before.data.agreement_id).gt("sequence_no",before.data.sequence_no||0).eq("status","sent").order("sequence_no",{ascending:true}).limit(1).maybeSingle();
+    if(next.data){
+     const client=clients.find(x=>x.id===next.data.client_id);
+     const emailResult=await supabase.functions.invoke("biz3x-email",{body:{action:"send",to:client?.email,subject:"Your next Biz3X billing invoice — "+next.data.invoice_number,email_type:"service_invoice",idempotency_key:"invoice-"+next.data.id,message:["Hello,","","Your next monthly Biz3X service invoice is ready.","","Invoice: "+next.data.invoice_number,"Description: "+next.data.description,"Amount due: "+money(next.data.amount,next.data.currency),"Billing period: "+date(next.data.billing_period_start)+" – "+date(next.data.billing_period_end),"Due date: "+date(next.data.due_at),"","Please sign in to your Biz3X client workspace to view the invoice and payment instructions.","","https://biz3x.pages.dev/#client-invoices","","Regards,","Biz3X Team"].join("\n")}});
+     emailNotice=emailResult.error||emailResult.data?.error?" The next invoice was created, but its email could not be sent; check Email Centre SMTP settings.":" The next monthly invoice was emailed to "+(client?.email||"the client")+".";
+    }
+   }
+   setNotice("Payment review saved."+emailNotice);await load();
+  }
   setBusy(false);
  };
  const pageTitle=tabs.find(t=>t.id===tab)?.label||"Business overview";
