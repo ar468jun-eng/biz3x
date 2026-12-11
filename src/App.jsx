@@ -90,6 +90,7 @@ function App() {
   const [submitBusy, setSubmitBusy] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [authMode, setAuthMode] = useState(null);
+  const [recoveryAuthorized, setRecoveryAuthorized] = useState(false);
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [profile, setProfile] = useState(null);
@@ -122,8 +123,12 @@ function App() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!active) return;
       setSession(nextSession ?? null);
-      if (event === "PASSWORD_RECOVERY") setAuthMode("recovery");
+      if (event === "PASSWORD_RECOVERY") {
+        setRecoveryAuthorized(true);
+        setAuthMode("recovery");
+      }
       if (event === "SIGNED_OUT") {
+        setRecoveryAuthorized(false);
         setProfile(null);
         setProfileError("");
         setAuthMode(null);
@@ -140,10 +145,16 @@ function App() {
         const tokenType = url.searchParams.get("type");
         let sessionResult;
 
-        // Email confirmation links use a token hash so they work when opened
-        // from Gmail, another browser, or another device without the signup
-        // browser's locally stored PKCE verifier.
-        if (tokenHash && tokenType === "email") {
+        // Recovery links use a one-time token hash, independent of the requesting
+        // browser's locally stored PKCE verifier. This supports cross-device resets.
+        if (tokenHash && tokenType === "recovery") {
+          sessionResult = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
+          if (sessionResult.error) throw sessionResult.error;
+          if (!sessionResult.data?.session) throw new Error("The password-reset link could not establish a secure session. Request a new reset link.");
+          removeAuthParams();
+          setRecoveryAuthorized(true);
+          setAuthMode("recovery");
+        } else if (tokenHash && tokenType === "email") {
           sessionResult = await supabase.auth.verifyOtp({
             token_hash: tokenHash,
             type: "email"
@@ -168,13 +179,19 @@ function App() {
 
         if (sessionResult?.error) throw sessionResult.error;
         if (!active) return;
-        if (url.searchParams.get("flow") === "recovery") setAuthMode("recovery");
+        // A bare flow=recovery query is never trusted. Legacy PKCE recovery is
+        // accepted only after a successful code exchange on this browser.
+        if (url.searchParams.get("flow") === "recovery" && url.searchParams.has("code") && sessionResult?.data?.session) {
+          setRecoveryAuthorized(true);
+          setAuthMode("recovery");
+        }
         setSession(sessionResult?.data?.session ?? null);
       } catch (error) {
         if (!active) return;
         console.error("Biz3X authentication callback failed:", error);
         setProfileError(error?.message || "We couldn't complete sign-in. Please try again.");
         setSession(null);
+        setRecoveryAuthorized(false);
         // A failed PKCE exchange cannot reuse the same one-time code.
         if (new URL(window.location.href).searchParams.has("code")) {
           const clean = new URL(window.location.href);
@@ -529,7 +546,7 @@ function App() {
       </main>
 
       <footer className="footer"><div className="section-wrap"><div className="footer-main"><div className="footer-brand"><a className="brand" href="#home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><p>Practical business support and digital solutions for small businesses ready to move forward.</p></div><div className="footer-links"><div><b>Explore</b><a href="#services">Services</a><a href="#our-work">Our Work</a><a href="#custom-packages">Custom packages</a><a href="#industries">Industries</a><a href="#about">About Biz3X</a><a href="#insights">Insights</a></div><div><b>Get started</b><a href="#contact">Contact us</a><a href="#contact">Request a quote</a><a href="#contact">Book a consultation</a></div><div><b>Information</b><a href="#terms">Terms of service</a><a href="#privacy">Privacy policy</a><button className="footer-auth-link" type="button" onClick={() => setAuthMode("login")}>Client login <ArrowUpRight size={14} /></button></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Made for businesses moving forward <i>✳</i></span><a href="#home">Back to top ↑</a></div></div></footer>
-      {authMode && <AuthModal mode={authMode} onClose={() => setAuthMode(null)} />}
+      {authMode && <AuthModal mode={authMode} recoveryAuthorized={recoveryAuthorized} onClose={() => setAuthMode(null)} />}
       <a className="whatsapp-float" href="https://wa.me/918977944703?text=Hello%20Biz3X%20Team%2C%20I%27m%20interested%20in%20your%20services.%20I%27d%20like%20to%20know%20more." target="_blank" rel="noreferrer" aria-label="Chat with Biz3X on WhatsApp"><MessageCircle size={23}/></a>
     </div>
   );
