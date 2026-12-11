@@ -38,7 +38,7 @@ async function makePdf(kind:"agreement"|"invoice", doc:any, client:any, agreemen
     draw("Client: "+(client.business_name||client.full_name||"Client"));draw("Client email: "+client.email);
     draw("Service: "+doc.title,11,true);draw("Scope of work: "+(doc.scope_of_work||"As defined in the accepted quotation."));
     draw("Term: "+doc.duration_months+" months");draw("Monthly fee: "+money(doc.monthly_amount,doc.currency));
-    draw("Payment option: "+(doc.payment_choice==="full_advance"?"Full advance":"Monthly payments"));
+    draw("Payment option: "+(doc.payment_choice==="full_advance"?"Full advance":doc.payment_choice==="monthly"?"Monthly payments":"Client selects monthly payments or full advance when accepting this agreement."));
     draw("Payment terms: "+(doc.payment_instructions||"As shown on the invoice issued by Biz3X."));
     draw("Payment link: "+(doc.payment_url||"See the client dashboard for payment instructions."));
     draw("Start date: "+date(doc.start_date));draw("End date: "+date(doc.end_date));
@@ -136,8 +136,10 @@ Deno.serve(async(req)=>{
   const {data:authClient}=await admin.auth.admin.getUserById(doc.client_id);
   const recipient=validEmail(authClient?.user?.email)?authClient.user.email:client?.email;
   if(!client||!validEmail(recipient))return reply({error:"The client account does not have a valid registered email address."},409);
-  const {data:ownerProfile}=await admin.from("profiles").select("email").eq("role","owner").eq("account_status","active").limit(1).maybeSingle();
-  const ownerCopy=validEmail(ownerProfile?.email)?ownerProfile.email:(staff.role==="owner"&&validEmail(staff.email)?staff.email:null);
+  const {data:ownerProfile}=await admin.from("profiles").select("id,email").eq("role","owner").eq("account_status","active").limit(1).maybeSingle();
+  let ownerCopy=validEmail(ownerProfile?.email)?ownerProfile.email:null;
+  if(!ownerCopy&&ownerProfile?.id){const {data:ownerAuth}=await admin.auth.admin.getUserById(ownerProfile.id);if(validEmail(ownerAuth?.user?.email))ownerCopy=ownerAuth.user.email;}
+  if(!ownerCopy&&staff.role==="owner"&&validEmail(staff.email))ownerCopy=staff.email;
   const idempotencyKey="document:"+kind+":"+doc.id;
   const {data:existing}=await admin.from("email_delivery_logs").select("id,status").eq("idempotency_key",idempotencyKey).maybeSingle();
   if(existing?.status==="sent")return reply({ok:true,duplicate:true,recipient});
