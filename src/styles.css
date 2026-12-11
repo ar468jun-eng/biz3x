@@ -1410,3 +1410,22 @@ h2,h3,h4,h5,h6{font-weight:700}
   .site-shell .hero-visual .floating-chip { max-width: 47%; }
   .site-shell .service-detail-title-row h1 { font-size: 36px !important; }
 }
+
+
+/* Brand direction: keep the homepage hero on one continuous warm ivory shade.
+   Remove the contrasting grey-green right-side panel completely. */
+.site-shell .hero {
+  background: #f7f7f1 !important;
+}
+.site-shell .hero::after {
+  content: none !important;
+  display: none !important;
+}
+@media (max-width: 760px) {
+  .site-shell .hero {
+    background: #f7f7f1 !important;
+  }
+  .site-shell .hero::after {
+    display: none !important;
+  }
+}
