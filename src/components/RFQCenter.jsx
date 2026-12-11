@@ -104,12 +104,13 @@ export default function RFQCenter({user,profile,isStaff=false}){
    if(submit){
     const z=await supabase.from("client_rfqs").update({status:"submitted",submitted_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",id);
     if(z.error)throw z.error;
+    const pdfResult=await supabase.functions.invoke("generate-rfq-pdf",{body:{rfq_id:id}});
     const emailResult=await supabase.functions.invoke("send-rfq-confirmation",{body:{rfq_id:id}});
     if(emailResult.error||emailResult.data?.error){
      const detail=emailResult.data?.error||emailResult.error.message||"Email delivery could not be confirmed.";
-     M("Your RFQ "+rfq.rfq_number+" was submitted successfully, but the confirmation email could not be sent. "+detail);
+     M("Your RFQ "+rfq.rfq_number+" was submitted successfully. "+(pdfResult.error||pdfResult.data?.error?"PDF storage needs attention. ":"")+"Confirmation email could not be sent. "+detail);
     }else{
-     M("Sent for review to Biz3X team. Reference "+rfq.rfq_number+" has been emailed to "+(emailResult.data?.recipient||profile.email||user.email)+". You can track it in your RFQ Centre.");
+     M("Sent for review to Biz3X team. "+(pdfResult.error||pdfResult.data?.error?"PDF could not be stored automatically. ":"PDF saved securely in your Biz3X account. ")+"Reference "+rfq.rfq_number+" has been emailed to "+(emailResult.data?.recipient||profile.email||user.email)+". You can track it in your RFQ Centre.");
     }
     R(null);
    }else M("Draft saved. You can return and edit it before submission.");
@@ -129,8 +130,9 @@ export default function RFQCenter({user,profile,isStaff=false}){
   {list.filter(x=>filter==="all"||x.status===filter).map(x=><article className="biz-rfq-row" key={x.id}><div><strong>{x.rfq_number}</strong><h3>{x.project_name}</h3><small>{isStaff?(x.client?.business_name||x.client?.full_name||x.client?.email||"Client"):new Date(x.created_at).toLocaleDateString()}</small></div><span className="biz-status">{S[x.status]||x.status}</span><button className="biz-btn secondary mini" onClick={()=>open(x)}><Eye size={14}/> View</button>{!isStaff&&<button className="biz-btn secondary mini" onClick={()=>duplicate(x)}><Copy size={13}/> Duplicate</button>}{!isStaff&&x.status!=="draft"&&["submitted","under_review","clarification_required"].includes(x.status)&&<button className="biz-btn secondary mini" onClick={async()=>{const {data,error}=await supabase.rpc("withdraw_client_rfq",{target_rfq_id:x.id});if(error)E(error.message);else if(!data)E("This request can no longer be withdrawn.");else{M("Request withdrawn.");load();}}}><XCircle size={13}/> Withdraw</button>}{isStaff&&<select aria-label="Update RFQ status" value={x.status} onChange={async e=>{const {error}=await supabase.from("client_rfqs").update({status:e.target.value,updated_at:new Date().toISOString()}).eq("id",x.id);if(error)E(error.message);else{const notice=await supabase.functions.invoke("send-rfq-update",{body:{action:"status",rfq_id:x.id}});if(notice.error||notice.data?.error)M("Status updated. Email notification could not be sent: "+(notice.data?.error||notice.error?.message));else M("Status updated and customer notified by email.");load();}}}>{Object.entries(S).filter(([k])=>k!=="draft").map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>}</article>)}
   {!list.length&&<div className="biz-empty">{busy?"Loading requests…":"No RFQs yet. Create your first service request to get started."}</div>}
  </section>;
- const downloadPDF=()=>{
-  // Use the browser's native PDF renderer so the document stays crisp and no oversized PDF library is added.
+ const downloadPDF=async()=>{
+  const stored=attachments.find(a=>a.file_name===(rfq.rfq_number+".pdf"));
+  if(stored){await download(stored);return;}
   const previous=document.title;
   document.title=(rfq.rfq_number||"Biz3X-RFQ")+".pdf";
   window.print();
