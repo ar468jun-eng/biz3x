@@ -72,3 +72,21 @@
 .biz-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}
 @media(max-width:900px){.biz-app-layout{grid-template-columns:190px minmax(0,1fr)}.biz-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.biz-sidebar{padding:22px 10px}.biz-sidebar>button{font-size:10px;gap:8px}}
 @media(max-width:650px){.biz-app-layout{display:block}.biz-sidebar{position:sticky;top:0;z-index:5;display:flex;flex-direction:row;overflow-x:auto;padding:8px;background:#fff;border-right:0;border-bottom:1px solid #e9eaf1}.biz-sidebar-label,.biz-sidebar-profile{display:none}.biz-sidebar>button{width:auto;flex:none;white-space:nowrap;padding:10px;font-size:10px}.biz-main-panel{padding:28px 15px 45px}.biz-page-top{align-items:flex-start}.biz-stat-grid{gap:9px}.biz-stat-card{padding:15px}.biz-stat-card strong{font-size:25px}.biz-toolbar{align-items:stretch;flex-direction:column}.biz-toolbar-actions{flex-wrap:wrap}.biz-activity-row{grid-template-columns:65px minmax(0,1fr) auto}.biz-activity-row small{display:none}.biz-form-grid{grid-template-columns:1fr}.biz-workspace-header{padding:12px 15px}}
+
+
+/* Enquiry CRM: visible contact actions and complete lead detail panel */
+.biz-contact-link{display:block;color:#6552d5;text-decoration:none;font-size:11px;margin-top:4px;overflow-wrap:anywhere}
+.biz-contact-link:hover{text-decoration:underline}
+.biz-enquiry-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.biz-enquiry-actions a{text-decoration:none}
+.biz-enquiry-modal{width:min(760px,calc(100vw - 32px));max-height:88vh;overflow:auto}
+.biz-enquiry-modal h2{margin:5px 0 20px}
+.biz-enquiry-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;margin-bottom:22px}
+.biz-enquiry-detail-grid>div{min-width:0;display:grid;gap:5px}
+.biz-enquiry-detail-grid small{font-size:10px;color:#85889a;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.biz-enquiry-detail-grid strong,.biz-enquiry-detail-grid a,.biz-enquiry-detail-grid p{font-size:12px;color:#292b40;overflow-wrap:anywhere;margin:0}
+.biz-enquiry-detail-grid a{color:#6552d5}
+.biz-enquiry-detail-grid .wide{grid-column:1/-1;padding:12px;background:#f7f7fb;border-radius:8px}
+.biz-enquiry-modal .biz-form-grid{margin-top:18px}
+.biz-enquiry-modal .biz-field textarea{min-height:105px}
+@media(max-width:700px){.biz-enquiry-detail-grid{grid-template-columns:1fr}.biz-enquiry-detail-grid .wide{grid-column:auto}.biz-enquiry-actions{min-width:130px}.biz-enquiry-modal{padding:22px 17px}}
