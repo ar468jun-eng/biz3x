@@ -1,20 +1,51 @@
 # Biz3X
 
-> Biz3X provides remote business operations, back-office support, digital marketing, website and software development, e-commerce, and online platform management services worldwide.
+> Biz3X is a remote business support and digital solutions partner for small and growing businesses. Services include back-office operations, digital marketing, website and software development, e-commerce operations, and online platform management.
 
-## Website
-- https://biz3x.pages.dev/
-- https://biz3x.pages.dev/insights
-- https://biz3x.pages.dev/privacy
-- https://biz3x.pages.dev/terms
+## About Biz3X
+
+Biz3X helps businesses organize recurring operations and manage their digital presence through tailored project work and ongoing monthly services. Work is delivered remotely worldwide.
+
+- Website: https://biz3x.pages.dev/
+- About: https://biz3x.pages.dev/about/
+- Contact: mailto:biz3xofficial@gmail.com
+- Service availability: Website available 24/7; services delivered remotely.
 
 ## Services
-Biz3X offers tailored business support, invoice and accounts administration, inventory and product management, virtual assistance, data management and reporting, website and software development, SEO, digital marketing, social media management, e-commerce operations, marketplace management, and restaurant delivery-platform management.
+
+### Business Operations and Back-Office Support
+- [Invoice Processing and Accounts Administration](https://biz3x.pages.dev/services/invoice-processing-accounts-administration)
+- [Inventory and Product Management](https://biz3x.pages.dev/services/inventory-product-management)
+- [Virtual Assistant and Back-Office Support](https://biz3x.pages.dev/services/virtual-assistant-back-office-support)
+- [Data Management and Business Reporting](https://biz3x.pages.dev/services/data-management-reporting)
+
+### Digital Marketing and Growth
+- [Digital Marketing, SEO and Social Media](https://biz3x.pages.dev/services/digital-marketing-seo)
+
+### Website and Software Development
+- [Website Design and Software Solutions](https://biz3x.pages.dev/services/website-software-solutions)
+
+### E-commerce and Platform Management
+- [E-commerce and Order Processing Support](https://biz3x.pages.dev/services/e-commerce-order-processing-support)
+- [Online Platform and Marketplace Management](https://biz3x.pages.dev/services/online-platform-management)
+
+## Insights and Guides
+
+- [Insights and Blog](https://biz3x.pages.dev/insights)
+- [Back-office outsourcing for small businesses](https://biz3x.pages.dev/insights/outsourcing-back-office-work-small-business)
+- [Local SEO foundations for small businesses](https://biz3x.pages.dev/insights/local-seo-foundations-small-business)
+- [Restaurant delivery platform and menu consistency](https://biz3x.pages.dev/insights/restaurant-delivery-platform-menu-consistency)
+- [E-commerce product listing checklist](https://biz3x.pages.dev/insights/ecommerce-product-listing-catalogue-checklist)
+
+## How Engagement Works
+
+Services are scoped through a tailored proposal. Ongoing monthly subscriptions generally have a minimum initial term of three months, subject to the accepted proposal or agreement. After proposal acceptance, Biz3X issues a custom payment link; onboarding follows payment verification.
+
+## Policies
+
+- [Privacy Policy](https://biz3x.pages.dev/privacy)
+- [Terms and Conditions](https://biz3x.pages.dev/terms)
 
 ## Contact
-- Email: biz3xofficial@gmail.com
-- Service coverage: Remote, worldwide
-- Website availability: 24/7
 
-## Engagement
-Services are scoped through a tailored proposal. Ongoing monthly subscriptions generally require a minimum initial term of three months, subject to the accepted proposal or agreement. Payment links are issued by Biz3X after proposal acceptance and payment is verified before onboarding.
+For enquiries and consultations, email biz3xofficial@gmail.com.
