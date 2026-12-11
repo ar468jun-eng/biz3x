@@ -54,7 +54,8 @@ export default function InvoiceGenerator({clients=[],user,onCreated,onNotice,onE
    if(inv.error)throw inv.error;setRecords(inv.data||[]);
   }catch(e){showError(e);}finally{setLoading(false);}
  };
- useEffect(()=>{load();},[]);\n useEffect(()=>{if(!form.client_id&&clients.length)set("client_id",clients[0].id);},[clients,form.client_id]);
+ useEffect(()=>{load();},[]);
+ useEffect(()=>{if(!form.client_id&&clients.length)set("client_id",clients[0].id);},[clients,form.client_id]);
  useEffect(()=>{
   const client=clients.find(x=>x.id===form.client_id)||null;setSelectedClient(client);
   if(!form.client_id){setBilling(null);return;}
