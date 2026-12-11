@@ -71,10 +71,10 @@ async function makePdf(kind:"agreement"|"invoice", doc:any, client:any, agreemen
     const rate=Number(doc.monthly_rate||0);
     const option=doc.payment_option||"monthly";
     const service=doc.service_name||doc.description||"Business services";
-    const price=(n:number)=>rate*n-(n===12&&option==="full_advance"?rate*1.2:0);
+    const price=(n:number)=>rate*n-(n===12&&months===12&&option==="full_advance"?rate*1.2:0);
     const clientName=doc.bill_to_legal_name||client.business_name||client.full_name||"Client";
-    const sellerRows=[from.legal_name||from.display_name||"Biz3X",from.address_line1,from.address_line2,[from.city,from.state_region,from.postal_code].filter(Boolean).join(", "),from.country,from.email,from.website].filter(Boolean);
-    const buyerRows=[clientName,doc.bill_to_attention_to?"Attn: "+doc.bill_to_attention_to:"",doc.bill_to_address_line1,doc.bill_to_address_line2,[doc.bill_to_city,doc.bill_to_state_region,doc.bill_to_postal_code].filter(Boolean).join(", "),doc.bill_to_country,doc.bill_to_email||client.email].filter(Boolean);
+    const sellerRows=[from.legal_name||from.display_name||"Biz3X",from.address_line1,from.address_line2,[from.city,from.state_region,from.postal_code].filter(Boolean).join(", "),from.country,from.email,from.phone,from.website,from.tax_registration_number?"Tax registration: "+from.tax_registration_number:""].filter(Boolean);
+    const buyerRows=[clientName,doc.bill_to_attention_to?"Attn: "+doc.bill_to_attention_to:"",doc.bill_to_address_line1,doc.bill_to_address_line2,[doc.bill_to_city,doc.bill_to_state_region,doc.bill_to_postal_code].filter(Boolean).join(", "),doc.bill_to_country,doc.bill_to_email||client.email,doc.bill_to_phone,doc.bill_to_tax_registration_number?"Tax registration: "+doc.bill_to_tax_registration_number:""].filter(Boolean);
     page.drawText("Biz",{x:left,y,size:24,font:bold,color:rgb(.08,.20,.17)});
     page.drawText("3X",{x:left+35,y,size:24,font:bold,color:green});
     page.drawText("DIGITAL SOLUTIONS & BUSINESS SERVICES",{x:left,y:y-13,size:6.5,font:bold,color:muted});
