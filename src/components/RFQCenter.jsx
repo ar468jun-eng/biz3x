@@ -46,6 +46,17 @@ export default function RFQCenter({user,profile,isStaff=false,openRfqId=null,onO
   B(false);
  };
  useEffect(()=>{load();},[]);
+ useEffect(()=>{
+  if(!user?.id)return undefined;
+  const refreshUnread=async()=>{
+   const {data,error}=await supabase.from("rfq_notifications").select("rfq_id").eq("recipient_id",user.id).is("read_at",null);
+   if(!error)UBR((data||[]).reduce((counts,row)=>({...counts,[row.rfq_id]:(counts[row.rfq_id]||0)+1}),{}));
+  };
+  const channel=supabase.channel("rfq-unread-list-"+user.id)
+   .on("postgres_changes",{event:"*",schema:"public",table:"rfq_notifications",filter:"recipient_id=eq."+user.id},refreshUnread)
+   .subscribe();
+  return()=>{supabase.removeChannel(channel);};
+ },[user.id]);
  const loadAttachments=async id=>{
   const {data,error}=await supabase.from("client_rfq_attachments").select("*").eq("rfq_id",id).order("created_at");
   if(error)E(error.message);else A(data||[]);
