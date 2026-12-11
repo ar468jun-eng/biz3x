@@ -13,8 +13,8 @@ export default function ServiceCycleCenter({user,profile,isStaff=false}){
   setBusy(true);setError("");
   try{
    const [a,p,i,pm]=await Promise.all([
-    supabase.from("service_agreements").select("*,client:profiles!service_agreements_client_id_fkey(full_name,business_name),proposal:proposals(title)").order("created_at",{ascending:false}),
-    isStaff?supabase.from("proposals").select("*,client:profiles!proposals_client_id_fkey(full_name,business_name)").eq("status","accepted").order("created_at",{ascending:false}):Promise.resolve({data:[],error:null}),
+    supabase.from("service_agreements").select("*,client:profiles!service_agreements_client_id_fkey(full_name,business_name,email),proposal:proposals(title)").order("created_at",{ascending:false}),
+    isStaff?supabase.from("proposals").select("*,client:profiles!proposals_client_id_fkey(full_name,business_name,email)").eq("status","accepted").order("created_at",{ascending:false}):Promise.resolve({data:[],error:null}),
     supabase.from("invoices").select("*").not("agreement_id","is",null).order("sequence_no",{ascending:true}),
     supabase.from("payments").select("*").order("created_at",{ascending:false})
    ]);
@@ -25,13 +25,20 @@ export default function ServiceCycleCenter({user,profile,isStaff=false}){
  },[isStaff]);
  useEffect(()=>{load();},[load]);
  const createAgreement=async proposal=>{
-  setForm({proposal_id:proposal.id,rfq_id:proposal.rfq_id||null,client_id:proposal.client_id,title:proposal.title,scope_of_work:proposal.description||"",currency:proposal.currency||"USD",monthly_amount:String(proposal.amount||""),duration_months:"3",payment_instructions:proposal.payment_instructions||"",payment_url:proposal.payment_url||""});
+  setForm({proposal_id:proposal.id,rfq_id:proposal.rfq_id||null,client_id:proposal.client_id,title:proposal.title,scope_of_work:proposal.description||"",currency:proposal.currency||"USD",monthly_amount:String(proposal.amount||""),duration_months:"3",payment_instructions:proposal.payment_instructions||"",payment_url:proposal.payment_url||"",client_email:proposal.client?.email||""});
  };
  const saveAgreement=async()=>{
   if(!form||!form.title.trim()||Number(form.monthly_amount)<=0){setError("Enter an agreement title and a monthly amount greater than zero.");return;}
   setBusy(true);setError("");setNotice("");
-  const {error:e}=await supabase.from("service_agreements").insert({...form,agreement_number:number(),monthly_amount:Number(form.monthly_amount),duration_months:Number(form.duration_months),status:"sent",created_by:user.id});
-  if(e)setError(e.message);else{setForm(null);setNotice("Service agreement sent to the client workspace.");await load();}
+  const agreementNumber=number();
+  const {error:e}=await supabase.from("service_agreements").insert({...form,agreement_number:agreementNumber,monthly_amount:Number(form.monthly_amount),duration_months:Number(form.duration_months),status:"sent",created_by:user.id});
+  if(e)setError(e.message);else{
+   setForm(null);
+   const emailResult=await supabase.functions.invoke("biz3x-email",{body:{action:"send",to:form.client_email,subject:"Your Biz3X service agreement — "+agreementNumber,email_type:"service_agreement",idempotency_key:"agreement-"+agreementNumber,message:["Hello,","","Your Biz3X service agreement is ready for review.","","Agreement: "+agreementNumber,"Service: "+form.title,"Monthly amount: "+money(form.monthly_amount,form.currency),"Duration: "+form.duration_months+" months","","Scope of work:",form.scope_of_work||"As discussed in your quotation.","","Please sign in to your Biz3X client workspace to review and accept the agreement, choose your payment option and view the related invoice when issued.","","https://biz3x.pages.dev/#client-proposals","","Regards,","Biz3X Team"].join("\n")}});
+   if(emailResult.error||emailResult.data?.error)setError("Agreement was saved, but email could not be sent: "+(emailResult.data?.error||emailResult.error.message)+". Check Email Centre SMTP settings and resend.");
+   else setNotice("Service agreement created and emailed to "+form.client_email+".");
+   await load();
+  }
   setBusy(false);
  };
  const accept=async(a,choice)=>{
@@ -43,7 +50,17 @@ export default function ServiceCycleCenter({user,profile,isStaff=false}){
  const issueInvoice=async a=>{
   setBusy(true);setError("");setNotice("");
   const {data,error:e}=await supabase.rpc("create_agreement_initial_invoice",{target_agreement_id:a.id});
-  if(e)setError(e.message);else{setNotice("Initial invoice generated and added to the client's billing centre.");await load();}
+  if(e)setError(e.message);else{
+   const invoiceResult=await supabase.from("invoices").select("*").eq("id",data).single();
+   if(invoiceResult.error)setError("Invoice was generated but could not be loaded for email: "+invoiceResult.error.message);
+   else{
+    const inv=invoiceResult.data;
+    const emailResult=await supabase.functions.invoke("biz3x-email",{body:{action:"send",to:a.client?.email,subject:"Biz3X invoice "+inv.invoice_number,email_type:"service_invoice",idempotency_key:"invoice-"+inv.id,message:["Hello,","","Your Biz3X invoice is ready.","","Invoice: "+inv.invoice_number,"Description: "+inv.description,"Amount due: "+money(inv.amount,inv.currency),"Issued: "+date(inv.issued_at),"Due: "+date(inv.due_at),"","Payment instructions:",inv.wise_payment_instructions||"Please sign in to your Biz3X client workspace for payment instructions.",inv.wise_payment_url?"Payment link: "+inv.wise_payment_url:"","","Please sign in to your Biz3X client workspace to view the invoice and submit your payment reference.","","https://biz3x.pages.dev/#client-invoices","","Regards,","Biz3X Team"].join("\n")}});
+    if(emailResult.error||emailResult.data?.error)setError("Invoice was generated, but email could not be sent: "+(emailResult.data?.error||emailResult.error.message)+". Check Email Centre SMTP settings and resend.");
+    else setNotice("Invoice "+inv.invoice_number+" generated and emailed to "+(a.client?.email||"the client")+".");
+   }
+   await load();
+  }
   setBusy(false);
  };
  const submitPayment=async inv=>{
