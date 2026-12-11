@@ -19,7 +19,7 @@ export default function ClientDashboard({profile,user,onSignOut}){
  const [selectedEnquiry,setSelectedEnquiry]=useState(null);
  const [enquiryNotes,setEnquiryNotes]=useState("");
  const [followUpAt,setFollowUpAt]=useState("");
- const [teamInvite,setTeamInvite]=useState({full_name:"",email:"",role:"sales"});
+ const [teamInvite,setTeamInvite]=useState({full_name:"Biz3X Official",email:"biz3xofficial@gmail.com",role:"owner"});
  const role=profile.role||"client";
  const isStaff=["owner","admin","sales"].includes(role);
  const isOwner=role==="owner";
@@ -95,7 +95,7 @@ export default function ClientDashboard({profile,user,onSignOut}){
    if(e)throw e;
    if(result?.error)throw new Error(result.error);
    setNotice(`Invitation email sent to ${result.email}. The account will appear as invited until they accept.`);
-   setTeamInvite({full_name:"",email:"",role:"sales"});
+   setTeamInvite({full_name:"Biz3X Official",email:"biz3xofficial@gmail.com",role:"owner"});
    await load();
   }catch(e){setError(errorText(e));}
   finally{setBusy(false);}
