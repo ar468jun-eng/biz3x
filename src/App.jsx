@@ -590,7 +590,7 @@ function App() {
         </a>
         <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X /> : <Menu />}</button>
         <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          {[["Services", "/#services"], ["Our Work", "/#our-work"], ["Custom Packages", "/#custom-packages"], ["FAQs", "/faqs"], ["About", "/#about"], ["Contact", "/#contact"]].map(([label, href]) => <a key={label} href={href} onClick={closeMenu}>{label}</a>)}
+          {[["Services", "/#services"], ["Our Work", "/#our-work"], ["Case Studies", "/case-studies/"], ["Custom Packages", "/#custom-packages"], ["FAQs", "/faqs"], ["About", "/#about"], ["Contact", "/#contact"]].map(([label, href]) => <a key={label} href={href} onClick={closeMenu}>{label}</a>)}
           <div className="nav-auth-actions"><button className="nav-cta nav-login" type="button" onClick={() => { closeMenu(); setAuthMode("login"); }}>Log in <ArrowUpRight size={16} /></button><button className="nav-cta nav-register" type="button" onClick={() => { closeMenu(); setAuthMode("register"); }}>Create account <ArrowUpRight size={16} /></button></div><a className="nav-cta" href="#contact" onClick={closeMenu}>Let's talk <ArrowUpRight size={16} /></a>
         </nav>
       </header>
@@ -678,6 +678,34 @@ function App() {
           <p className="portfolio-note">Project descriptions reflect the work and support provided by Biz3X. Client website links are intentionally not displayed.</p>
         </section>
 
+        <section className="homepage-case-studies" id="case-studies">
+          <div className="section-wrap homepage-case-layout">
+            <div className="homepage-case-copy">
+              <div className="eyebrow"><span className="eyebrow-line" /> THE BIZ3X BUSINESS PLAYBOOK</div>
+              <h2>Real business challenges.<br /><span>Practical ways forward.</span></h2>
+              <p>Explore detailed, research-informed case studies showing how everyday operational problems can be addressed with the right combination of business support, digital solutions and clear processes.</p>
+              <a className="button button-primary" href="/case-studies/">Explore all case studies <ArrowRight size={18} /></a>
+              <small className="homepage-case-note">Illustrative scenarios are clearly identified. Results are never presented as client outcomes without evidence and permission.</small>
+            </div>
+            <div className="homepage-case-feature">
+              <div className="homepage-case-feature-top"><span>FEATURED CASE STUDY · DAY 01</span><span className="homepage-case-live"><i /> AVAILABLE</span></div>
+              <div className="homepage-case-feature-art" role="img" aria-label="Restaurant team preparing food and managing service" />
+              <div className="homepage-case-feature-body">
+                <small>RESTAURANTS & HOSPITALITY</small>
+                <h3>When every delivery platform becomes another job</h3>
+                <p>Explore the operational challenge of keeping menus, availability, listings and customer updates consistent across delivery channels.</p>
+                <a href="/case-studies/restaurant-delivery-menu-management">Read the Day 01 case study <ArrowUpRight size={16} /></a>
+              </div>
+            </div>
+            <div className="homepage-case-bottom">
+              <div><strong>30</strong><span>business challenges</span></div>
+              <div><strong>One</strong><span>practical playbook</span></div>
+              <div><strong>Clear</strong><span>solutions and scope</span></div>
+              <a href="/case-studies/">Visit the Case Studies library <ArrowUpRight size={16} /></a>
+            </div>
+          </div>
+        </section>
+
         <section className="custom-packages-section" id="custom-packages">
           <div className="section-wrap custom-packages-layout">
             <div className="custom-packages-copy">
@@ -739,7 +767,7 @@ function App() {
         )}
       </main>
 
-      <footer className="footer"><div className="section-wrap"><div className="footer-main"><div className="footer-brand"><a className="brand" href="#home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><p>Practical business support and digital solutions for small businesses ready to move forward.</p></div><div className="footer-links"><div><b>Explore</b><a href="#services">Services</a><a href="#our-work">Our Work</a><a href="#custom-packages">Custom packages</a><a href="#about">About Biz3X</a><a href="/faqs">FAQs</a></div><div><b>Get started</b><a href="#contact">Contact us</a><a href="#contact">Request a quote</a><a href="#contact">Book a consultation</a></div><div><b>Information</b><a href="#terms">Terms of service</a><a href="#privacy">Privacy policy</a><button className="footer-auth-link" type="button" onClick={() => setAuthMode("login")}>Log in <ArrowUpRight size={14} /></button></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Made for businesses moving forward <i>✳</i></span><a href="#home">Back to top ↑</a></div></div></footer>
+      <footer className="footer"><div className="section-wrap"><div className="footer-main"><div className="footer-brand"><a className="brand" href="#home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><p>Practical business support and digital solutions for small businesses ready to move forward.</p></div><div className="footer-links"><div><b>Explore</b><a href="#services">Services</a><a href="#our-work">Our Work</a><a href="#custom-packages">Custom packages</a><a href="/case-studies/">Case Studies</a><a href="#about">About Biz3X</a><a href="/faqs">FAQs</a></div><div><b>Get started</b><a href="#contact">Contact us</a><a href="#contact">Request a quote</a><a href="#contact">Book a consultation</a></div><div><b>Information</b><a href="#terms">Terms of service</a><a href="#privacy">Privacy policy</a><button className="footer-auth-link" type="button" onClick={() => setAuthMode("login")}>Log in <ArrowUpRight size={14} /></button></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Made for businesses moving forward <i>✳</i></span><a href="#home">Back to top ↑</a></div></div></footer>
       {authMode && <AuthModal mode={authMode} recoveryAuthorized={recoveryAuthorized} onClose={() => setAuthMode(null)} />}
     </div>
   );
