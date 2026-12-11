@@ -44,7 +44,7 @@ export default function RestaurantOperations({ form, update, onSubmit, submitBus
         .rest-top a:last-child{background:${lime};color:${ink};padding:13px 18px;text-decoration:none;font-size:12px;font-weight:800}
         .rest-hero{display:grid;grid-template-columns:1fr .9fr;gap:58px;align-items:center;padding:86px 0 92px}
         .rest-kicker{font-size:10px;letter-spacing:.18em;font-weight:800;color:${purple};text-transform:uppercase}
-        .rest-hero h1{font-size:clamp(44px,5.2vw,68px);line-height:1.04;letter-spacing:-.055em;font-weight:700;margin:22px 0;max-width:680px}
+        .rest-hero h1{font-family:"Playfair Display",Georgia,serif;font-size:clamp(44px,5.2vw,68px);line-height:1.04;letter-spacing:-.055em;font-weight:700;margin:22px 0;max-width:680px}
         .rest-hero h1 em{font-style:normal;color:${purple}}
         .rest-lede{font-size:17px;line-height:1.85;color:#555f53;max-width:570px}
         .rest-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
@@ -57,23 +57,23 @@ export default function RestaurantOperations({ form, update, onSubmit, submitBus
         .rest-band-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:10px;letter-spacing:.13em;font-weight:800}
         .rest-band-inner span:before{content:"";display:inline-block;width:7px;height:7px;background:${lime};border-radius:50%;margin-right:10px}
         .rest-section{padding:88px 0}.rest-heading{max-width:720px;margin-bottom:42px}
-        .rest-heading h2{font-size:clamp(36px,4vw,54px);line-height:1.05;letter-spacing:-.055em;margin:15px 0}
+        .rest-heading h2{font-family:"Playfair Display",Georgia,serif;font-size:clamp(36px,4vw,54px);line-height:1.05;letter-spacing:-.055em;margin:15px 0}
         .rest-heading p{color:#596256;line-height:1.85;font-size:16px;max-width:680px}
         .rest-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
         .rest-card{background:#fff;border:1px solid #e7e9e1;padding:0 0 24px;min-height:310px;overflow:hidden}.rest-card img{width:100%;height:168px;object-fit:cover;display:block;margin-bottom:22px}.rest-card-copy{padding:0 24px}
         .rest-card-icon{width:38px;height:38px;display:grid;place-items:center;background:#edf2e3;color:${purple};margin-bottom:14px}
         .rest-card h3{font-size:18px;line-height:1.3;margin:0 0 9px;letter-spacing:-.025em}.rest-card p{font-size:14px;line-height:1.75;color:#596256;margin:0}
         .rest-split{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;align-items:start;background:#ecefe5;padding:56px}
-        .rest-split h2{font-size:clamp(36px,4vw,52px);line-height:1.05;letter-spacing:-.055em;margin:15px 0}
+        .rest-split h2{font-family:"Playfair Display",Georgia,serif;font-size:clamp(36px,4vw,52px);line-height:1.05;letter-spacing:-.055em;margin:15px 0}
         .rest-split p{color:${muted};line-height:1.8}
         .rest-list{display:grid;gap:18px}.rest-list-item{display:flex;gap:14px;align-items:flex-start}.rest-list-item svg{color:${purple};flex:0 0 auto;margin-top:3px}
         .rest-list-item b{display:block;font-size:14px;margin-bottom:4px}.rest-list-item small{font-size:13px;line-height:1.75;color:#596256}
-        .rest-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.rest-steps-photo{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}.rest-steps-photo figure{margin:0;background:#fff}.rest-steps-photo img{width:100%;height:210px;object-fit:cover;display:block}.rest-steps-photo figcaption{padding:14px 16px;font-size:12px;color:#596256;line-height:1.6}.rest-steps-photo b{display:block;color:#20251f;font-size:14px;margin-bottom:3px}.rest-visual-strip{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:46px}.rest-visual-strip img{width:100%;height:330px;object-fit:cover;display:block}.rest-visual-strip div{background:#20251f;color:#f7f7f1;padding:34px;display:flex;flex-direction:column;justify-content:center}.rest-visual-strip h3{font-size:30px;line-height:1.1;letter-spacing:-.04em;margin:12px 0}.rest-visual-strip p{color:#d0d5cc;line-height:1.8;font-size:14px}.rest-step{border-top:1px solid #cfd4c8;padding-top:20px}
+        .rest-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.rest-steps-photo{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}.rest-steps-photo figure{margin:0;background:#fff}.rest-steps-photo img{width:100%;height:210px;object-fit:cover;display:block}.rest-steps-photo figcaption{padding:14px 16px;font-size:12px;color:#596256;line-height:1.6}.rest-steps-photo b{display:block;color:#20251f;font-size:14px;margin-bottom:3px}.rest-visual-strip{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:46px}.rest-visual-strip img{width:100%;height:330px;object-fit:cover;display:block}.rest-visual-strip div{background:#20251f;color:#f7f7f1;padding:34px;display:flex;flex-direction:column;justify-content:center}.rest-visual-strip h3{font-family:"Playfair Display",Georgia,serif;font-size:30px;line-height:1.1;letter-spacing:-.04em;margin:12px 0}.rest-visual-strip p{color:#d0d5cc;line-height:1.8;font-size:14px}.rest-step{border-top:1px solid #cfd4c8;padding-top:20px}
         .rest-step strong{font-size:11px;color:${purple};letter-spacing:.12em}.rest-step h3{font-size:20px;margin:13px 0 8px}.rest-step p{font-size:14px;color:#596256;line-height:1.8}
         .rest-why{background:#20251f;color:#f7f7f1}.rest-why .rest-heading p{color:#c2c8bc}
         .rest-why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.rest-why-grid h3{font-size:17px;margin:12px 0 8px}.rest-why-grid p{font-size:14px;line-height:1.8;color:#d0d5cc}
         .rest-enquiry{background:#ecefe5;padding:80px 0}.rest-form-layout{display:grid;grid-template-columns:.8fr 1.2fr;gap:50px;align-items:start}
-        .rest-form-layout h2{font-size:clamp(36px,4vw,52px);line-height:1.05;letter-spacing:-.055em;margin:15px 0}
+        .rest-form-layout h2{font-family:"Playfair Display",Georgia,serif;font-size:clamp(36px,4vw,52px);line-height:1.05;letter-spacing:-.055em;margin:15px 0}
         .rest-form-layout p{color:#596256;line-height:1.85;font-size:15px}
         .rest-form{background:#fff;padding:30px;border:1px solid #dfe3d8;display:grid;gap:15px}
         .rest-form label{display:grid;gap:8px;font-size:12px;font-weight:800;color:#424a40}
