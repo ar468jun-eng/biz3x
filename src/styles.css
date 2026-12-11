@@ -1796,3 +1796,19 @@ h2,h3,h4,h5,h6{font-weight:700}
 /* Published case study preview copy */
 .daily-case-summary{margin:0 0 16px;color:#b9bbd0;font-size:12px;line-height:1.7;max-width:58ch}.daily-case-card-published .daily-case-read{margin-top:auto}
 @media(max-width:640px){.daily-case-summary{font-size:11.5px;line-height:1.65}}
+
+
+/* Biz3X four-pillar service architecture */
+.pillar-category{margin-top:58px}
+.pillar-grid-one{grid-template-columns:minmax(240px,1fr);max-width:620px}
+.pillar-grid-two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px}
+.pillar-grid-four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1050px){
+  .pillar-grid-four{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  .pillar-category{margin-top:42px}
+  .pillar-grid-four,.pillar-grid-two,.pillar-grid-one{grid-template-columns:1fr;max-width:none}
+  .category-heading{align-items:flex-start}
+  .category-heading>p{display:none}
+}
