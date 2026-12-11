@@ -13,13 +13,13 @@ export default function CountrySearchSelect({value,onChange,id,label="Country an
  const listId=useId();
  const selected=countryFromValue(value);
  const [query,setQuery]=useState("");
- const shown=selected ? countryLabel(selected.code) : query;
+ const shown=query || (selected ? countryLabel(selected.code) : "");
  const options=useMemo(()=>countries.map(c=>({value:`${c.name} (${c.callingCode})`,country:c})),[]);
  const choose=(text)=>{
   setQuery(text);
   const match=options.find(o=>o.value.toLowerCase()===text.trim().toLowerCase()) ||
    countries.find(c=>c.name.toLowerCase()===text.trim().toLowerCase()||c.code.toLowerCase()===text.trim().toLowerCase()||c.callingCode===text.trim());
-  if(match)onChange(match.country?.code||match.code);
+  if(match){onChange(match.country?.code||match.code);setQuery("");}
  };
- return <input id={id} type="search" role="combobox" aria-label={label} aria-autocomplete="list" list={listId} autoComplete="off" value={shown} placeholder={placeholder} onChange={e=>choose(e.target.value)} onFocus={()=>setQuery(selected?countryLabel(selected.code):query)} />;
+ return <input id={id} type="search" role="combobox" aria-label={label} aria-autocomplete="list" list={listId} autoComplete="off" value={shown} placeholder={placeholder} onChange={e=>choose(e.target.value)} onFocus={()=>setQuery("")} />;
 }
