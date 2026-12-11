@@ -108,7 +108,7 @@ function App() {
     const removeAuthParams = () => {
       const url = new URL(window.location.href);
       const hash = new URLSearchParams(url.hash.replace(/^#/, ""));
-      ["access_token", "refresh_token", "expires_in", "expires_at", "token_type", "provider_token", "provider_refresh_token", "error", "error_description", "code", "flow"].forEach((key) => {
+      ["access_token", "refresh_token", "expires_in", "expires_at", "token_type", "provider_token", "provider_refresh_token", "error", "error_description", "code", "flow", "token_hash", "type", "next"].forEach((key) => {
         hash.delete(key);
         url.searchParams.delete(key);
       });
@@ -134,10 +134,23 @@ function App() {
         const hash = new URLSearchParams(url.hash.replace(/^#/, ""));
         const accessToken = hash.get("access_token");
         const refreshToken = hash.get("refresh_token");
+        const tokenHash = url.searchParams.get("token_hash");
+        const tokenType = url.searchParams.get("type");
         let sessionResult;
 
-        // Support existing Supabase implicit-flow links as well as PKCE callbacks.
-        if (accessToken && refreshToken) {
+        // Email confirmation links use a token hash so they work when opened
+        // from Gmail, another browser, or another device without the signup
+        // browser's locally stored PKCE verifier.
+        if (tokenHash && tokenType === "email") {
+          sessionResult = await supabase.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: "email"
+          });
+          if (!sessionResult.error) {
+            removeAuthParams();
+            window.history.replaceState({}, document.title, "/");
+          }
+        } else if (accessToken && refreshToken) {
           sessionResult = await supabase.auth.setSession({
             access_token: accessToken,
             refresh_token: refreshToken
