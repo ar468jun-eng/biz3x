@@ -23,7 +23,9 @@ function setPageMeta(title, description, path) {
 }
 
 function SiteHeader() {
-  return <><div className="announcement"><span className="announcement-dot" /> Remote business support · Worldwide <span className="announcement-arrow">↗</span></div><header className="header"><a className="brand" href="/" aria-label="Biz3X home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><nav className="nav"><a href="/#services">Services</a><a href="/insights" aria-current="page">Insights &amp; Blog</a><a href="/about/">About</a><a href="/#contact">Contact</a><a className="nav-cta" href="/#contact">Let's talk <ArrowUpRight size={16}/></a></nav></header></>;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const close = () => setMenuOpen(false);
+  return <><div className="announcement"><span className="announcement-dot" /> Remote business support · Worldwide <span className="announcement-arrow">↗</span></div><header className="header"><a className="brand" href="/" onClick={close} aria-label="Biz3X home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><button className="mobile-menu" type="button" onClick={()=>setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen?"×":"☰"}</button><nav className={menuOpen?"nav nav-open":"nav"}><a href="/#services" onClick={close}>Services</a><a href="/insights" aria-current="page" onClick={close}>Insights &amp; Blog</a><a href="/about/" onClick={close}>About</a><a href="/#contact" onClick={close}>Contact</a><a className="nav-cta" href="/#contact" onClick={close}>Let's talk <ArrowUpRight size={16}/></a></nav></header></>;
 }
 
 function SiteFooter() {
