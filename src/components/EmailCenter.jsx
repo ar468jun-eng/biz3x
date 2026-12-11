@@ -170,7 +170,7 @@ export default function EmailCenter({ user, profile }) {
         <label className="biz-field">Subject<input value={subject} onChange={e => setSubject(e.target.value)} placeholder="Email subject"/></label>
         <label className="biz-field">Message<textarea rows="10" value={message} onChange={e => setMessage(e.target.value)} placeholder="Write your email…"/></label>
       </div>
-      <p className="biz-email-hint">Template variables such as {{client_name}} and {{invoice_number}} are placeholders for now; replace them with the client's actual details before sending.</p>
+      <p className="biz-email-hint">Template variables such as {"{{client_name}}"} and {"{{invoice_number}}"} are placeholders for now; replace them with the client's actual details before sending.</p>
       <div className="biz-modal-actions"><button className="biz-btn primary" disabled={busy || !settings.is_enabled || !to.trim() || !subject.trim() || !message.trim()} onClick={() => send("send")}><Send size={15}/>{busy ? "Sending…" : "Send email"}</button></div>
       {!settings.is_enabled && <p className="biz-empty">Configure and test your SMTP account before sending emails.</p>}
     </div>}
