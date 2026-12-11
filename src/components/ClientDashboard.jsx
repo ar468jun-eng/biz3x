@@ -30,6 +30,7 @@ const errorText=(e)=>e?.message||"Something went wrong. Please try again.";
 
 export default function ClientDashboard({profile,user,onSignOut}){
  const [tab,setTab]=useState("overview");
+ const [billingGate,setBillingGate]=useState("loading");
  const [openRfqId,setOpenRfqId]=useState(null);
  const openNotificationRfq=(rfqId)=>{setOpenRfqId(rfqId||null);setTab("rfqs");};
  const [busy,setBusy]=useState(false);
@@ -95,6 +96,19 @@ export default function ClientDashboard({profile,user,onSignOut}){
   finally{setBusy(false);}
  },[role]);
  useEffect(()=>{load();},[load,tab]);
+ useEffect(()=>{
+  if(role!=="client"){setBillingGate("complete");return;}
+  let active=true;
+  (async()=>{
+   setBillingGate("loading");
+   const {data:bill,error:billError}=await supabase.from("client_billing_profiles").select("legal_business_name,address_line1,city,state_region,postal_code,country").eq("client_id",user.id).maybeSingle();
+   if(!active)return;
+   if(billError){setBillingGate("error");return;}
+   const complete=!!bill&&["legal_business_name","address_line1","city","state_region","postal_code","country"].every(k=>String(bill[k]||"").trim());
+   setBillingGate(complete?"complete":"required");
+  })();
+  return()=>{active=false;};
+ },[role,user?.id]);
  useEffect(()=>{if(role!=="client")return;let active=true;(async()=>{const {data,error}=await supabase.from("client_rfqs").select("status");if(!error&&active){const rows=data||[];setRfqSummary({total:rows.length,open:rows.filter(x=>["draft","submitted","under_review","clarification_required","quotation_preparation"].includes(x.status)).length,quoted:rows.filter(x=>x.status==="quotation_sent").length});}})();return()=>{active=false;};},[role,tab]);
  const clients=useMemo(()=>data.profiles.filter(p=>p.role==="client"),[data.profiles]);
  const visible=(rows,fields)=>rows.filter(row=>fields.some(f=>String(row[f]??"").toLowerCase().includes(search.toLowerCase())));
@@ -220,6 +234,9 @@ export default function ClientDashboard({profile,user,onSignOut}){
    {form.kind==="payments"&&<><label className="biz-field">Invoice<select value={form.invoice_id||""} onChange={e=>{const invoice=data.invoices.find(i=>i.id===e.target.value);setForm(v=>({...v,invoice_id:e.target.value,client_id:invoice?.client_id||"",currency:invoice?.currency||v.currency}));}}>{data.invoices.map(i=><option key={i.id} value={i.id}>{i.invoice_number+" · "+money(i.amount,i.currency)}</option>)}</select></label>{field("Amount","amount",{type:"number",min:"0.01",step:"0.01",required:true})}{field("Currency","currency",{type:"select",options:[["USD","USD"],["GBP","GBP"],["INR","INR"]]})}{field("Payment date","payment_date",{type:"date"})}{field("Method","method")}{field("Reference","reference")}</>}
   </div><div className="biz-modal-actions"><button className="biz-btn secondary" onClick={()=>setForm(null)}>Cancel</button><button className="biz-btn primary" disabled={busy||!form.client_id} onClick={saveRecord}>{busy?"Saving…":"Save record"}</button></div></section></div>;
  };
+ if(!isStaff&&billingGate==="loading") return <main className="biz-workspace biz-client-workspace"><section className="biz-panel" style={{maxWidth:760,margin:"12vh auto",padding:32,textAlign:"center"}}><RefreshCw size={22}/><h2>Preparing your client workspace</h2><p>Checking your billing profile…</p></section></main>;
+ if(!isStaff&&billingGate==="error") return <main className="biz-workspace biz-client-workspace"><section className="biz-panel" style={{maxWidth:760,margin:"12vh auto",padding:32}}><h2>We couldn't load your billing profile</h2><p>Please check your connection and try again. Your workspace remains locked until this check succeeds.</p><button className="biz-btn primary" onClick={()=>setBillingGate("loading")}>Try again</button></section></main>;
+ if(!isStaff&&billingGate==="required") return <main className="biz-workspace biz-client-workspace"><header className="biz-workspace-header"><a className="biz-workspace-brand" href="/"><span>Biz</span><b>3X</b><small>BUSINESS GROWTH. SIMPLIFIED.</small></a><div className="biz-workspace-actions"><button type="button" onClick={async()=>await onSignOut?.()}><LogOut size={16}/> Sign out</button></div></header><section style={{maxWidth:1040,margin:"34px auto",padding:"0 18px"}}><div className="biz-panel" style={{padding:26,marginBottom:18}}><p className="biz-workspace-eyebrow">ONE-TIME ACCOUNT SETUP</p><h1 style={{margin:"8px 0"}}>Complete your billing details</h1><p style={{color:"#718178",lineHeight:1.65}}>Before you access your Biz3X workspace or submit a service request, please provide your legal business name and billing address. These details will be used on your invoices. You can update them later; issued invoices keep their original billing snapshot.</p><div style={{display:"flex",gap:10,alignItems:"center",flexWrap:"wrap",fontSize:12,color:"#52645a"}}><span>✓ Secure client profile</span><span>·</span><span>✓ Required for invoicing</span><span>·</span><span>✓ Usually takes a few minutes</span></div></div><BillingProfileCenter user={user} profile={profile} onSaved={()=>{setBillingGate("complete");setTab("overview");}}/></section></main>;
  if(!isStaff) {
   const outstanding=data.invoices.filter(x=>!["paid","void"].includes(x.status));
   const totalDue=outstanding.reduce((sum,x)=>sum+Number(x.amount||0),0);
