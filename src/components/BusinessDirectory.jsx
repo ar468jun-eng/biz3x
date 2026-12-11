@@ -9,7 +9,9 @@ export default function BusinessDirectory({clients,user,onRefresh,onNotice,onErr
  const [query,setQuery]=useState("");
  const [selected,setSelected]=useState(null);
  const [edit,setEdit]=useState({});
- const [rfqs,setRfqs]=useState([]);\n const [activity,setActivity]=useState([]);\n const [activityLoading,setActivityLoading]=useState(false);
+ const [rfqs,setRfqs]=useState([]);
+ const [activity,setActivity]=useState([]);
+ const [activityLoading,setActivityLoading]=useState(false);
  const [invoice,setInvoice]=useState(null);
  const [saving,setSaving]=useState(false);
  const rows=useMemo(()=>clients.filter(c=>[c.business_id,c.business_name,c.full_name,c.email,c.phone].some(v=>String(v||"").toLowerCase().includes(query.toLowerCase()))),[clients,query]);
