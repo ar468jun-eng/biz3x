@@ -1973,3 +1973,11 @@ h2,h3,h4,h5,h6{font-weight:700}
 .b3x-legal-page a:not(.b3x-article-back){color:#6b55d9;font-weight:700}
 .b3x-legal-note{padding:18px 20px;background:#f5f3ff;border-radius:7px;margin-top:40px;font-size:11px!important}
 @media(max-width:700px){.b3x-legal-page{padding-top:40px;padding-bottom:65px}.b3x-legal-page h1{font-size:43px}.contact-direct{margin-top:22px}}
+
+.b3x-service-cases-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.b3x-service-case-card .b3x-service-case-approach{display:block}
+.b3x-service-case-approach ul{margin:5px 0 0;padding-left:18px}
+.b3x-service-case-approach li{font-size:11px;line-height:1.7;color:#818497;margin:6px 0;padding-left:3px}
+.b3x-service-case-value{margin:18px 0 8px;padding:14px 16px;background:#f4f2ff;border-radius:6px;color:#55516e;font-size:11px;line-height:1.7}
+.b3x-service-case-note{display:block;color:#9698a8;font-size:9px;line-height:1.6;margin-bottom:12px}
+@media(max-width:900px){.b3x-service-cases-grid{grid-template-columns:1fr}}
