@@ -26,7 +26,7 @@ export default function NotificationCenter({user,onOpenRfq}){
   if(!user?.id||!supabase)return undefined;
   load();
   const channel=supabase.channel("rfq-notifications-"+user.id)
-   .on("postgres_changes",{event:"INSERT",schema:"public",table:"rfq_notifications",filter:"recipient_id=eq."+user.id},()=>load())
+   .on("postgres_changes",{event:"*",schema:"public",table:"rfq_notifications",filter:"recipient_id=eq."+user.id},()=>load())
    .subscribe();
   return()=>{supabase.removeChannel(channel);};
  },[user?.id,load]);
