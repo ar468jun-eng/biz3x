@@ -132,7 +132,7 @@ async function makePdf(kind:"agreement"|"invoice", doc:any, client:any, agreemen
     for(const term of terms)y=write(term,left,y,6.6,false,W,ink);
     y-=3;
     section("Payment details – Wise");
-    const wise=[["BENEFICIARY","Arjun Kumar Rudrapally"],["ACCOUNT TYPE","Checking"],["US TRANSFERS (ACH / WIRE)","Routing number: 101019628  |  Account number: 212122057113"],["INTERNATIONAL TRANSFERS","SWIFT / BIC: TRWIUS35XXX"],["BANK & ADDRESS","Wise US Inc, 108 W 13th St, Wilmington, DE 19801, United States"]];
+    const wise=String(doc.wise_payment_instructions||"").split(/\\r?\\n/).map((entry:string)=>{const split=entry.indexOf(":");return split<0?[entry.trim(),""]:[entry.slice(0,split).trim(),entry.slice(split+1).trim()];}).filter((entry:string[])=>entry[0]||entry[1]);
     const labelW=155,wiseH=17;
     wise.forEach((r,i)=>{
       page.drawRectangle({x:left,y:y-wiseH,width:W,height:wiseH,color:i%2===0?pale:white,borderColor:line,borderWidth:.35});
