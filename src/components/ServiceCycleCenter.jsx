@@ -79,7 +79,7 @@ export default function ServiceCycleCenter({user,profile,isStaff=false}){
    const proofPath=user.id+"/"+inv.id+"/"+Date.now()+"-"+safeName;
    const {error:uploadError}=await supabase.storage.from("payment-proofs").upload(proofPath,file,{upsert:false,contentType:file.type||"application/octet-stream"});
    if(uploadError)throw uploadError;
-   const {error:insertError}=await supabase.from("payments").insert({invoice_id:inv.id,client_id:user.id,amount,currency:inv.currency,payment_date:new Date().toISOString().slice(0,10),method:"wise",reference,proof_path:proofPath,status:"submitted",submitted_at:new Date().toISOString()});
+   const {error:insertError}=await supabase.from("payments").insert({invoice_id:inv.id,client_id:user.id,amount,currency:inv.currency,payment_date:new Date().toISOString().slice(0,10),method:"wise",reference,proof_path:proofPath,proof_file_name:file.name,proof_mime_type:file.type||"application/octet-stream",status:"submitted",submitted_at:new Date().toISOString()});
    if(insertError){await supabase.storage.from("payment-proofs").remove([proofPath]);throw insertError;}
    setNotice("Payment confirmation and proof uploaded. Biz3X will review the payment before activating or continuing your service.");
    setPaymentForms(v=>({...v,[inv.id]:{}}));setTermsAccepted(v=>({...v,[inv.id]:false}));
@@ -108,7 +108,7 @@ export default function ServiceCycleCenter({user,profile,isStaff=false}){
      <label className="biz-field">Transaction reference<input value={paymentForms[inv.id]?.reference||""} onChange={e=>setPaymentForms(v=>({...v,[inv.id]:{...v[inv.id],reference:e.target.value}}))} placeholder="Bank / Wise transaction ID"/></label>
      <label className="biz-field">Amount paid ({inv.currency})<input type="number" min="0.01" step="0.01" value={paymentForms[inv.id]?.amount??String(inv.amount)} onChange={e=>setPaymentForms(v=>({...v,[inv.id]:{...v[inv.id],amount:e.target.value}}))}/></label>
      <label className="biz-field">Payment proof (PDF, JPG, PNG or image)<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.gif,application/pdf,image/*" onChange={e=>setPaymentForms(v=>({...v,[inv.id]:{...v[inv.id],file:e.target.files?.[0]||null}}))}/><small>Maximum file size: 10 MB.</small></label>
-     <div className="biz-invoice-terms"><strong>Terms & Conditions</strong><p style={{whiteSpace:"pre-line"}}>{standardTerms}</p><label><input type="checkbox" checked={!!termsAccepted[inv.id]} onChange={e=>setTermsAccepted(v=>({...v,[inv.id]:e.target.checked}))}/> I have read and agree to the Terms & Conditions included in this invoice.</label></div>
+     <div className="biz-invoice-terms"><strong>Terms & Conditions</strong><p style={{whiteSpace:"pre-line"}}>{(inv.terms_text||standardTerms)}</p><label><input type="checkbox" checked={!!termsAccepted[inv.id]} onChange={e=>setTermsAccepted(v=>({...v,[inv.id]:e.target.checked}))}/> I have read and agree to the Terms & Conditions included in this invoice.</label></div>
      <button className="biz-btn mini primary" disabled={busy||!termsAccepted[inv.id]||!paymentForms[inv.id]?.file} onClick={()=>submitPayment(inv)}>Submit payment confirmation</button>
     </details>
    </div>}</article>})}
