@@ -32,7 +32,7 @@ const compactImage=async file=>{
 };
 const BUCKET="client-rfq-files";
 
-export default function RFQCenter({user,profile,isStaff=false,openRfqId=null,onOpenRfqHandled}){
+export default function RFQCenter({user,profile,isStaff=false,openRfqId=null,startNew=false,onNewHandled,onOpenRfqHandled}){
  const [list,L]=useState([]),[unreadByRfq,UBR]=useState({}),[rfq,R]=useState(null),[lines,Q]=useState([item()]),[attachments,A]=useState([]),[pendingFiles,PF]=useState([]),[err,E]=useState(""),[msg,M]=useState(""),[busy,B]=useState(false),[filter,F]=useState("all"),[preview,P]=useState(false);
  const [contactCountry,CC]=useState(""),[contactPhone,CP]=useState(""),[messages,MSG]=useState([]),[history,HIST]=useState([]),[reply,REPLY]=useState("");
  const [quoteOpen,QUOTE]=useState(false),[quoteTitle,QT]=useState(""),[quoteDescription,QD]=useState(""),[quoteCurrency,QC]=useState("USD"),[quoteValid,QV]=useState(""),[quoteLines,QL]=useState([]),[quoteBusy,QB]=useState(false);
@@ -63,6 +63,7 @@ export default function RFQCenter({user,profile,isStaff=false,openRfqId=null,onO
   if(error)E(error.message);else A(data||[]);
  };
  const newRFQ=()=>{CC("");CP(profile.phone||"");R({rfq_number:makeNumber(),project_name:"",project_description:"",delivery_location:"",expected_delivery_date:"",additional_requirements:"",requested_duration_months:6,status:"draft"});Q([item()]);A([]);PF([]);P(false);E("");M("");};
+ useEffect(()=>{if(startNew&&!isStaff){newRFQ();onNewHandled?.();}},[startNew,isStaff]);
  const open=async x=>{
   R(x);
   const invoiceRows=await supabase.from("invoices").select("*,payments(id,status,reference,proof_path,proof_file_name,amount,created_at)").eq("rfq_id",x.id).order("created_at",{ascending:false});if(invoiceRows.error)E(invoiceRows.error.message);else RFI(invoiceRows.data||[]);
