@@ -80,7 +80,7 @@ export default function ClientDashboard({profile,user,onSignOut}){
   }catch(e){setError(errorText(e));}
   finally{setBusy(false);}
  },[role]);
- useEffect(()=>{load();},[load]);
+ useEffect(()=>{load();},[load,tab]);
  useEffect(()=>{if(role!=="client")return;let active=true;(async()=>{const {data,error}=await supabase.from("client_rfqs").select("status");if(!error&&active){const rows=data||[];setRfqSummary({total:rows.length,open:rows.filter(x=>["draft","submitted","under_review","clarification_required","quotation_preparation"].includes(x.status)).length,quoted:rows.filter(x=>x.status==="quotation_sent").length});}})();return()=>{active=false;};},[role,tab]);
  const clients=useMemo(()=>data.profiles.filter(p=>p.role==="client"),[data.profiles]);
  const visible=(rows,fields)=>rows.filter(row=>fields.some(f=>String(row[f]??"").toLowerCase().includes(search.toLowerCase())));
