@@ -54,7 +54,7 @@ export default function InvoiceGenerator({clients=[],user,onCreated,onNotice,onE
    if(inv.error)throw inv.error;setRecords(inv.data||[]);
   }catch(e){showError(e);}finally{setLoading(false);}
  };
- useEffect(()=>{load();},[]);
+ useEffect(()=>{load();},[]);\n useEffect(()=>{if(!form.client_id&&clients.length)set("client_id",clients[0].id);},[clients,form.client_id]);
  useEffect(()=>{
   const client=clients.find(x=>x.id===form.client_id)||null;setSelectedClient(client);
   if(!form.client_id){setBilling(null);return;}
@@ -101,7 +101,7 @@ export default function InvoiceGenerator({clients=[],user,onCreated,onNotice,onE
      service_name:form.service_name,amount:invoiceAmount,currency:form.currency,status:"draft",
      issued_at:form.invoice_date,due_at:form.due_date,rfq_id:form.rfq_id||null,rfq_number:ref,
      business_id:selectedRfq?.business_id||selectedClient?.business_id||null,
-     invoice_kind:"subscription",service_mode:"recurring",service_duration_months:months,
+     invoice_kind:form.payment_option==="full_advance"?"full_advance":"monthly",service_mode:"recurring",service_duration_months:months,
      monthly_rate:rate,subscription_months:months,subscription_discount_percent:discountPercent,
      subscription_discount_amount:discountAmount,payment_option:form.payment_option,
      billing_basis:"Recurring monthly subscription",service_period_start:form.service_start,
