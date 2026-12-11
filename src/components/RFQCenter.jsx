@@ -122,10 +122,17 @@ export default function RFQCenter({user,profile,isStaff=false}){
   {list.filter(x=>filter==="all"||x.status===filter).map(x=><article className="biz-rfq-row" key={x.id}><div><strong>{x.rfq_number}</strong><h3>{x.project_name}</h3><small>{isStaff?(x.client?.business_name||x.client?.full_name||x.client?.email||"Client"):new Date(x.created_at).toLocaleDateString()}</small></div><span className="biz-status">{S[x.status]||x.status}</span><button className="biz-btn secondary mini" onClick={()=>open(x)}><Eye size={14}/> View</button>{isStaff&&<select aria-label="Update RFQ status" value={x.status} onChange={async e=>{const {error}=await supabase.from("client_rfqs").update({status:e.target.value,updated_at:new Date().toISOString()}).eq("id",x.id);if(error)E(error.message);else{M("RFQ status updated.");load();}}}>{Object.entries(S).filter(([k])=>k!=="draft").map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>}</article>)}
   {!list.length&&<div className="biz-empty">{busy?"Loading requests…":"No RFQs yet. Create your first service request to get started."}</div>}
  </section>;
+ const downloadPDF=()=>{
+  // Use the browser's native PDF renderer so the document stays crisp and no oversized PDF library is added.
+  const previous=document.title;
+  document.title=(rfq.rfq_number||"Biz3X-RFQ")+".pdf";
+  window.print();
+  window.setTimeout(()=>{document.title=previous;},1000);
+ };
  const locked=isStaff||rfq.status!=="draft";
  const set=(k,v)=>R(x=>({...x,[k]:v}));
  return <section className="biz-rfq-center">
-  <button className="biz-rfq-back" onClick={()=>{R(null);load();}}><ArrowLeft size={15}/> All RFQs</button>
+  <button className="biz-rfq-back" onClick={()=>{R(null);load();}}><ArrowLeft size={15}/> All RFQs</button>\n  <div className="biz-rfq-detail-toolbar"><button className="biz-btn secondary" onClick={downloadPDF}><Download size={15}/> Download as PDF</button></div>
   <div className="biz-rfq-paper">
    <header className="biz-rfq-brand"><div><b>Biz<span>3X</span></b><small>BUSINESS GROWTH. SIMPLIFIED.</small></div><div><strong>REQUEST FOR QUOTATION</strong><small>CUSTOMER SERVICE REQUEST</small></div></header>
    <div className="biz-rfq-meta"><b>{rfq.rfq_number}</b><span>{S[rfq.status]}</span><span>{new Date(rfq.created_at||Date.now()).toLocaleDateString()}</span></div>
@@ -143,6 +150,6 @@ export default function RFQCenter({user,profile,isStaff=false}){
   {err&&<div className="biz-alert error">{err}</div>}{msg&&<div className="biz-alert success">{msg}</div>}
   {!locked&&<div className="biz-rfq-actions"><button className="biz-btn secondary" disabled={busy} onClick={()=>save(false)}><Save size={15}/> Save draft</button><button className="biz-btn secondary" disabled={busy} onClick={()=>P(true)}><Eye size={15}/> Preview</button><button className="biz-btn primary" disabled={busy} onClick={()=>save(true)}><Send size={15}/> Send for review to Biz3X team</button></div>}
   {locked&&<div className="biz-rfq-admin-actions"><p><b>Request status:</b> {S[rfq.status]||rfq.status}</p>{rfq.submitted_at&&<p>Submitted {new Date(rfq.submitted_at).toLocaleString()}</p>}<p>Biz3X will contact you if additional information is required or when your quotation is ready.</p></div>}
-  {preview&&<div className="biz-rfq-preview-backdrop"><div className="biz-rfq-preview"><button className="biz-rfq-preview-close" onClick={()=>P(false)}>Close preview</button><h2>RFQ document preview</h2><p><b>{rfq.project_name||"Untitled request"}</b> · {rfq.rfq_number}</p><p>Customer: {profile.business_name||profile.full_name||user.email}<br/>Country: {contactCountry||"—"} · Phone: {contactPhone||"—"}</p>{lines.map((x,i)=><div key={i}><b>{i+1}. {x.service_name||"Service not selected"}</b><p>{x.category} · Qty {x.quantity} {x.unit}</p><p>{x.description}</p></div>)}<p>{rfq.additional_requirements}</p><div className="biz-rfq-commercial-note">Pricing and payment terms will be provided by Biz3X separately.</div><button className="biz-btn primary" onClick={()=>window.print()}><Printer size={14}/> Print preview</button></div></div>}
+  {preview&&<div className="biz-rfq-preview-backdrop"><div className="biz-rfq-preview"><button className="biz-rfq-preview-close" onClick={()=>P(false)}>Close preview</button><h2>RFQ document preview</h2><p><b>{rfq.project_name||"Untitled request"}</b> · {rfq.rfq_number}</p><p>Customer: {profile.business_name||profile.full_name||user.email}<br/>Country: {contactCountry||"—"} · Phone: {contactPhone||"—"}</p>{lines.map((x,i)=><div key={i}><b>{i+1}. {x.service_name||"Service not selected"}</b><p>{x.category} · Qty {x.quantity} {x.unit}</p><p>{x.description}</p></div>)}<p>{rfq.additional_requirements}</p><div className="biz-rfq-commercial-note">Pricing and payment terms will be provided by Biz3X separately.</div><button className="biz-btn primary" onClick={downloadPDF}><Download size={14}/> Download as PDF</button></div></div>}
  </section>;
 }
