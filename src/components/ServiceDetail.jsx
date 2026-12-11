@@ -252,6 +252,32 @@ export default function ServiceDetail({ service, services = [], onSelectService,
       document.head.appendChild(canonical);
     }
     canonical.setAttribute("href", pageUrl);
+
+    const serviceUrl = pageUrl;
+    const serviceStructuredData = {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      "@id": `${serviceUrl}#service`,
+      "name": service.title,
+      "serviceType": service.title,
+      "description": seo.description,
+      "url": serviceUrl,
+      "provider": { "@id": "https://biz3x.pages.dev/#organization" },
+      "areaServed": "Worldwide",
+      "availableChannel": {
+        "@type": "ServiceChannel",
+        "serviceUrl": "https://biz3x.pages.dev/#contact"
+      }
+    };
+    let serviceSchema = document.head.querySelector('script[data-biz3x-service-schema="true"]');
+    if (!serviceSchema) {
+      serviceSchema = document.createElement("script");
+      serviceSchema.type = "application/ld+json";
+      serviceSchema.setAttribute("data-biz3x-service-schema", "true");
+      document.head.appendChild(serviceSchema);
+    }
+    serviceSchema.textContent = JSON.stringify(serviceStructuredData);
+
   }, [service.number, service.title, seo.description, seo.title]);
 
   const scrollToForm = (type) => {
@@ -312,6 +338,14 @@ export default function ServiceDetail({ service, services = [], onSelectService,
           </article>)}</div>
           <p className="platform-availability-note">Platform names are shown to describe the types of systems we may support. Biz3X is an independent service provider and is not affiliated with or endorsed by these platforms. Support depends on client authorization, platform terms, account eligibility, regional availability and any required POS or marketplace integrations. Postmates is listed for legacy transition support only.</p>
         </section>}
+
+        <section className="service-related-insights section-wrap" aria-labelledby="service-related-heading">
+          <div className="eyebrow"><span className="eyebrow-line"/> FURTHER READING</div>
+          <div className="service-related-inner">
+            <div><h2 id="service-related-heading">More practical business insights</h2><p>Explore guidance related to this service and the day-to-day work behind it.</p></div>
+            <a className="button button-secondary" href={({"01":{"title":"Outsourcing Back-Office Work for Small Businesses","url":"/insights/outsourcing-back-office-work-small-business"},"02":{"title":"E-Commerce Product Listing & Catalogue Checklist","url":"/insights/ecommerce-product-listing-catalogue-checklist"},"03":{"title":"Outsourcing Back-Office Work for Small Businesses","url":"/insights/outsourcing-back-office-work-small-business"},"04":{"title":"Outsourcing Back-Office Work for Small Businesses","url":"/insights/outsourcing-back-office-work-small-business"},"05":{"title":"Local SEO Foundations for Small Businesses","url":"/insights/local-seo-foundations-small-business"},"06":{"title":"Local SEO Foundations for Small Businesses","url":"/insights/local-seo-foundations-small-business"},"07":{"title":"E-Commerce Product Listing & Catalogue Checklist","url":"/insights/ecommerce-product-listing-catalogue-checklist"},"08":{"title":"Keeping Restaurant Delivery Menus Consistent","url":"/insights/restaurant-delivery-platform-menu-consistency"}})[service.number].url}>Read related insight <ArrowUpRight size={16}/></a>
+          </div>
+        </section>
 
         <section className="service-custom-band"><div className="section-wrap service-custom-inner"><div><div className="eyebrow"><span className="eyebrow-line"/> NOT A ONE-SIZE-FITS-ALL PACKAGE</div><h2>Need something a little<br/><span>different?</span></h2><p>We do custom services too. Combine tasks, request a dedicated workflow or tell us about a challenge that doesn't fit neatly into a service list. We'll review your requirements and propose a scope that makes sense.</p></div><div className="custom-points"><div><CheckCircle2/><span><b>Choose only what you need</b><small>Start small or combine multiple services.</small></span></div><div><CheckCircle2/><span><b>Scope around your process</b><small>We discuss tools, volume, timelines and outcomes.</small></span></div><div><CheckCircle2/><span><b>Clear quotation before work</b><small>Deliverables, assumptions and pricing are agreed first.</small></span></div></div></div></section>
 
