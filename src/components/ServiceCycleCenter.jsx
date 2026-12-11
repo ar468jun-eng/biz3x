@@ -9,6 +9,8 @@ const number=()=> "B3X-AGR-"+new Date().toISOString().slice(0,10).replaceAll("-"
 export default function ServiceCycleCenter({user,profile,isStaff=false}){
  const [agreements,setAgreements]=useState([]),[proposals,setProposals]=useState([]),[invoices,setInvoices]=useState([]),[payments,setPayments]=useState([]);
  const [form,setForm]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ const [paymentForms,setPaymentForms]=useState({}),[termsAccepted,setTermsAccepted]=useState({});
+ const standardTerms="1. Services will be delivered according to the scope stated in this invoice.\\n2. Payment is made manually using the payment instructions provided by Biz3X.\\n3. Services commence only after payment is verified by Biz3X.\\n4. Service duration starts from the confirmed activation date.\\n5. Work outside the agreed scope may incur additional charges, subject to approval.\\n6. The client will provide required information, materials and access in a timely manner.\\n7. Cancellation and refund requests are handled under the agreed service terms and applicable law.\\n8. Renewal requires mutual agreement.\\n9. Changes to scope, price or duration must be approved by both parties.";
  const dispatching=useRef(new Set());
  const sendDocument=useCallback(async(kind,id)=>{
   const key=kind+":"+id;if(dispatching.current.has(key))return false;dispatching.current.add(key);
@@ -59,13 +61,30 @@ export default function ServiceCycleCenter({user,profile,isStaff=false}){
   setBusy(false);
  };
  const submitPayment=async inv=>{
-  const reference=window.prompt("Enter the payment reference / Wise transfer reference:");
-  if(reference===null||!reference.trim())return;
-  const amount=window.prompt("Enter the amount paid ("+inv.currency+"):",String(inv.amount));
-  if(amount===null||!Number.isFinite(Number(amount))||Number(amount)<=0)return;
+  const details=paymentForms[inv.id]||{};
+  const reference=(details.reference||"").trim();
+  const amount=Number(details.amount||inv.amount);
+  const file=details.file;
+  if(!termsAccepted[inv.id]){setError("Please accept the invoice Terms & Conditions before submitting payment.");return;}
+  if(!reference){setError("Enter your payment transaction reference.");return;}
+  if(!Number.isFinite(amount)||amount<=0){setError("Enter a valid payment amount.");return;}
+  if(!file){setError("Please attach payment proof (PDF, JPG, PNG or another image).");return;}
+  if(file.size>10*1024*1024){setError("Payment proof must be 10 MB or smaller.");return;}
   setBusy(true);setError("");setNotice("");
-  const {error:e}=await supabase.from("payments").insert({invoice_id:inv.id,client_id:user.id,amount:Number(amount),currency:inv.currency,payment_date:new Date().toISOString().slice(0,10),method:"wise",reference:reference.trim(),status:"submitted",submitted_at:new Date().toISOString()});
-  if(e)setError(e.message);else{setNotice("Payment details submitted. Service activation and the next billing cycle wait for Biz3X verification.");await load();}
+  try{
+   const {data:acceptance,error:acceptError}=await supabase.rpc("accept_invoice_terms",{target_invoice_id:inv.id});
+   if(acceptError)throw acceptError;
+   if(!acceptance)throw new Error("This invoice is no longer available for acceptance.");
+   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   const proofPath=user.id+"/"+inv.id+"/"+Date.now()+"-"+safeName;
+   const {error:uploadError}=await supabase.storage.from("payment-proofs").upload(proofPath,file,{upsert:false,contentType:file.type||"application/octet-stream"});
+   if(uploadError)throw uploadError;
+   const {error:insertError}=await supabase.from("payments").insert({invoice_id:inv.id,client_id:user.id,amount,currency:inv.currency,payment_date:new Date().toISOString().slice(0,10),method:"wise",reference,proof_path:proofPath,status:"submitted",submitted_at:new Date().toISOString()});
+   if(insertError){await supabase.storage.from("payment-proofs").remove([proofPath]);throw insertError;}
+   setNotice("Payment confirmation and proof uploaded. Biz3X will review the payment before activating or continuing your service.");
+   setPaymentForms(v=>({...v,[inv.id]:{}}));setTermsAccepted(v=>({...v,[inv.id]:false}));
+   await load();
+  }catch(e){setError(e.message||"Could not submit payment confirmation.");}
   setBusy(false);
  };
  const status=s=>"biz-status status-"+String(s||"draft").replaceAll("_","-");
@@ -82,7 +101,17 @@ export default function ServiceCycleCenter({user,profile,isStaff=false}){
   </article>)}
   {!agreements.length&&<p className="biz-empty">No service agreements yet.</p>}
   <h3 style={{marginTop:22}}>Agreement invoices & billing cycle</h3>
-  {invoices.map(inv=>{const paid=payments.filter(p=>p.invoice_id===inv.id&&p.status==="verified").reduce((s,p)=>s+Number(p.amount||0),0);return <article key={inv.id} className="biz-rfq-row" style={{marginBottom:10}}><div><strong>{inv.invoice_number}</strong><h3>{inv.description}</h3><small>{inv.invoice_kind?.replaceAll("_"," ")} · Period {date(inv.billing_period_start)} – {date(inv.billing_period_end)} · Due {date(inv.due_at)}</small><small>Verified: {money(paid,inv.currency)} / {money(inv.amount,inv.currency)}</small></div><span className={status(inv.status)}>{inv.status?.replaceAll("_"," ")}</span><small>{inv.email_sent_at?"Email sent to client + owner":inv.email_last_error?"Email failed: "+inv.email_last_error:"Email pending"}</small>{isStaff&&inv.email_last_error&&<button className="biz-btn mini secondary" disabled={busy} onClick={()=>sendDocument("invoice",inv.id)}>Retry email</button>}{!isStaff&&inv.status!=="paid"&&inv.status!=="void"&&<button className="biz-btn mini primary" disabled={busy} onClick={()=>submitPayment(inv)}>Submit payment</button>}</article>})}
+  {invoices.map(inv=>{const paid=payments.filter(p=>p.invoice_id===inv.id&&p.status==="verified").reduce((s,p)=>s+Number(p.amount||0),0);return <article key={inv.id} className="biz-rfq-row" style={{marginBottom:10}}><div><strong>{inv.invoice_number}</strong><h3>{inv.description}</h3><small>{inv.invoice_kind?.replaceAll("_"," ")} · Period {date(inv.billing_period_start)} – {date(inv.billing_period_end)} · Due {date(inv.due_at)}</small><small>Verified: {money(paid,inv.currency)} / {money(inv.amount,inv.currency)}</small></div><span className={status(inv.status)}>{inv.status?.replaceAll("_"," ")}</span><small>{inv.email_sent_at?"Email sent to client + owner":inv.email_last_error?"Email failed: "+inv.email_last_error:"Email pending"}</small>{isStaff&&inv.email_last_error&&<button className="biz-btn mini secondary" disabled={busy} onClick={()=>sendDocument("invoice",inv.id)}>Retry email</button>}{!isStaff&&inv.status!=="paid"&&inv.status!=="void"&&<div className="biz-payment-submit">
+    <details><summary>Submit manual payment</summary>
+     <p className="biz-muted">Make your transfer using the payment instructions above, then provide the transaction reference and proof.</p>
+     {inv.wise_payment_instructions&&<p><strong>Payment instructions:</strong> {inv.wise_payment_instructions}</p>}
+     <label className="biz-field">Transaction reference<input value={paymentForms[inv.id]?.reference||""} onChange={e=>setPaymentForms(v=>({...v,[inv.id]:{...v[inv.id],reference:e.target.value}}))} placeholder="Bank / Wise transaction ID"/></label>
+     <label className="biz-field">Amount paid ({inv.currency})<input type="number" min="0.01" step="0.01" value={paymentForms[inv.id]?.amount??String(inv.amount)} onChange={e=>setPaymentForms(v=>({...v,[inv.id]:{...v[inv.id],amount:e.target.value}}))}/></label>
+     <label className="biz-field">Payment proof (PDF, JPG, PNG or image)<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.gif,application/pdf,image/*" onChange={e=>setPaymentForms(v=>({...v,[inv.id]:{...v[inv.id],file:e.target.files?.[0]||null}}))}/><small>Maximum file size: 10 MB.</small></label>
+     <div className="biz-invoice-terms"><strong>Terms & Conditions</strong><p style={{whiteSpace:"pre-line"}}>{standardTerms}</p><label><input type="checkbox" checked={!!termsAccepted[inv.id]} onChange={e=>setTermsAccepted(v=>({...v,[inv.id]:e.target.checked}))}/> I have read and agree to the Terms & Conditions included in this invoice.</label></div>
+     <button className="biz-btn mini primary" disabled={busy||!termsAccepted[inv.id]||!paymentForms[inv.id]?.file} onClick={()=>submitPayment(inv)}>Submit payment confirmation</button>
+    </details>
+   </div>}</article>})}
   {!invoices.length&&<p className="biz-empty">Invoices linked to an agreement will appear here.</p>}
   <p className="biz-workspace-footnote">Payments are reviewed manually by Biz3X. Monthly agreements create the next period's invoice only after the previous invoice is fully verified. Full-advance agreements are invoiced once for the complete term.</p>
   {form&&<div className="biz-modal-backdrop"><section className="biz-module-modal"><h2>Create service agreement</h2><div className="biz-form-grid">
