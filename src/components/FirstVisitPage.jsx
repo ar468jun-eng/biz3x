@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import { ArrowRight, ArrowUpRight, Check, ShieldCheck, ClipboardList, Sparkles, Globe2, FileText, CreditCard, MessageCircle, Menu, X, Megaphone, Code2, ShoppingBag } from "lucide-react";
 import AuthModal from "./AuthModal.jsx";
+import { supabase } from "../lib/supabase";
+import { countries } from "../data/countries.js";
+import { buildEnquiryPayload, validateEnquiry } from "../lib/validation.js";
 import "./first-visit.css";
 
 const benefits = [
@@ -18,6 +21,31 @@ const steps = [
 export default function FirstVisitPage() {
   const [authMode, setAuthMode] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [requestType, setRequestType] = useState("quote");
+  const [enquiry, setEnquiry] = useState({name:"",business:"",email:"",phoneCountryCode:"US",phone:"",service:"Not sure yet",startDate:"",consultationDate:"",budget:"",projectDetails:"",website:""});
+  const [submitting,setSubmitting]=useState(false);
+  const [formError,setFormError]=useState("");
+  const [formSuccess,setFormSuccess]=useState(false);
+  const updateEnquiry=(key)=>(event)=>{setEnquiry(old=>({...old,[key]:event.target.value}));setFormError("");setFormSuccess(false);};
+  const submitEnquiry=async(event)=>{
+    event.preventDefault();
+    if(submitting)return;
+    const payloadForm={...enquiry,requestType,projectDetails:enquiry.projectDetails.trim(),message:enquiry.projectDetails.trim()};
+    const validationError=validateEnquiry(payloadForm);
+    if(validationError){setFormError(validationError);return;}
+    if(enquiry.website.trim()){setFormSuccess(true);return;}
+    if(!supabase){setFormError("The enquiry service is temporarily unavailable. Please email biz3xofficial@gmail.com.");return;}
+    setSubmitting(true);setFormError("");
+    try{
+      const message=["PROJECT REQUIREMENTS:\\n"+enquiry.projectDetails,enquiry.startDate?"EXPECTED START DATE: "+enquiry.startDate:"",enquiry.consultationDate?"PREFERRED CONSULTATION DATE: "+enquiry.consultationDate:"",enquiry.budget?"ESTIMATED BUDGET: "+enquiry.budget:""].filter(Boolean).join("\\n\\n");
+      const {data,error}=await supabase.from("enquiries").insert(buildEnquiryPayload({...payloadForm,message},null)).select("id").single();
+      if(error)throw error;
+      setFormSuccess(true);
+      setEnquiry({name:"",business:"",email:"",phoneCountryCode:"US",phone:"",service:"Not sure yet",startDate:"",consultationDate:"",budget:"",projectDetails:"",website:""});
+      void supabase.functions.invoke("public-enquiry-notification",{body:{enquiryId:data.id}}).then(({error})=>{if(error)console.error("Biz3X enquiry notification failed:",error);}).catch(error=>console.error("Biz3X enquiry notification failed:",error));
+    }catch(error){console.error("First visit enquiry failed:",error);setFormError("We couldn't submit your request. Please try again or email biz3xofficial@gmail.com.");}
+    finally{setSubmitting(false);}
+  };
 
   const startRegistration = () => { setMenuOpen(false); setAuthMode("register"); };
   const startLogin = () => { setMenuOpen(false); setAuthMode("login"); };
@@ -33,7 +61,7 @@ export default function FirstVisitPage() {
         <nav className={menuOpen ? "fv-nav is-open" : "fv-nav"} aria-label="Main navigation">
           <a href="/#services" onClick={() => setMenuOpen(false)}>Services</a>
           <a href="/#how-we-work" onClick={() => setMenuOpen(false)}>How it works</a>
-          <a href="/#contact" onClick={() => setMenuOpen(false)}>Contact</a>
+          <a href="#tell-us" onClick={() => setMenuOpen(false)}>Contact</a>
           <button className="fv-login" onClick={startLogin}>Log in</button>
           <button className="fv-nav-cta" onClick={startRegistration}>Create account <ArrowUpRight size={16}/></button>
         </nav>
@@ -47,7 +75,7 @@ export default function FirstVisitPage() {
           <p className="fv-lede">Create your Biz3X account to start a conversation, share what your business needs and keep your service journey organised in one place.</p>
           <div className="fv-actions">
             <button className="fv-primary" onClick={startRegistration}>Create your account <ArrowRight size={18}/></button>
-            <a className="fv-secondary" href="/#services">Explore our services <ArrowUpRight size={16}/></a>
+            <a className="fv-secondary" href="#services">Explore our services <ArrowUpRight size={16}/></a>
           </div>
           <div className="fv-reassurance"><ShieldCheck size={17}/> Secure account access <span/> No commitment to a service by registering</div>
         </div>
@@ -130,7 +158,42 @@ export default function FirstVisitPage() {
           </article>
         </div>
         <div className="fv-services-note"><ShieldCheck size={18}/><p><b>Clear scope before work begins.</b> Services are tailored to your requirements. We agree deliverables, access, timelines and pricing with you before starting.</p></div>
-        <div className="fv-services-cta"><span>Not sure which service fits?</span><button className="fv-primary" onClick={startRegistration}>Tell us what your business needs <ArrowRight size={17}/></button></div>
+        <div className="fv-services-cta"><span>Not sure which service fits?</span><a className="fv-primary" href="#tell-us">Tell us what your business needs <ArrowRight size={17}/></a></div>
+      </section>
+
+
+      <section className="fv-enquiry" id="tell-us">
+        <div className="fv-enquiry-copy">
+          <div className="fv-eyebrow"><span/> LET'S PLAN YOUR NEXT STEP</div>
+          <h2>Tell us what <em>your business</em> needs.</h2>
+          <p>Share a few details and choose whether you’d like a quotation or a consultation. We’ll review your requirements and follow up using your contact details.</p>
+          <div className="fv-enquiry-points">
+            <div><FileText/><span><b>Detailed request welcome</b><small>Describe the work, workload, systems and outcomes you have in mind.</small></span></div>
+            <div><MessageCircle/><span><b>Consultation available</b><small>Request a conversation to discuss your goals and possible approach.</small></span></div>
+            <div><ShieldCheck/><span><b>Clear next steps</b><small>We’ll review your enquiry and respond with relevant questions or next steps.</small></span></div>
+          </div>
+        </div>
+        <div className="fv-form-card">
+          <div className="fv-form-heading"><span>REQUEST FOR QUOTATION / BOOK CONSULTATION</span><p>Tell us about your business and the support you need.</p></div>
+          {formSuccess ? <div className="fv-form-success" role="status" aria-live="polite"><span><Check size={22}/></span><h3>Thank you. Your request is with our team.</h3><p>We’ve received your details. A Biz3X team member will review your requirements and follow up using the contact information you provided.</p><button type="button" onClick={()=>setFormSuccess(false)}>Submit another request</button></div> : <form className="fv-enquiry-form" onSubmit={submitEnquiry} noValidate>
+            <div className="fv-request-tabs"><button type="button" className={requestType==="quote"?"active":""} onClick={()=>setRequestType("quote")}>Request a quotation</button><button type="button" className={requestType==="consultation"?"active":""} onClick={()=>setRequestType("consultation")}>Book a consultation</button></div>
+            <div className="fv-form-grid">
+              <label>Your name *<input required autoComplete="name" value={enquiry.name} onChange={updateEnquiry("name")} placeholder="Full name"/></label>
+              <label>Business name<input autoComplete="organization" value={enquiry.business} onChange={updateEnquiry("business")} placeholder="Business / organization"/></label>
+              <label>Email address *<input required type="email" autoComplete="email" value={enquiry.email} onChange={updateEnquiry("email")} placeholder="you@company.com"/></label>
+              <label>Phone number *<div className="fv-phone-fields"><select aria-label="Country calling code" value={enquiry.phoneCountryCode} onChange={updateEnquiry("phoneCountryCode")}>{countries.map(country=><option key={country.code} value={country.code}>{country.flag} {country.name} ({country.callingCode})</option>)}</select><input required type="tel" inputMode="tel" autoComplete="tel-national" value={enquiry.phone} onChange={updateEnquiry("phone")} placeholder="Phone number"/></div></label>
+              <label className="fv-form-wide">What service do you need? *<select required value={enquiry.service} onChange={updateEnquiry("service")}><option>Not sure yet</option><option>Business & Back-Office Support</option><option>Digital Marketing & Growth</option><option>Website & Software Development</option><option>E-commerce & Platform Management</option><option>Multiple services / Custom package</option></select><small>Select the closest match. You can request multiple services or describe a custom requirement below.</small></label>
+              <label>Expected start date<input type="date" value={enquiry.startDate} onChange={updateEnquiry("startDate")}/></label>
+              <label>Estimated budget<select value={enquiry.budget} onChange={updateEnquiry("budget")}><option value="">Select if known</option><option>Under $500</option><option>$500 – $1,000</option><option>$1,000 – $2,500</option><option>$2,500 – $5,000</option><option>$5,000+</option><option>Prefer to discuss</option></select></label>
+              <label className="fv-form-wide">Preferred consultation date (optional)<input type="date" value={enquiry.consultationDate} onChange={updateEnquiry("consultationDate")}/></label>
+              <label className="fv-form-wide">Project requirements *<textarea required rows="5" value={enquiry.projectDetails} onChange={updateEnquiry("projectDetails")} placeholder="Describe the work, expected volume, current tools or systems, deliverables, timeline and any specific requirements. You can mention an RFQ or brief you would like us to review."/></label>
+            </div>
+            <input className="fv-honeypot" tabIndex="-1" autoComplete="off" aria-hidden="true" value={enquiry.website} onChange={updateEnquiry("website")}/>
+            {formError&&<p className="fv-form-error" role="alert">{formError}</p>}
+            <button className="fv-primary fv-submit" type="submit" disabled={submitting}>{submitting?"Submitting your request…":requestType==="consultation"?"Request consultation":"Send quotation request"} <ArrowRight size={18}/></button>
+            <p className="fv-form-privacy">By submitting, you agree Biz3X may use these details to respond to your request. Please do not include passwords, payment-card data or other sensitive credentials.</p>
+          </form>}
+        </div>
       </section>
 
       <section className="fv-benefits">
