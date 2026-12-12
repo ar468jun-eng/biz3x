@@ -1,12 +1,13 @@
 import React,{useEffect,useMemo,useState} from "react";
+import html2pdf from "html2pdf.js";
 import {FilePlus2,Eye,Printer,Send,Save,RefreshCw,Building2,UserRound,CalendarDays,ReceiptText} from "lucide-react";
 import {supabase} from "../lib/supabase";
 
 const TERMS=[
- "The standard subscription duration is 6 consecutive months. Longer subscription terms are available.",
- "The customer may choose a 6-month or 12-month subscription term.",
+ "The minimum subscription duration is 3 consecutive months. Longer subscription terms are available.",
+ "The customer may choose a 3-month, 6-month or 12-month subscription term.",
  "For monthly billing, payment of 100% of the applicable monthly fee is due on or before the 1st day of each service month and must be received before that month's service begins.",
- "Customers may pay the 3-month or 6-month commitment in advance. The 12-month option receives a 10% discount only when the full 12-month amount is paid in advance.",
+ "Customers may choose a 3-month, 6-month or 12-month commitment. The 12-month option receives a 15% discount only when the full 12-month amount is paid in advance.",
  "Service activation or continuation is subject to payment confirmation. Any agreed scope, deliverables and service dates should be documented in the accepted proposal or service agreement."
 ];
 const WISE="BENEFICIARY: Arjun Kumar Rudrapally\nACCOUNT TYPE: Checking\nUS TRANSFERS (ACH / WIRE): Routing number: 101019628 | Account number: 212122057113\nINTERNATIONAL TRANSFERS: SWIFT / BIC: TRWIUS35XXX\nBANK & ADDRESS: Wise US Inc, 108 W 13th St, Wilmington, DE 19801, United States";
@@ -32,7 +33,7 @@ export default function InvoiceGenerator({clients=[],user,onCreated,onNotice,onE
  const [localNotice,setLocalNotice]=useState("");
  const set=(key,value)=>setForm(v=>({...v,[key]:value}));
  const months=Number(form.months)||6,rate=Number(form.monthly_rate)||0;
- const discountPercent=months===12&&form.payment_option==="full_advance"?10:0;
+ const discountPercent=months===12&&form.payment_option==="full_advance"?15:0;
  const discountAmount=discountPercent?rate*months*discountPercent/100:0;
  const commitmentTotal=rate*months-discountAmount;
  const invoiceAmount=form.payment_option==="full_advance"?commitmentTotal:rate;
@@ -80,7 +81,7 @@ export default function InvoiceGenerator({clients=[],user,onCreated,onNotice,onE
   if(!form.client_id)throw new Error("Select a client.");
   if(!form.service_name.trim())throw new Error("Enter the service name.");
   if(!rate||rate<=0)throw new Error("Enter a valid monthly service rate.");
-  if(form.service_mode!=="one_time"&&months<6)throw new Error("The standard subscription duration is 6 months. Longer terms are available.");
+  if(form.service_mode!=="one_time"&&months<3)throw new Error("The minimum subscription duration is 3 months.");
   if(!form.due_date)throw new Error("Select an invoice due date.");
   if(!form.service_start)throw new Error("Select the service start date.");
   if(!sellerReady)throw new Error("Complete Biz3X Bill From details in Billing details before issuing invoices.");
@@ -126,8 +127,25 @@ export default function InvoiceGenerator({clients=[],user,onCreated,onNotice,onE
     else showNotice("Invoice "+inv.invoice_number+" issued and emailed to the client.");
    }else showNotice("Invoice "+inv.invoice_number+" saved as draft.");
    await load();
+   setPreview(true);
+   window.setTimeout(()=>downloadInvoicePdf(inv),500);
   }catch(e){showError(e);}
   finally{setSaving(false);}
+ };
+ const safeFilePart=value=>String(value||"").normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,80)||"Client";
+ const invoiceFileName=(inv=activeInvoice)=>{
+  const client=clients.find(c=>c.id===inv?.client_id)||selectedClient;
+  const clientName=client?.business_name||client?.full_name||billing?.legal_business_name||"Client";
+  const reference=inv?.rfq_number||selectedRfq?.rfq_number||inv?.invoice_number||invoiceNo;
+  return safeFilePart(clientName)+"_"+safeFilePart(reference)+".pdf";
+ };
+ const downloadInvoicePdf=async(inv=activeInvoice)=>{
+  const element=document.querySelector(".biz-invoice-preview-shell .biz-sub-invoice-paper");
+  if(!element){showError(new Error("Open the invoice preview before downloading the PDF."));return;}
+  try{
+   await html2pdf().set({margin:8,filename:invoiceFileName(inv),image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff"},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(element).save();
+   showNotice("Invoice PDF downloaded: "+invoiceFileName(inv));
+  }catch(e){showError(e);}
  };
  const printInvoice=()=>{setPreview(true);setTimeout(()=>window.print(),80);};
  const previewDoc=activeInvoice?{
@@ -189,7 +207,7 @@ export default function InvoiceGenerator({clients=[],user,onCreated,onNotice,onE
   </section>
   <aside className="biz-invoice-side"><section className="biz-panel"><h3><Building2 size={16}/> Bill From</h3><strong>{company?.legal_name||"Biz3X business details incomplete"}</strong><p>{[company?.address_line1,company?.address_line2,company?.city,company?.state_region,company?.postal_code,company?.country].filter(Boolean).join(", ")||"Enter the registered address in Billing details."}</p><small>{company?.email||"Business email not set"}</small></section><section className="biz-panel"><h3><UserRound size={16}/> Bill To</h3><strong>{billing?.legal_business_name||selectedClient?.business_name||selectedClient?.full_name||"Select a client"}</strong><p>{[billing?.address_line1,billing?.address_line2,billing?.city,billing?.state_region,billing?.postal_code,billing?.country].filter(Boolean).join(", ")||"Client billing address not entered."}</p><small>{billing?.billing_email||selectedClient?.email||""}</small></section><section className="biz-panel"><h3><CalendarDays size={16}/> Invoice pricing</h3><div className="biz-invoice-option"><b>3 months</b><span>{money(rate*3,form.currency)}</span></div><div className="biz-invoice-option"><b>6 months</b><span>{money(rate*6,form.currency)}</span></div><div className="biz-invoice-option"><b>12 months – prepaid</b><span>{money(rate*10.8,form.currency)}</span></div><small>12-month discount is available only when paid fully in advance.</small></section></aside></div>
   <section className="biz-panel biz-invoice-records"><div className="biz-panel-heading"><div><h3>Recently created invoices</h3><p>Draft and issued invoices created in Biz3X.</p></div></div><div className="biz-table-wrap"><table><thead><tr><th>Invoice</th><th>Client</th><th>Amount</th><th>Due date</th><th>Status</th></tr></thead><tbody>{records.map(r=><tr key={r.id}><td><strong>{r.invoice_number}</strong><small>{r.rfq_number||r.description}</small></td><td>{clients.find(c=>c.id===r.client_id)?.business_name||clients.find(c=>c.id===r.client_id)?.full_name||"Client"}</td><td>{money(r.amount,r.currency)}</td><td>{dateLabel(r.due_at)}</td><td><span className={"biz-status status-"+r.status}>{r.status}</span></td></tr>)}</tbody></table>{!records.length&&<p className="biz-empty">No invoices created yet.</p>}</div></section>
-  {preview&&<div className="biz-invoice-preview-backdrop" onMouseDown={e=>e.target===e.currentTarget&&setPreview(false)}><div className="biz-invoice-preview-shell"><div className="biz-invoice-preview-toolbar"><strong>Invoice preview</strong><div><button className="biz-btn secondary" onClick={()=>window.print()}><Printer size={15}/> Print / Save PDF</button><button className="biz-btn secondary" onClick={()=>setPreview(false)}>Close</button></div></div>{printMarkup}</div></div>}
+  {preview&&<div className="biz-invoice-preview-backdrop" onMouseDown={e=>e.target===e.currentTarget&&setPreview(false)}><div className="biz-invoice-preview-shell"><div className="biz-invoice-preview-toolbar"><strong>Invoice preview</strong><div><button className="biz-btn primary" onClick={()=>downloadInvoicePdf(activeInvoice)}><FilePlus2 size={15}/> Download PDF</button><button className="biz-btn secondary" onClick={()=>window.print()}><Printer size={15}/> Print</button><button className="biz-btn secondary" onClick={()=>setPreview(false)}>Close</button></div></div>{printMarkup}</div></div>}
   <div className="biz-invoice-print-host">{printMarkup}</div>
  </div>;
 }
