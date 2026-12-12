@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowRight, ArrowUpRight, Check, ShieldCheck, ClipboardList, Sparkles, Globe2, FileText, CreditCard, MessageCircle, Menu, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ShieldCheck, ClipboardList, Sparkles, Globe2, FileText, CreditCard, MessageCircle, Menu, X, Megaphone, Code2, ShoppingBag } from "lucide-react";
 import AuthModal from "./AuthModal.jsx";
 import "./first-visit.css";
 
