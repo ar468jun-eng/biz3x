@@ -1,5 +1,4 @@
 import React,{useEffect,useMemo,useState} from "react";
-import html2pdf from "html2pdf.js";
 import {FilePlus2,Eye,Printer,Send,Save,RefreshCw,Building2,UserRound,CalendarDays,ReceiptText} from "lucide-react";
 import {supabase} from "../lib/supabase";
 
@@ -149,7 +148,66 @@ export default function InvoiceGenerator({clients=[],user,onCreated,onNotice,onE
   const element=document.querySelector(".biz-invoice-preview-shell .biz-sub-invoice-paper");
   if(!element){showError(new Error("Open the invoice preview before downloading the PDF."));return;}
   try{
-   await html2pdf().set({margin:8,filename:invoiceFileName(inv),image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff"},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(element).save();
+   const d=previewDoc||{};
+   const from=d.from||{},to=d.to||{};
+   const rows=[
+    "Biz3X | BUSINESS OPERATIONS. DIGITAL SOLUTIONS. GROWTH.",
+    "INVOICE",
+    "Invoice number: "+(inv?.invoice_number||d.invoice_number||invoiceNo),
+    "RFQ reference: "+(inv?.rfq_number||d.rfq_number||"Not linked"),
+    "Invoice date: "+(d.issued_at||"")+"    Due date: "+(d.due_at||""),
+    "",
+    "BILL FROM",
+    from.legal_name||from.display_name||"Biz3X",
+    from.address_line1||"",[from.city,from.state_region,from.postal_code,from.country].filter(Boolean).join(", "),
+    from.email||"biz3xofficial@gmail.com",
+    "",
+    "BILL TO",
+    to.legal_business_name||selectedClient?.business_name||selectedClient?.full_name||"Client",
+    to.attention_to?"Attn: "+to.attention_to:"",
+    to.address_line1||"",[to.city,to.state_region,to.postal_code,to.country].filter(Boolean).join(", "),
+    to.billing_email||selectedClient?.email||"",to.billing_phone||"",
+    "",
+    "SERVICE & BILLING",
+    d.service_name||d.description||"",
+    d.description||"",
+    "Billing basis: "+(d.payment_option==="full_advance"?"Full advance payment":"Monthly payments"),
+    "Monthly rate: "+money(d.monthly_rate,d.currency),
+    "Subscription term: "+(d.subscription_months||3)+" months",
+    "Discount: "+(d.subscription_discount_percent||0)+"% ("+money(d.subscription_discount_amount,d.currency)+")",
+    "Amount due: "+money(d.amount,d.currency),
+    "Service period: "+(d.service_period_start||d.billing_period_start||"")+" to "+(d.service_period_end||d.billing_period_end||""),
+    "",
+    "PAYMENT — WISE",
+    d.payment_url||"Payment link to be provided by Biz3X",
+    d.payment_instructions||"100% advance payment. Service activation follows payment verification.",
+    "",
+    "TERMS",
+    "Minimum subscription: 3 consecutive months. Payment is 100% in advance.",
+    "15% discount applies only to 12-month subscriptions paid fully in advance.",
+    "Work outside agreed scope requires approval. Changes to scope or price require mutual approval.",
+    "",
+    "Thank you for choosing Biz3X."
+   ].filter(v=>v!==null&&v!==undefined);
+   const wrap=(value,max=92)=>{const words=String(value).replace(/[^\\x20-\\x7E]/g," ").split(/\\s+/);const out=[];let line="";for(const word of words){if(!word)continue;if((line+" "+word).trim().length>max){out.push(line);line=word;}else line=(line+" "+word).trim();}if(line)out.push(line);return out;};
+   const pdfLines=rows.flatMap(v=>wrap(v));
+   const esc=v=>String(v).replace(/\\\\/g,"\\\\\\\\").replace(/\\(/g,"\\\\(").replace(/\\)/g,"\\\\)");
+   const textOps="BT /F1 9 Tf 48 794 Td 13 TL "+pdfLines.slice(0,55).map((v,i)=>(i?"T* ":"")+"("+esc(v)+") Tj").join(" ")+" ET";
+   const stream=textOps;
+   const objects=[
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    "<< /Length "+stream.length+" >>\\nstream\\n"+stream+"\\nendstream"
+   ];
+   let pdf="%PDF-1.4\\n",offsets=[0];
+   objects.forEach((obj,i)=>{offsets.push(pdf.length);pdf+=(i+1)+" 0 obj\\n"+obj+"\\nendobj\\n";});
+   const xref=pdf.length;pdf+="xref\\n0 "+(objects.length+1)+"\\n0000000000 65535 f \\n";
+   for(let i=1;i<offsets.length;i++)pdf+=String(offsets[i]).padStart(10,"0")+" 00000 n \\n";
+   pdf+="trailer\\n<< /Size "+(objects.length+1)+" /Root 1 0 R >>\\nstartxref\\n"+xref+"\\n%%EOF";
+   const blob=new Blob([pdf],{type:"application/pdf"}),url=URL.createObjectURL(blob),link=document.createElement("a");
+   link.href=url;link.download=invoiceFileName(inv);document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
    showNotice("Invoice PDF downloaded: "+invoiceFileName(inv));
   }catch(e){showError(e);}
  };
