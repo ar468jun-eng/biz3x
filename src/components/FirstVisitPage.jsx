@@ -38,13 +38,16 @@ export default function FirstVisitPage() {
     setSubmitting(true);setFormError("");
     try{
       const message=["PROJECT REQUIREMENTS:\\n"+enquiry.projectDetails,enquiry.startDate?"EXPECTED START DATE: "+enquiry.startDate:"",enquiry.consultationDate?"PREFERRED CONSULTATION DATE: "+enquiry.consultationDate:"",enquiry.budget?"ESTIMATED BUDGET: "+enquiry.budget:""].filter(Boolean).join("\\n\\n");
-      const enquiryPayload=buildEnquiryPayload({...payloadForm,message},null);
+      // Generate the record ID client-side and perform INSERT only. Public
+      // submissions must not depend on SELECT/RETURNING permissions.
+      const enquiryId=crypto.randomUUID();
+      const enquiryPayload={...buildEnquiryPayload({...payloadForm,message},null),id:enquiryId};
       enquiryPayload.source_url="https://biz3x.pages.dev/get-started#tell-us";
-      const {data,error}=await supabase.from("enquiries").insert(enquiryPayload).select("id").single();
+      const {error}=await supabase.from("enquiries").insert(enquiryPayload);
       if(error)throw error;
       setFormSuccess(true);
       setEnquiry({name:"",business:"",email:"",phoneCountryCode:"US",phone:"",service:"Not sure yet",startDate:"",consultationDate:"",budget:"",projectDetails:"",website:""});
-      void supabase.functions.invoke("public-enquiry-notification",{body:{enquiryId:data.id}}).then(({error})=>{if(error)console.error("Biz3X enquiry notification failed:",error);}).catch(error=>console.error("Biz3X enquiry notification failed:",error));
+      void supabase.functions.invoke("public-enquiry-notification",{body:{enquiryId}}).then(({error})=>{if(error)console.error("Biz3X enquiry notification failed:",error);}).catch(error=>console.error("Biz3X enquiry notification failed:",error));
     }catch(error){console.error("First visit enquiry failed:",error);setFormError("We couldn't submit your request. Please try again or email biz3xofficial@gmail.com.");}
     finally{setSubmitting(false);}
   };
