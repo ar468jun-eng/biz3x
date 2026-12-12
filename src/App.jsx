@@ -635,7 +635,7 @@ function App() {
         <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X /> : <Menu />}</button>
         <nav className={menuOpen ? "nav nav-open" : "nav"}>
           {[["Services", "/#services"], ["Our Work", "/#our-work"], ["Insights & Blog", "/insights"], ["Custom Packages", "/#custom-packages"], ["FAQs", "/faqs"], ["About", "/about/"], ["Contact", "/#contact"]].map(([label, href]) => <a key={label} href={href} onClick={closeMenu}>{label}</a>)}
-          <div className="nav-auth-actions"><button className="nav-cta nav-login" type="button" onClick={() => { closeMenu(); setAuthMode("login"); }}>Log in <ArrowUpRight size={16} /></button><button className="nav-cta nav-register" type="button" onClick={() => { closeMenu(); setAuthMode("register"); }}>Create account <ArrowUpRight size={16} /></button></div><a className="nav-cta" href="#contact" onClick={closeMenu}>Let's talk <ArrowUpRight size={16} /></a>
+          <div className="nav-auth-actions"><button className="nav-cta nav-login" type="button" onClick={() => { closeMenu(); setAuthMode("login"); }}>Log in <ArrowUpRight size={16} /></button><a className="nav-cta nav-register" href="/get-started" onClick={closeMenu}>Create account <ArrowUpRight size={16} /></a></div><a className="nav-cta" href="#contact" onClick={closeMenu}>Let's talk <ArrowUpRight size={16} /></a>
         </nav>
       </header>
 
