@@ -84,6 +84,61 @@ const process = [
   ["03", "Review & support", "We keep communication open, review progress and refine the work as your needs evolve."]
 ];
 
+
+function UnsubscribePage() {
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+  const submit = async (event) => {
+    event.preventDefault();
+    if (busy) return;
+    setError(""); setSuccess(false);
+    const normalized = email.trim().toLowerCase();
+    if (!normalized || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalized)) {
+      setError("Please enter a valid email address."); return;
+    }
+    if (!supabase) { setError("The unsubscribe service is temporarily unavailable. Please try again shortly."); return; }
+    setBusy(true);
+    try {
+      const { data, error: requestError } = await supabase.functions.invoke("public-unsubscribe", { body: { email: normalized } });
+      if (requestError) throw requestError;
+      if (!data?.success) throw new Error(data?.error || "We couldn't process your request.");
+      setSuccess(true); setEmail("");
+    } catch (requestError) {
+      console.error("Biz3X unsubscribe request failed:", requestError);
+      setError(requestError?.message || "We couldn't process your request. Please try again shortly.");
+    } finally { setBusy(false); }
+  };
+  return (
+    <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: "40px 20px", background: "radial-gradient(circle at 15% 10%, rgba(35,112,116,.22), transparent 34%), #071a25", color: "#f4f7f8", fontFamily: "inherit" }}>
+      <section style={{ width: "100%", maxWidth: 540, padding: "clamp(28px, 6vw, 52px)", border: "1px solid rgba(255,255,255,.12)", borderRadius: 24, background: "rgba(12,35,47,.94)", boxShadow: "0 28px 90px rgba(0,0,0,.3)" }}>
+        <a href="/" aria-label="Biz3X home" style={{ display: "inline-flex", alignItems: "center", gap: 9, color: "#fff", textDecoration: "none", fontWeight: 800, letterSpacing: ".02em", marginBottom: 38 }}>
+          <span style={{ display: "grid", placeItems: "center", width: 38, height: 38, borderRadius: 12, background: "linear-gradient(135deg,#38a6a0,#b5d5ce)", color: "#08232c", fontSize: 17 }}>B3X</span><span style={{ fontSize: 20 }}>Biz3X</span>
+        </a>
+        <p style={{ color: "#8fd0c5", fontSize: 11, fontWeight: 800, letterSpacing: ".18em", margin: "0 0 12px" }}>EMAIL PREFERENCES</p>
+        <h1 style={{ fontSize: "clamp(32px,6vw,46px)", lineHeight: 1.08, letterSpacing: "-.04em", margin: "0 0 16px" }}>Unsubscribe from Biz3X emails</h1>
+        <p style={{ color: "#bdcbd0", fontSize: 16, lineHeight: 1.7, margin: "0 0 30px" }}>Enter the email address where you receive our updates. We’ll add it to our Do Not Contact list and stop marketing emails and newsletters to that address.</p>
+        {success ? (
+          <div role="status" aria-live="polite" style={{ padding: 22, borderRadius: 16, border: "1px solid rgba(143,208,197,.35)", background: "rgba(50,125,113,.16)" }}>
+            <div style={{ color: "#a9e3d5", fontWeight: 800, fontSize: 18, marginBottom: 8 }}>Your request has been received.</div>
+            <p style={{ color: "#d4e3e3", lineHeight: 1.65, margin: 0 }}>Biz3X marketing emails and newsletters will be stopped for this address shortly. You do not need to submit the request again.</p>
+          </div>
+        ) : (
+          <form onSubmit={submit} noValidate>
+            <label htmlFor="unsubscribe-email" style={{ display: "block", fontSize: 13, fontWeight: 700, marginBottom: 9, color: "#e5eeee" }}>Email address</label>
+            <input id="unsubscribe-email" type="email" required autoComplete="email" inputMode="email" value={email} onChange={(event) => { setEmail(event.target.value); setError(""); }} placeholder="you@example.com" style={{ boxSizing: "border-box", width: "100%", minHeight: 54, borderRadius: 12, border: "1px solid rgba(255,255,255,.2)", background: "#f7faf9", color: "#102630", padding: "0 16px", fontSize: 16 }} />
+            <button type="submit" disabled={busy} style={{ width: "100%", minHeight: 54, marginTop: 16, border: 0, borderRadius: 12, background: busy ? "#527b7c" : "linear-gradient(100deg,#8fd0c5,#c5e2d7)", color: "#09232b", fontSize: 15, fontWeight: 800, cursor: busy ? "wait" : "pointer" }}>{busy ? "Processing request…" : "Unsubscribe"}</button>
+            {error && <p role="alert" style={{ color: "#ffb7ae", fontSize: 13, lineHeight: 1.5, margin: "14px 0 0" }}>{error}</p>}
+          </form>
+        )}
+        <p style={{ color: "#91a5ad", fontSize: 12, lineHeight: 1.6, margin: "26px 0 0" }}>This request applies to Biz3X marketing communications and newsletters. Essential service or account messages, if applicable, may still be sent.</p>
+        <a href="/" style={{ display: "inline-block", marginTop: 24, color: "#9edbd0", fontSize: 13, fontWeight: 700, textDecoration: "none" }}>← Return to Biz3X</a>
+      </section>
+    </main>
+  );
+}
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeServiceSlug, setActiveServiceSlug] = useState(() => window.location.pathname.match(/^\/services\/([^/]+)/)?.[1] || "");
@@ -564,6 +619,8 @@ function App() {
     return <ServiceDetail service={activeService} services={services} onSelectService={navigateToService} onBack={returnToServices} form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />;
   }
 
+  if (window.location.pathname.replace(/\\/+$/, "") === "/unsubscribe") return <UnsubscribePage />;
+
   return (
     <div className="site-shell">
       <div className="announcement"><span className="announcement-dot" /> A smarter way to move your business forward <span className="announcement-arrow">↗</span></div>
@@ -733,7 +790,7 @@ function App() {
         )}
       </main>
 
-      <footer className="footer"><div className="section-wrap"><div className="footer-main"><div className="footer-brand"><a className="brand" href="#home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><p>Business operations and digital solutions for businesses ready to work smarter and grow with confidence.</p></div><div className="footer-links"><div><b>Explore</b><a href="#services">Services</a><a href="#our-work">Our Work</a><a href="#custom-packages">Custom packages</a><a href="/insights">Insights &amp; Blog</a><a href="/about/">About Biz3X</a><a href="/faqs">FAQs</a></div><div><b>Get started</b><a href="#contact">Contact us</a><a href="#contact">Request a quote</a><a href="#contact">Book a consultation</a></div><div><b>Information</b><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a>{(profile?.role === "owner" || profile?.role === "admin") && <a href="/insights/manage">Manage Insights</a>}<button className="footer-auth-link" type="button" onClick={() => setAuthMode("login")}>Log in <ArrowUpRight size={14} /></button></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Website available 24/7 · Remote worldwide <i>✳</i></span><a href="#home">Back to top ↑</a></div></div></footer>
+      <footer className="footer"><div className="section-wrap"><div className="footer-main"><div className="footer-brand"><a className="brand" href="#home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><p>Business operations and digital solutions for businesses ready to work smarter and grow with confidence.</p></div><div className="footer-links"><div><b>Explore</b><a href="#services">Services</a><a href="#our-work">Our Work</a><a href="#custom-packages">Custom packages</a><a href="/insights">Insights &amp; Blog</a><a href="/about/">About Biz3X</a><a href="/faqs">FAQs</a></div><div><b>Get started</b><a href="#contact">Contact us</a><a href="#contact">Request a quote</a><a href="#contact">Book a consultation</a></div><div><b>Information</b><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="/unsubscribe">Unsubscribe</a>{(profile?.role === "owner" || profile?.role === "admin") && <a href="/insights/manage">Manage Insights</a>}<button className="footer-auth-link" type="button" onClick={() => setAuthMode("login")}>Log in <ArrowUpRight size={14} /></button></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Website available 24/7 · Remote worldwide <i>✳</i></span><a href="#home">Back to top ↑</a></div></div></footer>
       {authMode && <AuthModal mode={authMode} recoveryAuthorized={recoveryAuthorized} onClose={() => setAuthMode(null)} />}
     </div>
   );
