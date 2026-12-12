@@ -38,7 +38,9 @@ export default function FirstVisitPage() {
     setSubmitting(true);setFormError("");
     try{
       const message=["PROJECT REQUIREMENTS:\\n"+enquiry.projectDetails,enquiry.startDate?"EXPECTED START DATE: "+enquiry.startDate:"",enquiry.consultationDate?"PREFERRED CONSULTATION DATE: "+enquiry.consultationDate:"",enquiry.budget?"ESTIMATED BUDGET: "+enquiry.budget:""].filter(Boolean).join("\\n\\n");
-      const enquiryPayload=buildEnquiryPayload({...payloadForm,message},null);\n      enquiryPayload.source_url="https://biz3x.pages.dev/get-started#tell-us";\n      const {data,error}=await supabase.from("enquiries").insert(enquiryPayload).select("id").single();
+      const enquiryPayload=buildEnquiryPayload({...payloadForm,message},null);
+      enquiryPayload.source_url="https://biz3x.pages.dev/get-started#tell-us";
+      const {data,error}=await supabase.from("enquiries").insert(enquiryPayload).select("id").single();
       if(error)throw error;
       setFormSuccess(true);
       setEnquiry({name:"",business:"",email:"",phoneCountryCode:"US",phone:"",service:"Not sure yet",startDate:"",consultationDate:"",budget:"",projectDetails:"",website:""});
@@ -63,7 +65,7 @@ export default function FirstVisitPage() {
           <a href="/#how-we-work" onClick={() => setMenuOpen(false)}>How it works</a>
           <a href="#tell-us" onClick={() => setMenuOpen(false)}>Contact</a>
           <button className="fv-login" onClick={startLogin}>Log in</button>
-          <button className="fv-nav-cta" onClick={startRegistration}>Create account <ArrowUpRight size={16}/></button>
+          <a className="fv-nav-cta" href="#tell-us" onClick={() => setMenuOpen(false)}>Send enquiry <ArrowUpRight size={16}/></a>
         </nav>
         <button className="fv-menu-toggle" onClick={() => setMenuOpen(v => !v)} aria-label={menuOpen ? "Close menu" : "Open menu"}>{menuOpen ? <X/> : <Menu/>}</button>
       </header>
@@ -74,8 +76,8 @@ export default function FirstVisitPage() {
           <h1>Good business support starts with <em>one simple step.</em></h1>
           <p className="fv-lede">Create your Biz3X account to start a conversation, share what your business needs and keep your service journey organised in one place.</p>
           <div className="fv-actions">
-            <button className="fv-primary" onClick={startRegistration}>Create your account <ArrowRight size={18}/></button>
-            <a className="fv-secondary" href="#services">Explore our services <ArrowUpRight size={16}/></a>
+            <a className="fv-primary" href="#tell-us">Tell us what you need <ArrowRight size={18}/></a>
+            <button className="fv-secondary fv-secondary-button" onClick={startRegistration}>Create your account <ArrowUpRight size={16}/></button>
           </div>
           <div className="fv-reassurance"><ShieldCheck size={17}/> Secure account access <span/> No commitment to a service by registering</div>
         </div>
@@ -174,7 +176,7 @@ export default function FirstVisitPage() {
           </div>
         </div>
         <div className="fv-form-card">
-          <div className="fv-form-heading"><span>REQUEST FOR QUOTATION / BOOK CONSULTATION</span><p>Tell us about your business and the support you need.</p></div>
+          <div className="fv-form-heading"><span>REQUEST FOR QUOTATION / BOOK CONSULTATION</span><p>Tell us about your business and the support you need.</p><a className="fv-form-email" href="mailto:biz3xofficial@gmail.com"><MessageCircle size={14}/> Prefer email? biz3xofficial@gmail.com</a></div>
           {formSuccess ? <div className="fv-form-success" role="status" aria-live="polite"><span><Check size={22}/></span><h3>Thank you. Your request is with our team.</h3><p>We’ve received your details. A Biz3X team member will review your requirements and follow up using the contact information you provided.</p><button type="button" onClick={()=>setFormSuccess(false)}>Submit another request</button></div> : <form className="fv-enquiry-form" onSubmit={submitEnquiry} noValidate>
             <div className="fv-request-tabs"><button type="button" className={requestType==="quote"?"active":""} onClick={()=>setRequestType("quote")}>Request a quotation</button><button type="button" className={requestType==="consultation"?"active":""} onClick={()=>setRequestType("consultation")}>Book a consultation</button></div>
             <div className="fv-form-grid">
