@@ -38,7 +38,7 @@ export default function FirstVisitPage() {
     setSubmitting(true);setFormError("");
     try{
       const message=["PROJECT REQUIREMENTS:\\n"+enquiry.projectDetails,enquiry.startDate?"EXPECTED START DATE: "+enquiry.startDate:"",enquiry.consultationDate?"PREFERRED CONSULTATION DATE: "+enquiry.consultationDate:"",enquiry.budget?"ESTIMATED BUDGET: "+enquiry.budget:""].filter(Boolean).join("\\n\\n");
-      const {data,error}=await supabase.from("enquiries").insert(buildEnquiryPayload({...payloadForm,message},null)).select("id").single();
+      const enquiryPayload=buildEnquiryPayload({...payloadForm,message},null);\n      enquiryPayload.source_url="https://biz3x.pages.dev/get-started#tell-us";\n      const {data,error}=await supabase.from("enquiries").insert(enquiryPayload).select("id").single();
       if(error)throw error;
       setFormSuccess(true);
       setEnquiry({name:"",business:"",email:"",phoneCountryCode:"US",phone:"",service:"Not sure yet",startDate:"",consultationDate:"",budget:"",projectDetails:"",website:""});
