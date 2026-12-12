@@ -27,8 +27,8 @@ export default function LiquorStoreOperations({ form, update, onSubmit, submitBu
 
   const services = [
     { title: "Invoice & purchase order processing", text: "Enter supplier invoices and purchase orders, organise records and help check that paperwork matches deliveries.", image: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=85", icon: ReceiptText },
-    { title: "POS stock updates", text: "When new stock arrives, enter received quantities, update product records and keep POS stock levels up to date.", image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=85", icon: Boxes },
-    { title: "Product price updates", text: "Update product prices and approved offers in your records and POS, based on the information you provide.", image: "https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=900&q=85", icon: Tags },
+    { title: "POS stock updates", text: "When new stock arrives, enter received quantities, update product records and keep POS stock levels up to date.", image: "https://images.unsplash.com/photo-1777791374294-79d22091942d?auto=format&fit=crop&w=900&q=85", icon: Boxes },
+    { title: "Product price updates", text: "Update product prices and approved offers in your records and POS, based on the information you provide.", image: "https://images.unsplash.com/photo-1690248387895-2db2a8072ecc?auto=format&fit=crop&w=900&q=85", icon: Tags },
     { title: "Promotions & social media", text: "Prepare store promotions and manage your Facebook and Instagram content, including posts and simple promotional graphics.", image: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=900&q=85", icon: Instagram },
     { title: "Online store listings", text: "Help maintain product details, prices and availability on DoorDash and Uber Eats where the service is available and permitted.", image: "https://images.unsplash.com/photo-1556740738-b6a63e27c4df?auto=format&fit=crop&w=900&q=85", icon: ShoppingBag },
     { title: "Everyday back-office help", text: "Keep product lists, supplier records and routine admin organised, and prepare simple updates for the store owner.", image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=900&q=85", icon: ClipboardList }
@@ -60,7 +60,7 @@ export default function LiquorStoreOperations({ form, update, onSubmit, submitBu
         .liq-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
         .liq-btn{display:inline-flex;align-items:center;gap:10px;padding:16px 20px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;font-size:12px;font-weight:800}
         .liq-btn.primary{background:${lime};color:${ink}}.liq-btn.secondary{border:1px solid #cfd4c8;color:${ink};background:transparent}
-        .liq-hero-photo{min-height:530px;position:relative;background:linear-gradient(180deg,#20251f00,#20251f55),url("https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=1500&q=90") center/cover}
+        .liq-hero-photo{min-height:530px;position:relative;background:linear-gradient(180deg,#101c3520 5%,#101c35b8 100%),url("https://images.unsplash.com/photo-1690248387895-2db2a8072ecc?auto=format&fit=crop&w=1600&q=90") center/cover}
         .liq-photo-note{position:absolute;bottom:20px;left:20px;right:20px;background:#f7f7f1;padding:18px 20px;font-size:12px;line-height:1.65}
         .liq-photo-note b{display:block;font-size:14px;margin-bottom:3px}
         .liq-band{background:${ink};color:#f7f7f1;padding:23px 0}.liq-band-inner{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-size:10px;letter-spacing:.13em;font-weight:800}
@@ -104,7 +104,7 @@ export default function LiquorStoreOperations({ form, update, onSubmit, submitBu
                 <a className="liq-btn secondary" href="#liq-services">See how we help <ArrowUpRight size={16}/></a>
               </div>
             </div>
-            <div className="liq-hero-photo" role="img" aria-label="Shelves of wine and spirits in a retail store">
+            <div className="liq-hero-photo" role="img" aria-label="A curated liquor store display featuring whiskey and rum bottles">
               <div className="liq-photo-note"><b>Your remote support team.</b> Practical help with the work that keeps your store running day to day.</div>
             </div>
           </section>
@@ -112,7 +112,7 @@ export default function LiquorStoreOperations({ form, update, onSubmit, submitBu
           <section className="liq-section liq-wrap" id="liq-services">
             <div className="liq-heading"><div className="liq-kicker">WHAT WE CAN TAKE OFF YOUR PLATE</div><h2>Everyday store work, taken care of.</h2><p>We support the routine tasks that can build up during a busy week, using your approved processes and authorised system access.</p></div>
             <div className="liq-grid">{services.map((item) => { const Icon = item.icon; return <article className="liq-card" key={item.title}><img src={item.image} alt="" loading="lazy"/><div className="liq-card-copy"><div className="liq-card-icon"><Icon size={19}/></div><h3>{item.title}</h3><p>{item.text}</p></div></article>; })}</div>
-            <div className="liq-note"><img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=85" alt="Retail point of sale checkout" loading="lazy"/><div><div className="liq-kicker" style={{color:"#c8f169"}}>POS STOCK UPDATES</div><h3>New delivery arrives? Keep your POS records current.</h3><p>We can enter received quantities, update product stock and make approved price changes in your POS, using the access and tools your store provides.</p></div></div>
+            <div className="liq-note"><img src="https://images.unsplash.com/photo-1777791374294-79d22091942d?auto=format&fit=crop&w=1200&q=85" alt="Liquor store shelves displaying whiskey and rum bottles" loading="lazy"/><div><div className="liq-kicker" style={{color:"#c8f169"}}>POS STOCK UPDATES</div><h3>New delivery arrives? Keep your POS records current.</h3><p>We can enter received quantities, update product stock and make approved price changes in your POS, using the access and tools your store provides.</p></div></div>
           </section>
           <section className="liq-section" style={{background:"#fff"}}>
             <div className="liq-wrap liq-split">
