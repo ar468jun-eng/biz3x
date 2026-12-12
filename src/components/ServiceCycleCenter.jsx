@@ -37,7 +37,7 @@ export default function ServiceCycleCenter({user,profile,isStaff=false}){
  useEffect(()=>{if(!isStaff)return;for(const inv of invoices){if(!inv.email_sent_at&&!["draft","void"].includes(inv.status))sendDocument("invoice",inv.id);}},[invoices,isStaff,sendDocument]);
  useEffect(()=>{if(!isStaff)return;for(const a of agreements){if(!a.email_sent_at&&["sent","accepted","active"].includes(a.status))sendDocument("agreement",a.id);}},[agreements,isStaff,sendDocument]);
  const createAgreement=async proposal=>{
-  setForm({proposal_id:proposal.id,rfq_id:proposal.rfq_id||null,client_id:proposal.client_id,title:proposal.title,scope_of_work:proposal.description||"",currency:proposal.currency||"USD",monthly_amount:String(proposal.amount||""),duration_months:"3",payment_instructions:proposal.payment_instructions||"",payment_url:proposal.payment_url||"",client_email:proposal.client?.email||""});
+  setForm({proposal_id:proposal.id,rfq_id:proposal.rfq_id||null,client_id:proposal.client_id,title:proposal.title,scope_of_work:proposal.description||"",currency:proposal.currency||"USD",monthly_amount:String(proposal.amount||""),duration_months:"6",payment_instructions:proposal.payment_instructions||"",payment_url:proposal.payment_url||"",client_email:proposal.client?.email||""});
  };
  const saveAgreement=async()=>{
   if(!form||!form.title.trim()||Number(form.monthly_amount)<=0){setError("Enter an agreement title and a monthly amount greater than zero.");return;}
