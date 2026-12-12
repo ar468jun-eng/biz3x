@@ -95,7 +95,7 @@ function UnsubscribePage() {
     if (busy) return;
     setError(""); setSuccess(false);
     const normalized = email.trim().toLowerCase();
-    if (!normalized || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalized)) {
+    if (!normalized || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) {
       setError("Please enter a valid email address."); return;
     }
     if (!supabase) { setError("The unsubscribe service is temporarily unavailable. Please try again shortly."); return; }
