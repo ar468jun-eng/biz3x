@@ -11,3 +11,44 @@
 .fv-pillar-development .fv-pillar-photo{background-image:url("https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=85")}
 .fv-pillar-commerce .fv-pillar-photo{background-image:url("https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=85")}
 @media(max-width:650px){.fv-pillar-photo{height:142px;margin:0 -22px 20px;padding:16px 20px}}
+
+/* Business-needs enquiry form, isolated to the first-visit page. */
+.fv-enquiry{max-width:1200px;margin:0 auto;padding:92px 28px 100px;display:grid;grid-template-columns:.82fr 1.18fr;gap:64px;align-items:start;background:#f6f7fb}
+.fv-enquiry-copy{padding:22px 0;position:sticky;top:28px}
+.fv-enquiry-copy h2{font:850 clamp(42px,5.2vw,66px)/1.02 var(--font-display),Arial;letter-spacing:-.065em;color:#15182f;margin:22px 0}
+.fv-enquiry-copy h2 em{font-style:normal;background:linear-gradient(100deg,#8063f0,#28bdc9);background-clip:text;-webkit-background-clip:text;color:transparent}
+.fv-enquiry-copy>p{max-width:430px;color:#656a7c;font-size:13px;line-height:1.9}
+.fv-enquiry-points{display:grid;gap:22px;margin-top:38px}
+.fv-enquiry-points>div{display:flex;align-items:flex-start;gap:13px}
+.fv-enquiry-points>div>svg{width:20px;height:20px;color:#7962e8;flex-shrink:0}
+.fv-enquiry-points span{display:flex;flex-direction:column;gap:5px}
+.fv-enquiry-points b{font-size:12px;color:#282b43}
+.fv-enquiry-points small{font-size:10px;line-height:1.65;color:#777c8c;max-width:310px}
+.fv-form-card{background:#fff;border:1px solid #ececf2;border-radius:14px;padding:28px 28px 23px;box-shadow:0 22px 60px #171a3512}
+.fv-form-heading>span{font-size:9px;letter-spacing:.13em;font-weight:850;color:#7560df}
+.fv-form-heading>p{font-size:10px;color:#85899a;margin:6px 0 20px}
+.fv-request-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:19px}
+.fv-request-tabs button{min-height:40px;border:1px solid #e5e4ec;border-radius:5px;background:#fbfbfd;color:#62677a;font-size:10px;font-weight:750;cursor:pointer}
+.fv-request-tabs button.active{border-color:#8068eb;background:#f1efff;color:#5d48c7}
+.fv-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px 12px}
+.fv-form-grid>label{display:flex;flex-direction:column;gap:7px;font-size:9px;font-weight:750;color:#34374d;min-width:0}
+.fv-form-grid input,.fv-form-grid select,.fv-form-grid textarea{box-sizing:border-box;width:100%;min-width:0;min-height:43px;padding:10px 12px;border:1px solid #dedfe7;border-radius:4px;background:#fff;color:#272a40;font:500 12px var(--font-body),Arial;outline:none}
+.fv-form-grid textarea{min-height:116px;resize:vertical;line-height:1.55}
+.fv-form-grid input:focus,.fv-form-grid select:focus,.fv-form-grid textarea:focus{border-color:#8068eb;box-shadow:0 0 0 3px #8068eb18}
+.fv-form-grid input::placeholder,.fv-form-grid textarea::placeholder{color:#969aaa}
+.fv-form-grid>label>small{font-size:9px;font-weight:450;line-height:1.5;color:#818697}
+.fv-form-wide{grid-column:1/-1}
+.fv-phone-fields{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:7px;width:100%}
+.fv-phone-fields select{font-size:10px;padding:9px 6px}
+.fv-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;opacity:0!important}
+.fv-submit{width:100%;margin-top:17px;justify-content:center;border-radius:5px}
+.fv-submit:disabled{opacity:.65;cursor:wait;transform:none}
+.fv-form-privacy{font-size:9px;line-height:1.55;color:#85899a;text-align:center;margin:12px 0 0}
+.fv-form-error{padding:11px 13px;border-radius:5px;background:#fff1f0;color:#a12e28;font-size:11px;line-height:1.5}
+.fv-form-success{padding:28px 22px;border:1px solid #cde9df;border-radius:9px;background:#f3fbf7;text-align:center}
+.fv-form-success>span{width:44px;height:44px;border-radius:50%;background:#d9f2e7;color:#16825f;display:grid;place-items:center;margin:0 auto 14px}
+.fv-form-success h3{font:800 21px var(--font-display),Arial;color:#1d3b32;margin:0 0 9px}
+.fv-form-success p{font-size:12px;line-height:1.7;color:#557166}
+.fv-form-success button{border:0;background:transparent;color:#6550d0;font-size:11px;font-weight:800;cursor:pointer;margin-top:9px}
+@media(max-width:900px){.fv-enquiry{grid-template-columns:1fr;gap:30px;padding:72px 28px}.fv-enquiry-copy{position:static;padding:0}.fv-enquiry-copy h2{max-width:620px}.fv-enquiry-points{grid-template-columns:repeat(3,1fr);gap:14px}.fv-enquiry-points>div{gap:8px}}
+@media(max-width:650px){.fv-enquiry{padding:60px 17px 68px;gap:24px}.fv-enquiry-copy h2{font-size:46px;margin:17px 0}.fv-enquiry-points{grid-template-columns:1fr;gap:16px;margin-top:25px}.fv-form-card{padding:21px 16px 18px;border-radius:10px}.fv-form-grid{grid-template-columns:1fr;gap:13px}.fv-form-wide{grid-column:auto}.fv-phone-fields{grid-template-columns:minmax(0,1fr) minmax(0,.85fr)}.fv-request-tabs button{font-size:9px}}
