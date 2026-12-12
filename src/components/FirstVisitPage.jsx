@@ -77,7 +77,8 @@ export default function FirstVisitPage() {
         </div>
 
         <div className="fv-pillar-grid">
-          <article className="fv-pillar">
+          <article className="fv-pillar fv-pillar-business">
+            <div className="fv-pillar-photo" aria-hidden="true"><span>OPERATIONS THAT KEEP BUSINESS MOVING</span></div>
             <div className="fv-pillar-heading"><span className="fv-pillar-number">01</span><span className="fv-pillar-icon"><ClipboardList size={20}/></span></div>
             <h3>Business &amp; Back-Office Support</h3>
             <p className="fv-pillar-intro">Reliable administrative support to help keep everyday business operations organised.</p>
@@ -89,7 +90,8 @@ export default function FirstVisitPage() {
             </ul>
           </article>
 
-          <article className="fv-pillar">
+          <article className="fv-pillar fv-pillar-marketing">
+            <div className="fv-pillar-photo" aria-hidden="true"><span>REACH THE RIGHT AUDIENCE</span></div>
             <div className="fv-pillar-heading"><span className="fv-pillar-number">02</span><span className="fv-pillar-icon"><Megaphone size={20}/></span></div>
             <h3>Digital Marketing &amp; Growth</h3>
             <p className="fv-pillar-intro">Build visibility, reach the right audience and turn digital channels into useful customer touchpoints.</p>
@@ -101,7 +103,8 @@ export default function FirstVisitPage() {
             </ul>
           </article>
 
-          <article className="fv-pillar">
+          <article className="fv-pillar fv-pillar-development">
+            <div className="fv-pillar-photo" aria-hidden="true"><span>BUILD YOUR DIGITAL PRESENCE</span></div>
             <div className="fv-pillar-heading"><span className="fv-pillar-number">03</span><span className="fv-pillar-icon"><Code2 size={20}/></span></div>
             <h3>Website &amp; Software Development</h3>
             <p className="fv-pillar-intro">Create and improve the digital tools your customers and team use every day.</p>
@@ -113,7 +116,8 @@ export default function FirstVisitPage() {
             </ul>
           </article>
 
-          <article className="fv-pillar">
+          <article className="fv-pillar fv-pillar-commerce">
+            <div className="fv-pillar-photo" aria-hidden="true"><span>MANAGE EVERY ONLINE TOUCHPOINT</span></div>
             <div className="fv-pillar-heading"><span className="fv-pillar-number">04</span><span className="fv-pillar-icon"><ShoppingBag size={20}/></span></div>
             <h3>E-commerce &amp; Platform Management</h3>
             <p className="fv-pillar-intro">Keep online catalogues, ordering channels and customer-facing business listings accurate and coordinated.</p>
