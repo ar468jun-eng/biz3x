@@ -69,6 +69,66 @@ export default function FirstVisitPage() {
         </div>
       </section>
 
+      <section className="fv-services" id="services">
+        <div className="fv-section-intro">
+          <span>WHAT BIZ3X CAN DO FOR YOUR BUSINESS</span>
+          <h2>Four connected service areas. Practical work that moves business forward.</h2>
+          <p>Choose the support you need today. We’ll discuss your requirements, agree the scope and recommend a suitable way to work together.</p>
+        </div>
+
+        <div className="fv-pillar-grid">
+          <article className="fv-pillar">
+            <div className="fv-pillar-heading"><span className="fv-pillar-number">01</span><span className="fv-pillar-icon"><ClipboardList size={20}/></span></div>
+            <h3>Business &amp; Back-Office Support</h3>
+            <p className="fv-pillar-intro">Reliable administrative support to help keep everyday business operations organised.</p>
+            <ul>
+              <li><b>Invoice &amp; accounts administration</b><small>Invoice entry, purchase-order matching, expense categorisation and payable tracking.</small></li>
+              <li><b>Inventory &amp; product management</b><small>SKU records, supplier price lists, stock movement data and catalogue updates.</small></li>
+              <li><b>Virtual assistant support</b><small>Inbox and calendar coordination, vendor follow-ups and document organisation.</small></li>
+              <li><b>Data management &amp; reporting</b><small>Spreadsheet clean-up, data processing, reporting templates and management summaries.</small></li>
+            </ul>
+          </article>
+
+          <article className="fv-pillar">
+            <div className="fv-pillar-heading"><span className="fv-pillar-number">02</span><span className="fv-pillar-icon"><Megaphone size={20}/></span></div>
+            <h3>Digital Marketing &amp; Growth</h3>
+            <p className="fv-pillar-intro">Build visibility, reach the right audience and turn digital channels into useful customer touchpoints.</p>
+            <ul>
+              <li><b>Search engine optimisation</b><small>On-page SEO, local search foundations, keyword-led content and website optimisation.</small></li>
+              <li><b>Social media management</b><small>Content planning, post creation, publishing coordination and channel upkeep.</small></li>
+              <li><b>Google &amp; Meta advertising</b><small>Campaign planning, ad setup support, creative coordination and performance reporting.</small></li>
+              <li><b>Content &amp; brand communication</b><small>Website copy, campaign messaging, email content and consistent brand presentation.</small></li>
+            </ul>
+          </article>
+
+          <article className="fv-pillar">
+            <div className="fv-pillar-heading"><span className="fv-pillar-number">03</span><span className="fv-pillar-icon"><Code2 size={20}/></span></div>
+            <h3>Website &amp; Software Development</h3>
+            <p className="fv-pillar-intro">Create and improve the digital tools your customers and team use every day.</p>
+            <ul>
+              <li><b>Business websites &amp; landing pages</b><small>Responsive websites, service pages, enquiry journeys and conversion-focused design.</small></li>
+              <li><b>Business software &amp; web applications</b><small>Custom web apps, internal tools, dashboards and workflow solutions.</small></li>
+              <li><b>E-commerce storefronts</b><small>Online store setup, product presentation and customer purchase journeys.</small></li>
+              <li><b>Website care &amp; improvements</b><small>Content updates, usability improvements, technical maintenance and ongoing enhancements.</small></li>
+            </ul>
+          </article>
+
+          <article className="fv-pillar">
+            <div className="fv-pillar-heading"><span className="fv-pillar-number">04</span><span className="fv-pillar-icon"><ShoppingBag size={20}/></span></div>
+            <h3>E-commerce &amp; Platform Management</h3>
+            <p className="fv-pillar-intro">Keep online catalogues, ordering channels and customer-facing business listings accurate and coordinated.</p>
+            <ul>
+              <li><b>Online store &amp; marketplace operations</b><small>Product listings, catalogue maintenance, order monitoring and fulfilment coordination.</small></li>
+              <li><b>Restaurant delivery platform support</b><small>Approved menu, price, photo, opening-hour and item-availability updates on platforms such as DoorDash and Uber Eats.</small></li>
+              <li><b>Customer enquiry coordination</b><small>Organising incoming online requests, routine follow-ups and customer information.</small></li>
+              <li><b>Online business listing management</b><small>Keeping approved business details and service information consistent across relevant platforms.</small></li>
+            </ul>
+          </article>
+        </div>
+        <div className="fv-services-note"><ShieldCheck size={18}/><p><b>Clear scope before work begins.</b> Services are tailored to your requirements. We agree deliverables, access, timelines and pricing with you before starting.</p></div>
+        <div className="fv-services-cta"><span>Not sure which service fits?</span><button className="fv-primary" onClick={startRegistration}>Tell us what your business needs <ArrowRight size={17}/></button></div>
+      </section>
+
       <section className="fv-benefits">
         <div className="fv-section-intro"><span>BUILT AROUND YOUR WORKFLOW</span><h2>More clarity from the first conversation.</h2><p>Your account gives you a central place to work with the Biz3X team as your needs take shape.</p></div>
         <div className="fv-benefit-grid">{benefits.map(({icon:Icon,title,copy})=><article className="fv-benefit" key={title}><span className="fv-benefit-icon"><Icon size={21}/></span><h3>{title}</h3><p>{copy}</p></article>)}</div>
