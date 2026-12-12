@@ -52,3 +52,11 @@
 .fv-form-success button{border:0;background:transparent;color:#6550d0;font-size:11px;font-weight:800;cursor:pointer;margin-top:9px}
 @media(max-width:900px){.fv-enquiry{grid-template-columns:1fr;gap:30px;padding:72px 28px}.fv-enquiry-copy{position:static;padding:0}.fv-enquiry-copy h2{max-width:620px}.fv-enquiry-points{grid-template-columns:repeat(3,1fr);gap:14px}.fv-enquiry-points>div{gap:8px}}
 @media(max-width:650px){.fv-enquiry{padding:60px 17px 68px;gap:24px}.fv-enquiry-copy h2{font-size:46px;margin:17px 0}.fv-enquiry-points{grid-template-columns:1fr;gap:16px;margin-top:25px}.fv-form-card{padding:21px 16px 18px;border-radius:10px}.fv-form-grid{grid-template-columns:1fr;gap:13px}.fv-form-wide{grid-column:auto}.fv-phone-fields{grid-template-columns:minmax(0,1fr) minmax(0,.85fr)}.fv-request-tabs button{font-size:9px}}
+
+/* Lower-friction contact actions on the first-visit page only. */
+.fv-nav-cta{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.fv-secondary-button{border:0;background:transparent;cursor:pointer;font:inherit}
+.fv-form-email{display:inline-flex;align-items:center;gap:7px;margin:0 0 18px;color:#6653cf;font-size:10px;font-weight:750;text-decoration:none}
+.fv-form-email:hover{text-decoration:underline}
+.fv-form-heading>p{margin-bottom:8px}
+@media(max-width:760px){.fv-nav-cta{justify-content:center}.fv-secondary-button{padding:12px 0}}
