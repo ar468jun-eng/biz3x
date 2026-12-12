@@ -391,9 +391,14 @@ function App() {
     try {
       // Use the already-restored React session instead of making an extra
       // getSession network round-trip before every public form submission.
-      const { data: enquiry, error } = await supabase.from("enquiries").insert(
-        buildEnquiryPayload({ ...form, message: requestMessage() }, session?.user?.id ?? null)
-      ).select("id").single();
+      // Generate the record ID client-side so the insert does not request
+      // SELECT/RETURNING privileges from the public anon role.
+      const enquiryId = crypto.randomUUID();
+      const enquiryPayload = {
+        ...buildEnquiryPayload({ ...form, message: requestMessage() }, session?.user?.id ?? null),
+        id: enquiryId
+      };
+      const { error } = await supabase.from("enquiries").insert(enquiryPayload);
       if (error) throw error;
 
       // The database insert is the submission's success condition. Trigger
@@ -402,7 +407,7 @@ function App() {
       setForm({ name: "", business: "", email: "", phone: "", phoneCountryCode: "US", service: "Not sure yet", message: "", projectDetails: "", requestType: "general", startDate: "", consultationDate: "", budget: "", website: "" });
 
       void supabase.functions.invoke("public-enquiry-notification", {
-        body: { enquiryId: enquiry.id }
+        body: { enquiryId }
       }).then(({ error: notificationError }) => {
         if (notificationError) console.error("Biz3X enquiry notification queued but delivery failed:", notificationError);
       }).catch((notificationError) => {
