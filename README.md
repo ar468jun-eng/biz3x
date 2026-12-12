@@ -62,3 +62,11 @@ GitHub Actions runs the Node regression tests and a Vite production build on pus
 - Biz3X currently uses its existing manual payment-link and payment-verification workflow. No payment gateway is embedded in the public website.
 - Admins issue a custom payment link or instructions with the invoice; the payment remains pending until Biz3X verifies it in the client workspace.
 - Recurring subscriptions have a minimum initial term of three months unless an accepted proposal or service agreement expressly states otherwise.
+
+
+## Outreach unsubscribe and suppression
+- The Supabase project includes a private `outreach_suppressions` do-not-contact table and hashed, expiring, single-recipient unsubscribe tokens. Both tables have RLS enabled and are inaccessible to browser roles.
+- The public Edge Function `outreach-unsubscribe` handles one-click unsubscribe links. It stores the normalized address in the suppression list and displays a confirmation page. The raw token is never stored in the database.
+- Before sending a prospecting email from an authenticated owner/admin workflow, call `createOutreachUnsubscribeUrl(supabase, recipientEmail)` from `src/lib/outreachUnsubscribe.js`. If it returns HTTP 409, do not send. Add `outreachEmailFooter(url)` to the message footer.
+- The token-creation endpoint requires a real Supabase session and an active owner/admin profile. Do not expose the service-role key in the browser.
+- This helper is available for integration by the outreach sender; existing external Gmail/ChatGPT draft workflows are not automatically intercepted by the website. Until every sender calls this helper and checks the 409 suppression response, do not enable unattended bulk sending.
