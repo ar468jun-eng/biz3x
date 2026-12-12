@@ -165,6 +165,24 @@ function App() {
     return () => window.removeEventListener("popstate", syncServiceRoute);
   }, []);
 
+  // Deep links such as /#contact must scroll to their target after React
+  // finishes restoring the session and rendering the public homepage.
+  useEffect(() => {
+    if (authLoading || session || window.location.hash !== "#contact") return undefined;
+    let firstFrame = 0;
+    let secondFrame = 0;
+    firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(() => {
+        const target = document.getElementById("contact");
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(firstFrame);
+      window.cancelAnimationFrame(secondFrame);
+    };
+  }, [authLoading, session]);
+
   useEffect(() => {
     if (!supabase) { setAuthLoading(false); return undefined; }
     let active = true;
