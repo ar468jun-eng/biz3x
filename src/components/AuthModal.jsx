@@ -67,7 +67,7 @@ export default function AuthModal({ mode = "login", recoveryAuthorized = false, 
           }
         });
         if (error) throw error;
-        setMessage("Registration received. Check your email to confirm your account before signing in.");
+        setMessage("Registration received. Check your inbox for the confirmation email. If you do not see it, check your Spam/Junk folder and Promotions tab before requesting help.");
         setMessageType("success");
         setView("login");
         setPassword("");
@@ -78,7 +78,7 @@ export default function AuthModal({ mode = "login", recoveryAuthorized = false, 
           redirectTo: `${window.location.origin}/`
         });
         if (error) throw error;
-        setMessage("If an account exists for that email, a password-reset link has been sent.");
+        setMessage("If an account exists for that email, a password-reset link has been sent. Please check your inbox, and also your Spam/Junk folder and Promotions tab if it has not arrived.");
         setMessageType("success");
       } else {
         const { error } = await supabase.auth.signInWithPassword({
@@ -146,7 +146,7 @@ export default function AuthModal({ mode = "login", recoveryAuthorized = false, 
   const subtitle = view === "register"
     ? "Register to manage enquiries, proposals and services."
     : view === "forgot"
-      ? "We'll email you a secure password-reset link."
+      ? "We'll email you a secure password-reset link. If it does not arrive, check Spam/Junk and Promotions."
       : view === "recovery"
         ? "Choose a strong password you haven't used before."
         : "Sign in to access your Biz3X client workspace.";
