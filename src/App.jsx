@@ -4,6 +4,7 @@ import ClientDashboard from "./components/ClientDashboard.jsx";
 import WorkspaceErrorBoundary from "./components/WorkspaceErrorBoundary.jsx";
 import ServiceDetail from "./components/ServiceDetail.jsx";
 import RestaurantOperations from "./components/RestaurantOperations.jsx";
+import LiquorStoreOperations from "./components/LiquorStoreOperations.jsx";
 import AboutBiz3X from "./components/AboutBiz3X.jsx";
 import FirstVisitPage from "./components/FirstVisitPage.jsx";
 import { InsightsHome, InsightsArticle, InsightsAdmin, LegalPage } from "./components/InsightsBlog.jsx";
@@ -633,6 +634,7 @@ function App() {
   const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
   if (currentPath === "/about") return <AboutBiz3X />;
   if (currentPath === "/industries/restaurants") return <RestaurantOperations form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />;
+  if (currentPath === "/industries/liquor-stores") return <LiquorStoreOperations form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />;
   if (currentPath === "/insights/manage") return <InsightsAdmin />;
   if (currentPath === "/privacy") return <LegalPage type="privacy" />;
   if (currentPath === "/terms") return <LegalPage type="terms" />;
