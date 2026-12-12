@@ -619,7 +619,7 @@ function App() {
     return <ServiceDetail service={activeService} services={services} onSelectService={navigateToService} onBack={returnToServices} form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />;
   }
 
-  if (window.location.pathname.replace(/\\/+$/, "") === "/unsubscribe") return <UnsubscribePage />;
+  if (window.location.pathname === "/unsubscribe" || window.location.pathname === "/unsubscribe/") return <UnsubscribePage />;
 
   return (
     <div className="site-shell">
