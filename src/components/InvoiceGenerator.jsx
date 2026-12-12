@@ -189,9 +189,9 @@ export default function InvoiceGenerator({clients=[],user,onCreated,onNotice,onE
     "",
     "Thank you for choosing Biz3X."
    ].filter(v=>v!==null&&v!==undefined);
-   const wrap=(value,max=92)=>{const words=String(value).replace(/[^\\x20-\\x7E]/g," ").split(/\\s+/);const out=[];let line="";for(const word of words){if(!word)continue;if((line+" "+word).trim().length>max){out.push(line);line=word;}else line=(line+" "+word).trim();}if(line)out.push(line);return out;};
+   const wrap=(value,max=92)=>{const words=String(value).replace(/[^\x20-\x7E]/g," ").split(/\s+/);const out=[];let line="";for(const word of words){if(!word)continue;if((line+" "+word).trim().length>max){out.push(line);line=word;}else line=(line+" "+word).trim();}if(line)out.push(line);return out;};
    const pdfLines=rows.flatMap(v=>wrap(v));
-   const esc=v=>String(v).replace(/\\\\/g,"\\\\\\\\").replace(/\\(/g,"\\\\(").replace(/\\)/g,"\\\\)");
+   const esc=v=>String(v).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
    const textOps="BT /F1 9 Tf 48 794 Td 13 TL "+pdfLines.slice(0,55).map((v,i)=>(i?"T* ":"")+"("+esc(v)+") Tj").join(" ")+" ET";
    const stream=textOps;
    const objects=[
