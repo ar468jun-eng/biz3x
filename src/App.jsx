@@ -5,6 +5,7 @@ import WorkspaceErrorBoundary from "./components/WorkspaceErrorBoundary.jsx";
 import ServiceDetail from "./components/ServiceDetail.jsx";
 import RestaurantOperations from "./components/RestaurantOperations.jsx";
 import AboutBiz3X from "./components/AboutBiz3X.jsx";
+import FirstVisitPage from "./components/FirstVisitPage.jsx";
 import { InsightsHome, InsightsArticle, InsightsAdmin, LegalPage } from "./components/InsightsBlog.jsx";
 import { supabase } from "./lib/supabase";
 import { buildEnquiryPayload, validateEnquiry } from "./lib/validation.js";
@@ -618,6 +619,8 @@ function App() {
   if (activeService) {
     return <ServiceDetail service={activeService} services={services} onSelectService={navigateToService} onBack={returnToServices} form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />;
   }
+
+  if (window.location.pathname === "/get-started" || window.location.pathname === "/get-started/") return <FirstVisitPage />;
 
   if (window.location.pathname === "/unsubscribe" || window.location.pathname === "/unsubscribe/") return <UnsubscribePage />;
 
