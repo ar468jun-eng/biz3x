@@ -77,7 +77,7 @@ export default function FirstVisitPage() {
         <div className="fv-hero-copy">
           <div className="fv-eyebrow"><span/> A CLEARER WAY TO WORK WITH BIZ3X</div>
           <h1>Good business support starts with <em>one simple step.</em></h1>
-          <p className="fv-lede">Create your Biz3X account to start a conversation, share what your business needs and keep your service journey organised in one place.</p>
+          <p className="fv-lede">Your Business Operations &amp; Digital Growth Partner. We understand the work behind running a business—not just its digital presence. Tell us what takes up your time, and let's explore practical support that makes everyday work easier.</p>
           <div className="fv-actions">
             <a className="fv-primary" href="#tell-us">Tell us what you need <ArrowRight size={18}/></a>
             <button className="fv-secondary fv-secondary-button" onClick={startRegistration}>Create your account <ArrowUpRight size={16}/></button>
@@ -106,7 +106,7 @@ export default function FirstVisitPage() {
         <div className="fv-section-intro">
           <span>WHAT BIZ3X CAN DO FOR YOUR BUSINESS</span>
           <h2>Four connected service areas. Practical work that moves business forward.</h2>
-          <p>Choose the support you need today. We’ll discuss your requirements, agree the scope and recommend a suitable way to work together.</p>
+          <p>From day-to-day operations to digital growth, we look at the bigger picture. We learn how your business works, identify where support can help and agree a practical scope around your needs.</p>
         </div>
 
         <div className="fv-pillar-grid">
