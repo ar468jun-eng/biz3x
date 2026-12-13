@@ -544,3 +544,53 @@
 @media (prefers-reduced-motion: reduce) {
   .biz-sidebar { scroll-behavior: auto; }
 }
+
+/* FINAL WORKSPACE RESPONSIVE PASS */
+.biz-app-layout, .biz-client-shell, .biz-main-panel,
+.biz-client-content, .biz-panel, .biz-stat-card { min-width: 0; }
+.biz-panel, .biz-stat-card { overflow-wrap: anywhere; }
+.biz-table-wrap { max-width: 100%; overscroll-behavior-x: contain; }
+.biz-btn { max-width: 100%; }
+.biz-field { min-width: 0; }
+.biz-field input, .biz-field select, .biz-field textarea { min-width: 0; max-width: 100%; }
+@media (max-width: 760px) {
+  .biz-workspace-header { gap: 12px; }
+  .biz-workspace-actions { min-width: 0; }
+  .biz-workspace-content { width: calc(100% - 30px); }
+  .biz-client-shell { display: block; }
+  .biz-client-sidebar { min-width: 0; }
+  .biz-client-nav { min-width: 0; }
+  .biz-client-content { padding: 24px 15px 40px; }
+  .biz-client-heading, .biz-page-top, .biz-panel-heading { min-width: 0; flex-wrap: wrap; }
+  .biz-client-stats, .biz-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .biz-sidebar { max-width: 100%; scrollbar-width: thin; }
+  .biz-sidebar > button { min-height: 42px; }
+  .biz-toolbar-actions, .biz-team-controls, .biz-modal-actions { flex-wrap: wrap; }
+  .biz-module-modal, .biz-enquiry-modal { width: min(100%, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 22px 17px; }
+  .biz-rfq-preview { width: calc(100vw - 24px); max-width: 100%; box-sizing: border-box; }
+}
+@media (max-width: 480px) {
+  .biz-workspace-header { padding-inline: 13px; }
+  .biz-workspace-brand { font-size: 21px; }
+  .biz-workspace-content { width: calc(100% - 24px); }
+  .biz-workspace-grid, .biz-client-stats, .biz-stat-grid { grid-template-columns: minmax(0, 1fr); }
+  .biz-account-card { gap: 11px; padding: 15px; }
+  .biz-account-status { margin-left: 0; }
+  .biz-client-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .biz-main-panel { padding: 22px 12px 38px; }
+  .biz-page-top-actions { width: 100%; display: flex; flex-wrap: wrap; }
+  .biz-page-top-actions > .biz-btn { flex: 1 1 auto; }
+  .biz-form-grid, .biz-enquiry-detail-grid { grid-template-columns: minmax(0, 1fr); }
+  .biz-modal-actions { align-items: stretch; }
+  .biz-modal-actions .biz-btn { flex: 1 1 100%; }
+  .biz-email-tabs { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .biz-email-tabs button { width: 100%; }
+  .biz-rfq-paper { padding: 18px 12px; }
+  .biz-rfq-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .biz-rfq-actions .biz-btn { width: 100%; }
+}
+@media (max-width: 360px) {
+  .biz-client-nav { grid-template-columns: minmax(0, 1fr); }
+  .biz-stat-card strong { font-size: 23px; }
+  .biz-workspace-header { align-items: flex-start; }
+}
