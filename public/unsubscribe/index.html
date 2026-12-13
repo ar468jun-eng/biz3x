@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <meta name="theme-color" content="#071a25">
+  <title>Unsubscribe from Biz3X emails</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:28px 18px;background:radial-gradient(circle at 15% 10%,rgba(35,112,116,.22),transparent 34%),#071a25;color:#f4f7f8;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    main{width:100%;max-width:560px;padding:clamp(28px,6vw,52px);border:1px solid rgba(255,255,255,.12);border-radius:24px;background:rgba(12,35,47,.96);box-shadow:0 28px 90px rgba(0,0,0,.3)}
+    .brand{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;margin-bottom:38px}.mark{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#38a6a0,#b5d5ce);color:#08232c}
+    .eyebrow{color:#8fd0c5;font-size:11px;font-weight:800;letter-spacing:.18em;margin:0 0 12px}h1{font-size:clamp(32px,6vw,46px);line-height:1.08;letter-spacing:-.04em;margin:0 0 16px}p{color:#bdcbd0;font-size:16px;line-height:1.7;margin:0 0 28px}
+    label{display:block;font-size:13px;font-weight:700;margin-bottom:9px;color:#e5eeee}input{width:100%;min-height:54px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#f7faf9;color:#102630;padding:0 16px;font-size:16px}
+    button{width:100%;min-height:54px;margin-top:16px;border:0;border-radius:12px;background:linear-gradient(100deg,#8fd0c5,#c5e2d7);color:#09232b;font-size:15px;font-weight:800;cursor:pointer}button:disabled{opacity:.65;cursor:wait}
+    .message{display:none;margin-top:16px;padding:15px;border-radius:12px;font-size:14px;line-height:1.55}.message.error{display:block;color:#ffd0ca;background:rgba(160,55,48,.18);border:1px solid rgba(255,183,174,.3)}.message.success{display:block;color:#c7f2e6;background:rgba(50,125,113,.16);border:1px solid rgba(143,208,197,.35)}
+    .fine{font-size:12px;color:#91a5ad;margin:25px 0 0}.back{display:inline-block;margin-top:24px;color:#9edbd0;font-size:13px;font-weight:700;text-decoration:none}
+  </style>
+</head>
+<body>
+  <main>
+    <a class="brand" href="/" aria-label="Biz3X home"><span class="mark">B3X</span><span>Biz3X</span></a>
+    <div class="eyebrow">EMAIL PREFERENCES</div>
+    <h1>Unsubscribe from Biz3X emails</h1>
+    <p>Enter the email address where you receive our updates. We’ll add it to our Do Not Contact list and stop marketing emails and newsletters to that address.</p>
+    <form id="unsubscribe-form">
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" required autocomplete="email" inputmode="email" placeholder="you@example.com">
+      <button id="submit" type="submit">Unsubscribe</button>
+      <div id="message" class="message" role="status" aria-live="polite"></div>
+    </form>
+    <p class="fine">This request applies to Biz3X marketing communications and newsletters. Essential service or account messages, if applicable, may still be sent.</p>
+    <a class="back" href="/">← Return to Biz3X</a>
+  </main>
+  <script>
+    const SUPABASE_URL = "https://litmgicgzhcuoebuljdp.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_WtBLNDw3KTVVWjiwzyBDYA_qnW-PtGo";
+    const form = document.getElementById("unsubscribe-form");
+    const button = document.getElementById("submit");
+    const message = document.getElementById("message");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.className = "message";
+      message.textContent = "";
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        message.className = "message error";
+        message.textContent = "Please enter a valid email address.";
+        return;
+      }
+      button.disabled = true;
+      button.textContent = "Processing request…";
+      try {
+        const response = await fetch(SUPABASE_URL + "/functions/v1/public-unsubscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY },
+          body: JSON.stringify({ email })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success) throw new Error(data.error || "We couldn't process your request. Please try again shortly.");
+        message.className = "message success";
+        message.textContent = data.message || "Your request has been received. Biz3X marketing emails will be stopped for this address.";
+        form.reset();
+      } catch (error) {
+        message.className = "message error";
+        message.textContent = error.message || "We couldn't process your request. Please try again shortly.";
+      } finally {
+        button.disabled = false;
+        button.textContent = "Unsubscribe";
+      }
+    });
+  </script>
+</body>
+</html>
