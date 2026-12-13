@@ -2140,3 +2140,57 @@ h2,h3,h4,h5,h6{font-weight:700}
   .floating-chip small { font-size: 7px; }
   .footer-links { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* AUTH MODAL OVERRIDE — must outrank the site-wide display-heading scale. */
+.site-shell .biz-auth-backdrop {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+.site-shell .biz-auth-card {
+  box-sizing: border-box;
+  width: min(460px, calc(100vw - 32px));
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+.site-shell .biz-auth-card h2,
+.site-shell .biz-auth-card h2#biz-auth-title {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  font-size: clamp(30px, 3vw, 36px) !important;
+  line-height: 1.06 !important;
+  letter-spacing: -.055em !important;
+  white-space: normal !important;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.site-shell .biz-auth-card .biz-auth-links {
+  max-width: 100%;
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+@media (max-width: 520px) {
+  .site-shell .biz-auth-backdrop {
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  }
+  .site-shell .biz-auth-card {
+    width: 100%;
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding: 24px 18px;
+    border-radius: 18px;
+  }
+  .site-shell .biz-auth-card h2,
+  .site-shell .biz-auth-card h2#biz-auth-title {
+    font-size: clamp(28px, 8vw, 34px) !important;
+  }
+}
+@media (max-width: 360px) {
+  .site-shell .biz-auth-card { padding: 21px 15px; }
+  .site-shell .biz-auth-card h2,
+  .site-shell .biz-auth-card h2#biz-auth-title { font-size: 27px !important; }
+}
