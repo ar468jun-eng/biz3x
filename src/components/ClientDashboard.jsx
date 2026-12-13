@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, LogOut, ShieldCheck, Users, FileText, CreditCard, BarChart3, LayoutDashboard, Search, Plus, RefreshCw, CheckCircle2, Clock3, AlertCircle, X, UserCog, Mail } from "lucide-react";
 import EmailCenter from "./EmailCenter";
+import OutreachCRM from "./OutreachCRM";
 import RFQCenter from "./RFQCenter";
 import NotificationCenter from "./NotificationCenter";
 import ServiceLifecycleDashboard from "./ServiceLifecycleDashboard";
@@ -9,7 +10,7 @@ import BillingProfileCenter from "./BillingProfileCenter";
 import ClientSubscriptionSummary from "./ClientSubscriptionSummary";
 import ClientInvoiceCenter from "./ClientInvoiceCenter";
 import InvoiceGenerator from "./InvoiceGenerator";
-import { ClipboardList, CalendarClock, ReceiptText } from "lucide-react";
+import { ClipboardList, CalendarClock, ReceiptText, Target } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import "./dashboard.css";
 
@@ -61,7 +62,8 @@ export default function ClientDashboard({profile,user,onSignOut,initialTab="over
   {id:"billing",label:"Proforma Invoices & Payments",icon:CreditCard},
   {id:"billing-details",label:"Billing details",icon:FileText},
   {id:"lifecycle",label:"Service lifecycle",icon:CalendarClock},
-  {id:"email",label:"Email Centre",icon:Mail}
+  {id:"email",label:"Email Centre",icon:Mail},
+  {id:"outreach",label:"Outreach CRM",icon:Target}
  ];
  const load=useCallback(async()=>{
   if(!supabase)return;
@@ -256,6 +258,7 @@ export default function ClientDashboard({profile,user,onSignOut,initialTab="over
     {tab==="businesses"&&isStaff&&<BusinessDirectory clients={clients} user={user} onRefresh={load} onNotice={setNotice} onError={setError}/>}
     {tab==="billing-details"&&isStaff&&<BillingProfileCenter user={user} profile={profile} clients={clients} isStaff isOwner={isOwner}/>}
     {tab==="email"&&isStaff&&<EmailCenter user={user} profile={profile}/> }
+    {tab==="outreach"&&isStaff&&<OutreachCRM user={user}/> }
     {tab==="lifecycle"&&isStaff&&<ServiceLifecycleDashboard user={user}/>}
     {tab==="rfqs"&&isStaff&&<RFQCenter user={user} profile={profile} isStaff openRfqId={openRfqId} onOpenRfqHandled={()=>setOpenRfqId(null)}/>}
     {tab==="overview"&&<><div className="biz-stat-grid">{stats.map(([label,value])=><article className="biz-stat-card" key={label}><span>{label}</span><strong>{value}</strong></article>)}</div><div className="biz-panel"><div className="biz-panel-heading"><div><h2>Recent activity</h2><p>Latest enquiries, proposals and invoices.</p></div></div><div className="biz-activity-list">{[...data.enquiries.map(x=>({...x,_type:"Enquiry",_label:x.contact_name,_date:x.created_at})),...data.proposals.map(x=>({...x,_type:"Proposal",_label:x.title,_date:x.created_at})),...data.invoices.map(x=>({...x,_type:"Invoice",_label:x.invoice_number,_date:x.created_at}))].sort((a,b)=>new Date(b._date)-new Date(a._date)).slice(0,8).map(x=><div className="biz-activity-row" key={x._type+x.id}><span className="biz-activity-type">{x._type}</span><strong>{x._label}</strong><small>{new Date(x._date).toLocaleDateString()}</small><span className={statusClass(x.status)}>{x.status}</span></div>)}{!data.enquiries.length&&!data.proposals.length&&!data.invoices.length&&<p className="biz-empty">No business activity yet. New enquiries and records will appear here.</p>}</div></div></>}
