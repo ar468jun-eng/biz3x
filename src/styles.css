@@ -2194,3 +2194,294 @@ h2,h3,h4,h5,h6{font-weight:700}
   .site-shell .biz-auth-card h2,
   .site-shell .biz-auth-card h2#biz-auth-title { font-size: 27px !important; }
 }
+
+
+/* =========================================================
+   BIZ3X FINAL MOBILE LAYOUT PASS
+   Shared by public pages, auth, client workspace and admin.
+   ========================================================= */
+html, body, #root { max-width: 100%; }
+img, video, canvas { max-width: 100%; }
+.site-shell, .biz-workspace, .biz-client-workspace,
+.biz-app-layout, .biz-client-shell,
+.biz-module-modal, .biz-invoice-preview-shell,
+.biz-rfq-preview { box-sizing: border-box; }
+
+@media (max-width: 760px) {
+  html, body { overflow-x: clip; }
+  #root, .site-shell, .site-shell main { width: 100%; max-width: 100%; }
+  .site-shell main > section,
+  .site-shell main > div { min-width: 0; max-width: 100%; }
+  .section-wrap { width: calc(100% - 32px); max-width: 100%; }
+  .header { min-width: 0; }
+  .brand { min-width: 0; }
+  .brand-copy { min-width: 0; }
+  .brand-copy small { white-space: normal; }
+  .nav { box-sizing: border-box; width: 100%; }
+  .nav-auth-actions { min-width: 0; }
+  .nav-auth-actions .nav-cta { min-width: 0; overflow-wrap: anywhere; }
+  .hero, .hero-copy, .hero-visual,
+  .section-heading, .category-heading,
+  .about-section, .contact-layout, .contact-form,
+  .custom-packages-layout, .service-detail-content,
+  .service-request-layout, .case-hero-inner,
+  .case-enquiry-layout, .b3x-article-layout {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .hero h1, .section-heading h2, .about-copy h2,
+  .contact-copy h2, .custom-packages-copy h2,
+  .service-detail-title-row h1, .case-hero-copy h1,
+  .b3x-insights-hero h1, .b3x-article-hero h1 {
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+  .hero-actions, .service-detail-cta, .case-hero-actions {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .hero-actions > *, .service-detail-cta > *,
+  .case-hero-actions > * { max-width: 100%; }
+  .contact-form, .service-rfq-form, .case-enquiry-form {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+  }
+  .contact-form label, .service-rfq-form label,
+  .case-enquiry-form label { min-width: 0; }
+  .contact-form input, .contact-form select, .contact-form textarea,
+  .service-rfq-form input, .service-rfq-form select, .service-rfq-form textarea,
+  .case-enquiry-form input, .case-enquiry-form select, .case-enquiry-form textarea {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .contact-form .phone-input-group,
+  .service-rfq-form .phone-input-group,
+  .case-enquiry-form .phone-input-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+  }
+  .contact-form .phone-input-group > *,
+  .service-rfq-form .phone-input-group > *,
+  .case-enquiry-form .phone-input-group > * {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .service-detail-title-row { min-width: 0; }
+  .service-detail-meta { display: flex; flex-wrap: wrap; }
+  .service-detail-content, .service-custom-inner,
+  .service-request-layout, .case-enquiry-layout,
+  .case-pricing-layout { grid-template-columns: minmax(0, 1fr); }
+  .service-request-copy, .case-enquiry-copy { position: static; }
+  .service-hero-image { width: 100%; max-width: 100%; }
+  .platform-group-card { min-width: 0; }
+  .platform-brand-list { flex-wrap: wrap; }
+  .case-study-card { min-width: 0; }
+  .case-study-content, .case-study-image { min-width: 0; }
+  .b3x-article-body, .b3x-legal-page { overflow-wrap: anywhere; }
+  .b3x-article-cover { display: block; width: 100%; max-width: 100%; object-fit: cover; }
+  .footer-main, .footer-links { min-width: 0; }
+  .footer-links > div { min-width: 0; }
+  .footer-links a { overflow-wrap: anywhere; }
+  .biz-auth-backdrop {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .biz-auth-card {
+    box-sizing: border-box;
+    width: min(460px, calc(100vw - 24px));
+    max-width: 100%;
+    min-width: 0;
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 25px 20px;
+    border-radius: 18px;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .biz-auth-card h2, .biz-auth-card h2#biz-auth-title {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    font-size: clamp(27px, 7.5vw, 34px) !important;
+    line-height: 1.08 !important;
+    letter-spacing: -.05em !important;
+    white-space: normal !important;
+    overflow-wrap: break-word;
+  }
+  .biz-auth-card input { min-height: 46px; font-size: 16px; }
+  .biz-auth-submit, .biz-auth-google { min-height: 46px; }
+  .biz-auth-links { max-width: 100%; flex-wrap: wrap; gap: 7px; }
+  .biz-app-layout, .biz-client-shell {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .biz-sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    scrollbar-width: thin;
+    padding: 8px 10px;
+  }
+  .biz-sidebar > button { flex: 0 0 auto; min-height: 44px; }
+  .biz-main-panel, .biz-client-content {
+    width: 100%;
+    min-width: 0;
+    padding: 25px 15px 42px;
+  }
+  .biz-page-top, .biz-client-heading,
+  .biz-panel-heading, .biz-toolbar {
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .biz-page-top-actions, .biz-toolbar-actions,
+  .biz-team-controls, .biz-modal-actions,
+  .biz-invoice-actions, .biz-rfq-actions {
+    display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
+    gap: 8px;
+  }
+  .biz-page-top-actions > *, .biz-toolbar-actions > *,
+  .biz-modal-actions > *, .biz-rfq-actions > * {
+    max-width: 100%;
+  }
+  .biz-stat-grid, .biz-client-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-width: 0;
+  }
+  .biz-stat-card, .biz-panel, .biz-client-stats article,
+  .biz-workspace-tile { min-width: 0; }
+  .biz-table-wrap {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .biz-table-wrap table { min-width: 620px; }
+  .biz-client-sidebar { min-width: 0; }
+  .biz-client-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    min-width: 0;
+    gap: 7px;
+  }
+  .biz-client-nav > * { min-width: 0; overflow-wrap: anywhere; }
+  .biz-module-modal, .biz-enquiry-modal {
+    box-sizing: border-box;
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 20px 16px;
+  }
+  .biz-form-grid, .biz-enquiry-detail-grid,
+  .biz-team-invite-grid, .biz-invoice-layout {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  .biz-form-grid > *, .biz-enquiry-detail-grid > *,
+  .biz-team-invite-grid > * { min-width: 0; }
+  .biz-email-tabs { display: flex; flex-wrap: wrap; }
+  .biz-email-tabs button { flex: 1 1 140px; min-width: 0; }
+  .biz-invoice-preview-backdrop, .biz-rfq-preview-backdrop {
+    box-sizing: border-box;
+    padding: 12px;
+    overflow: auto;
+  }
+  .biz-invoice-preview-shell, .biz-rfq-preview {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+  }
+  .biz-invoice-preview-toolbar {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .biz-invoice-preview-toolbar > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .biz-rfq-paper, .biz-sub-invoice-paper {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .biz-rfq-grid, .biz-rfq-item-head,
+  .biz-rfq-meta, .biz-rfq-row {
+    min-width: 0;
+  }
+  .biz-rfq-grid { grid-template-columns: minmax(0, 1fr); }
+  .biz-rfq-grid .wide { grid-column: auto; }
+}
+@media (max-width: 520px) {
+  .biz-auth-card { padding: 22px 17px; }
+  .biz-auth-card h2, .biz-auth-card h2#biz-auth-title {
+    font-size: clamp(26px, 8vw, 31px) !important;
+  }
+  .biz-stat-grid, .biz-client-stats { grid-template-columns: minmax(0, 1fr); }
+  .biz-client-nav { grid-template-columns: minmax(0, 1fr); }
+  .biz-page-top-actions > .biz-btn,
+  .biz-modal-actions > .biz-btn,
+  .biz-rfq-actions > .biz-btn { flex: 1 1 100%; }
+  .biz-email-tabs { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .biz-email-tabs button { width: 100%; }
+  .biz-invoice-preview-toolbar > div { width: 100%; }
+  .biz-invoice-preview-toolbar .biz-btn { flex: 1 1 100%; }
+  .biz-sub-invoice-paper { padding: 18px 12px 32px; }
+  .biz-sub-invoice-header { gap: 14px; }
+  .biz-sub-invoice-title { min-width: 0; text-align: left; }
+  .biz-sub-service-table { display: block; max-width: 100%; overflow-x: auto; }
+  .biz-sub-service-table table { min-width: 520px; }
+  .contact-form .phone-input-group,
+  .service-rfq-form .phone-input-group,
+  .case-enquiry-form .phone-input-group { grid-template-columns: minmax(0, 1fr); }
+  .contact-form .phone-input-group > *,
+  .service-rfq-form .phone-input-group > *,
+  .case-enquiry-form .phone-input-group > * { width: 100% !important; max-width: 100% !important; }
+}
+@media (max-width: 360px) {
+  .section-wrap { width: calc(100% - 24px); }
+  .biz-auth-card { padding: 20px 14px; }
+  .biz-auth-card h2, .biz-auth-card h2#biz-auth-title { font-size: 26px !important; }
+  .biz-main-panel, .biz-client-content { padding-inline: 12px; }
+  .biz-stat-card, .biz-panel { padding: 14px; }
+  .biz-client-nav { grid-template-columns: minmax(0, 1fr); }
+  .biz-btn { white-space: normal; text-align: center; }
+}
