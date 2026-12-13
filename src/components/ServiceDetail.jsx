@@ -317,7 +317,7 @@ export default function ServiceDetail({ service, services = [], onSelectService,
 
       <main>
         <section className="service-detail-hero section-wrap">
-          <div className="eyebrow"><span className="eyebrow-line"/> SERVICE {service.number} / BIZ3X SOLUTIONS</div>
+          <div className="eyebrow"><span className="eyebrow-line"/> YOUR BUSINESS OPERATIONS &amp; DIGITAL GROWTH PARTNER · SERVICE {service.number}</div>
           <div className="service-detail-title-row"><div><h1>{service.title}</h1><p>{detail.intro}</p></div><span className="service-detail-icon"><service.icon size={34}/></span></div>
           <div className="service-detail-cta"><button className="button button-primary" type="button" onClick={() => scrollToForm("quote")}>Request a quotation <ArrowRight size={17}/></button><button className="button button-secondary" type="button" onClick={() => scrollToForm("consultation")}>Book a consultation <CalendarDays size={17}/></button></div>
           <figure className="service-hero-image"><img src={detail.image} alt={detail.imageAlt} loading="eager" fetchPriority="high" decoding="async"/><figcaption>{service.title} · Biz3X remote business support</figcaption></figure>
@@ -325,7 +325,7 @@ export default function ServiceDetail({ service, services = [], onSelectService,
         </section>
 
         <section className="service-detail-content section-wrap">
-          <article className="service-detail-overview"><div className="eyebrow"><span className="eyebrow-line"/> HOW WE CAN HELP</div><h2>Practical support.<br/><span>Built around your workflow.</span></h2><p>{detail.overview}</p><div className="service-fit"><b>Who this is for</b><p>{detail.fit}</p></div></article>
+          <article className="service-detail-overview"><div className="eyebrow"><span className="eyebrow-line"/> PRACTICAL BUSINESS SUPPORT</div><h2>We understand the work behind your business.<br/><span>Support built around your workflow.</span></h2><p>{detail.overview} We take time to understand the real-life process this service supports, so the work is shaped around your business rather than delivered as a disconnected task.</p><div className="service-fit"><b>Who this is for</b><p>{detail.fit}</p></div></article>
           <article className="service-deliverables"><div className="eyebrow"><span className="eyebrow-line"/> TYPICAL SCOPE</div><h3>What we can take care of</h3><ul>{detail.deliverables.map(item => <li key={item}><CheckCircle2 size={17}/>{item}</li>)}</ul><div className="service-boundary"><ShieldCheck size={18}/><p>{detail.boundary}</p></div></article>
         </section>
 
