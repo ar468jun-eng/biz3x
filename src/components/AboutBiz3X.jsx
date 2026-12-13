@@ -61,11 +61,11 @@ export default function AboutBiz3X() {
         <section className="about-wrap about-hero">
           <div>
             <div className="about-kicker">GET TO KNOW BIZ3X</div>
-            <h1>Business operations.<br/><span>Digital solutions.</span><br/>One connected partner.</h1>
-            <p className="about-hero-copy">Biz3X brings remote business support, digital marketing, website and software development, e-commerce operations and online platform management together—helping small businesses organize the work behind the scenes and strengthen the experiences their customers see.</p>
+            <h1>Your business.<br/><span>Our support.</span><br/>Shared growth.</h1>
+            <p className="about-hero-copy">Your Business Operations &amp; Digital Growth Partner. We understand that running a business involves much more than marketing. Behind every customer interaction are daily responsibilities, repetitive processes and operational challenges. Biz3X brings business support, digital expertise and technology together to help simplify time-consuming work, ease everyday pressure and support the way your business operates.</p>
             <div className="about-hero-actions"><a className="about-btn" href="mailto:biz3xofficial@gmail.com">Talk to Biz3X <ArrowRight size={16}/></a><a className="about-btn secondary" href="/#services">Explore our services <ArrowUpRight size={15}/></a></div>
           </div>
-          <div className="about-hero-art"><div className="about-art-card"><small>OUR PURPOSE</small><strong>Make business progress easier to manage.</strong><p>Thoughtful support. Practical digital work. Clear expectations.</p></div></div>
+          <div className="about-hero-art"><div className="about-art-card"><small>OUR PURPOSE</small><strong>Simplify. Strengthen. Scale.</strong><p>More than digital services. A partner who understands business.</p></div></div>
         </section>
 
         <section className="about-facts">
@@ -77,7 +77,7 @@ export default function AboutBiz3X() {
         </section>
 
         <section className="about-wrap about-section">
-          <div className="about-section-heading"><div className="about-kicker">WHAT WE DO</div><h2>Support for the work customers see—and the work <span>they don't.</span></h2><p>Businesses need more than a single service to run smoothly. We connect practical operational support with digital capabilities so clients can discuss related needs with one service partner.</p></div>
+          <div className="about-section-heading"><div className="about-kicker">OUR PHILOSOPHY</div><h2>More than digital services. <span>We understand business.</span></h2><p>We believe business owners should not have to carry every responsibility alone. We listen to how your business works, understand its real-life hurdles and identify where practical support, smarter processes and digital solutions can reduce time-consuming work and unnecessary stress. We work alongside you as a dependable partner—not as a replacement for your team or your decisions.</p></div>
           <div className="about-pillar-grid">{pillars.map(({icon:Icon,title,text})=><article className="about-pillar" key={title}><div className="about-pillar-icon"><Icon size={20}/></div><h3>{title}</h3><p>{text}</p></article>)}</div>
         </section>
 
