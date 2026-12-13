@@ -3,7 +3,8 @@ import { supabase } from "../lib/supabase";
 import { Activity, ArrowUpRight, Building2, CalendarDays, CheckCircle2, ChevronRight, Download, FileText, Filter, Globe2, Mail, MapPin, MessageSquare, Paperclip, Phone, Plus, RefreshCw, Search, ShieldCheck, Target, Upload, Users, X } from "lucide-react";
 import "./outreach-crm.css";
 
-const hostLabel = value => { try { return new URL(value).hostname; } catch { return value || "Invalid URL"; } };\nconst fmtDate = v => v ? new Date(v).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : "—";
+const hostLabel = value => { try { return new URL(value).hostname; } catch { return value || "Invalid URL"; } };
+const fmtDate = v => v ? new Date(v).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : "—";
 const fmtDateTime = v => v ? new Date(v).toLocaleString() : "—";
 const safe = v => v || "Not publicly listed";
 const statusLabel = v => String(v||"not_emailed").replaceAll("_"," ");
