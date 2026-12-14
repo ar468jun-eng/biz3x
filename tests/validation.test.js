@@ -118,13 +118,15 @@ test("EmailOctopus is excluded from email sending adapters", async () => {
   assert.doesNotMatch(routing[1], /emailoctopus/);
 });
 
-test("HTML marketing dispatch fails closed until an approved locked version is pinned", async () => {
+test("marketing dispatch loads only the approved pinned template and verifies its exact hash", async () => {
   const { readFile } = await import("node:fs/promises");
   const edge = await readFile(new URL("../supabase/functions/biz3x-email/index.ts", import.meta.url), "utf8");
-  assert.match(edge, /const isMarketingEmail=\["marketing","newsletter","campaign","outreach","marketing-newsletter"\]/);
-  assert.match(edge, /if\(isMarketingEmail&&htmlContent\)return reply\(/);
-  assert.match(edge, /approved, locked database template version is pinned and hash-verified/);
-  assert.match(edge, /sendViaRegisteredProvider\(admin,isMarketingEmail\?"marketing":"transactional"/);
+  assert.ok(edge.includes("async function loadPinnedMarketingTemplate"));
+  assert.ok(edge.includes("template.pinned_version_id!==versionId"));
+  assert.ok(edge.includes("Client-supplied HTML is not accepted for marketing"));
+  assert.ok(edge.includes("unapproved template merge field"));
+  assert.ok(edge.includes("must use HTTP or HTTPS"));
+  assert.ok(edge.includes("template_version_id:approvedTemplate?.versionId"));
 });
 
 test("Design 02 restaurant master source preserves the emailed artwork and required content", async () => {
@@ -158,4 +160,22 @@ test("template approval and pinning is owner-only, hash-verified and immutable",
   assert.match(migration, /Template versions are immutable/i);
   assert.match(migration, /Template lock and pin state can only be changed through the owner approval workflow/i);
   assert.match(migration, /grant execute on function public\.approve_and_pin_email_template_version[\s\S]*to authenticated/i);
+});
+
+
+test("template approval guards are not bypassable by a client-set custom GUC", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const migration = await readFile(new URL("../supabase/migrations/20261214180000_locked_email_template_approval_and_pinning.sql", import.meta.url), "utf8");
+  assert.ok(migration.includes("if current_user = " + String.fromCharCode(39) + "postgres" + String.fromCharCode(39)));
+  assert.ok(migration.includes("before update or delete on public.email_templates"));
+  assert.ok(migration.includes("before update or delete on public.email_template_versions"));
+});
+
+test("Email Centre exposes draft creation and owner-only explicit template approval", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const ui = await readFile(new URL("../src/components/EmailCenter.jsx", import.meta.url), "utf8");
+  assert.ok(ui.includes("Templates & approvals"));
+  assert.ok(ui.includes("Create immutable draft version"));
+  assert.ok(ui.includes("approve_and_pin_email_template_version"));
+  assert.ok(ui.includes("template_version_id:chosenMarketingVersion?.id"));
 });
