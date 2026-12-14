@@ -39,7 +39,6 @@ create policy "Biz3X owners and admins can create draft template versions"
 create or replace function public.guard_email_template_version_mutation()
 returns trigger
 language plpgsql
-security definer
 set search_path = ''
 as $$
 begin
@@ -106,7 +105,9 @@ begin
 
   v_actual_sha256 := encode(
     extensions.digest(
-      convert_to(v_version.subject || E'\\n' || v_version.html_content || E'\\n' || coalesce(v_version.text_content, ''), 'UTF8'),
+      convert_to(v_version.subject || E'
+' || v_version.html_content || E'
+' || coalesce(v_version.text_content, ''), 'UTF8'),
       'sha256'
     ),
     'hex'
@@ -116,8 +117,6 @@ begin
      or v_actual_sha256 <> v_version.content_sha256 then
     raise exception 'Template SHA-256 verification failed';
   end if;
-
-  perform set_config('biz3x.template_approval_rpc', 'on', true);
 
   update public.email_template_versions
   set approval_status = 'approved',
