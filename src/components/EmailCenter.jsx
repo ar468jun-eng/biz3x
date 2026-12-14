@@ -255,6 +255,7 @@ export default function EmailCenter({ user, profile }) {
   };
 
   const chooseTemplate = value => {
+    setMarketingVersionId("");
     setEmailType(value);
     setSubject(templates[value][0]);
     setMessage(templates[value][1]);
@@ -342,8 +343,8 @@ export default function EmailCenter({ user, profile }) {
       <div className="biz-form-grid">
         <label className="biz-field">Message template<select value={emailType} onChange={e => chooseTemplate(e.target.value)}>{Object.keys(templates).map(k => <option key={k} value={k}>{k.replaceAll("_"," ").replace(/^./,c=>c.toUpperCase())}</option>)}</select></label>
         <label className="biz-field">Recipient email<input type="email" value={to} onChange={e => setTo(e.target.value)} placeholder="client@example.com"/></label>
-        <label className="biz-field">Subject<input value={subject} onChange={e => setSubject(e.target.value)} placeholder="Email subject"/></label>
-        <label className="biz-field">Plain-text alternative<textarea rows="10" value={message} onChange={e => setMessage(e.target.value)} placeholder="Write the accessible plain-text alternative…"/></label>
+        <label className="biz-field">Subject<input readOnly={emailType==="marketing" && !!chosenMarketingVersion} value={subject} onChange={e => setSubject(e.target.value)} placeholder="Email subject"/></label>
+        <label className="biz-field">Plain-text alternative<textarea readOnly={emailType==="marketing" && !!chosenMarketingVersion} rows="10" value={message} onChange={e => setMessage(e.target.value)} placeholder="Write the accessible plain-text alternative…"/></label>
       </div>
       {selectedHtmlTemplate && <div className="biz-form-grid"><div className="biz-field" style={{gridColumn:"1 / -1"}}><strong>Personalise selected template</strong><small>Complete every field so no placeholder text is sent.</small></div>{templateKeys(selectedHtmlTemplate.html).map(key => <label className="biz-field" key={key}>{key.replaceAll("_"," ")}<input value={templateVariables[key] || ""} onChange={e => setTemplateVariables(v => ({...v,[key]:e.target.value}))} placeholder={"Enter " + key.replaceAll("_"," ")}/></label>)}</div>}
       <p className="biz-email-hint">Template variables such as {"{{client_name}}"} and {"{{invoice_number}}"} are placeholders for now; replace them with the client's actual details before sending.</p>
