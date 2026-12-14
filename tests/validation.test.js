@@ -58,3 +58,23 @@ test("email template versions are immutable and approval-aware", async () => {
   assert.match(migration, /revoke update, delete on public\.email_template_versions from authenticated/i);
   assert.match(migration, /unique\(template_id, version\)/i);
 });
+
+test("atomic email dispatch migration prevents concurrent duplicate claims", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const migration = await readFile(new URL("../supabase/migrations/20261214143000_atomic_email_dispatch_claims.sql", import.meta.url), "utf8");
+  assert.match(migration, /idempotency_key text not null unique/i);
+  assert.match(migration, /request_fingerprint text not null/i);
+  assert.match(migration, /for update/i);
+  assert.match(migration, /reconciliation_required/i);
+  assert.match(migration, /revoke all on function public\.claim_email_dispatch[\s\S]*from public, anon, authenticated/i);
+  assert.match(migration, /grant execute on function public\.claim_email_dispatch[\s\S]*to service_role/i);
+});
+
+test("manual SMTP send uses atomic claim and holds uncertain outcomes", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const edge = await readFile(new URL("../supabase/functions/biz3x-email/index.ts", import.meta.url), "utf8");
+  assert.match(edge, /claim_email_dispatch/);
+  assert.match(edge, /finish_email_dispatch/);
+  assert.match(edge, /p_state:"uncertain"/);
+  assert.match(edge, /Do not retry until reconciled/);
+});
