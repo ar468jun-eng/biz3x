@@ -29,7 +29,7 @@ create or replace function public.guard_email_template_identity_mutation()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 begin
   if current_user = 'postgres' then
     if tg_op = 'DELETE' then raise exception 'Template identities cannot be deleted'; end if;
@@ -37,7 +37,7 @@ begin
   end if;
   raise exception 'Template lock and pin state can only be changed through the owner approval workflow';
 end;
-$;
+$$;
 
 drop trigger if exists guard_email_template_identity_mutation on public.email_templates;
 create trigger guard_email_template_identity_mutation
@@ -45,6 +45,20 @@ create trigger guard_email_template_identity_mutation
   for each row execute function public.guard_email_template_identity_mutation();
 
 -- New versions may only enter as drafts. Approval is exclusively through the owner RPC.
+
+drop policy if exists "Biz3X owners and admins can manage templates" on public.email_templates;
+drop policy if exists "Biz3X owners and admins can create templates" on public.email_templates;
+create policy "Biz3X owners and admins can create templates"
+  on public.email_templates for insert to authenticated
+  with check (
+    pinned_version_id is null and is_locked = false and is_active = false
+    and exists (
+      select 1 from public.profiles p
+      where p.id = (select auth.uid())
+        and p.role in ('owner','admin')
+        and p.account_status = 'active'
+    )
+  );
 drop policy if exists "Biz3X owners and admins can create template versions" on public.email_template_versions;
 create policy "Biz3X owners and admins can create draft template versions"
   on public.email_template_versions for insert to authenticated
