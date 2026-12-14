@@ -118,3 +118,26 @@ comment on table public.email_templates is
   'Template identity and activation state. Locked template content is represented by immutable approved versions.';
 comment on table public.email_template_versions is
   'Immutable, versioned HTML/text email content with approval and SHA-256 integrity metadata.';
+
+
+-- Server-only provider credential lookup. Secrets are stored in Supabase Vault;
+-- this function returns plaintext only to the service-role edge function.
+create or replace function public.get_biz3x_provider_secret(p_secret_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare v_secret text;
+begin
+  if auth.role() <> 'service_role' then
+    raise exception 'service role required';
+  end if;
+  select decrypted_secret into v_secret
+  from vault.decrypted_secrets
+  where id = p_secret_id;
+  return v_secret;
+end;
+$$;
+revoke all on function public.get_biz3x_provider_secret(uuid) from public, anon, authenticated;
+grant execute on function public.get_biz3x_provider_secret(uuid) to service_role;
