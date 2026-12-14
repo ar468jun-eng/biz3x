@@ -230,6 +230,66 @@ Deno.serve(async(req)=>{
   const {data:staff}=await admin.from("profiles").select("id,email,full_name,role,account_status").eq("id",user.id).maybeSingle();
   if(!staff||!["owner","admin","sales"].includes(staff.role)||staff.account_status!=="active")return reply({error:"Active Biz3X staff access is required."},403);
   let body:any;try{body=await req.json();}catch{return reply({error:"Invalid JSON body."},400);}
+  if(body.action==="save_provider_credentials"){
+    if(staff.role!=="owner") return reply({error:"Only the Biz3X owner can manage provider credentials."},403);
+    if(typeof body.provider_account_id!=="string"||typeof body.credentials!=="object"||!body.credentials||Array.isArray(body.credentials)) return reply({error:"A provider account and credential object are required."},400);
+    const {data:account,error:accountError}=await admin.from("email_provider_accounts")
+      .select("id,provider_key,account_key,provider_secret_id").eq("id",body.provider_account_id).maybeSingle();
+    if(accountError||!account) return reply({error:"Provider account not found."},404);
+    const credentials=body.credentials as Record<string,unknown>;
+    const allowedFields:Record<string,string[]> = {
+      brevo:["api_key"],mailjet:["api_key","api_secret"],
+      sender:["api_key"],emailoctopus:["api_key"],zoho_campaigns:["access_token","accounts_server"],
+      mailerlite:["api_token"],mailchimp:["api_key","server_prefix"],
+      hubspot:["access_token"],google_smtp:["username","password","host","port","secure"],
+      custom_smtp:["username","password","host","port","secure"]
+    };
+    const allowed=allowedFields[account.provider_key];
+    if(!allowed) return reply({error:"Unsupported provider credential schema."},400);
+    const clean:Record<string,unknown>={};
+    for(const key of allowed){const value=credentials[key];if(value!==undefined&&value!==null&&String(value).trim())clean[key]=String(value).trim();}
+    const missing=allowed.filter(k=>!clean[k]);
+    if(missing.length) return reply({error:"Missing required credential fields: "+missing.join(", ")},400);
+    if(["google_smtp","custom_smtp"].includes(account.provider_key)){
+      const port=Number(clean.port);
+      if(!validEmail(clean.username)||!clean.host||!Number.isInteger(port)||port<1||port>65535) return reply({error:"SMTP host, valid username, password and port are required."},400);
+      clean.port=port;clean.secure=String(clean.secure)==="true";
+    }
+    const secretName=("biz3x_provider_"+account.provider_key+"_"+account.account_key).toLowerCase().replace(/[^a-z0-9_]/g,"_").slice(0,90);
+    const {data:secretId,error:secretError}=await admin.rpc("put_biz3x_provider_secret",{
+      p_secret_id:account.provider_secret_id||null,p_secret:JSON.stringify(clean),
+      p_secret_name:secretName,p_description:"Biz3X provider credentials for account "+account.account_key
+    });
+    if(secretError||!secretId) return reply({error:"Credential could not be stored in Vault. Check that the secure credential migration is applied."},503);
+    const {error:updateError}=await admin.from("email_provider_accounts").update({
+      provider_secret_id:secretId,is_enabled:false,last_health_status:"not_tested",last_health_check_at:null
+    }).eq("id",account.id);
+    if(updateError) return reply({error:"Credential saved but provider record could not be updated. Keep the account disabled and contact support."},500);
+    return reply({ok:true,provider_account_id:account.id,credential_saved:true,enabled:false,message:"Credential stored securely. Run a connection test before enabling this account."});
+  }
+  if(body.action==="test_provider_connection"){
+    if(staff.role!=="owner") return reply({error:"Only the Biz3X owner can test provider connections."},403);
+    if(typeof body.provider_account_id!=="string") return reply({error:"Provider account is required."},400);
+    const {data:account,error:accountError}=await admin.from("email_provider_accounts")
+      .select("id,provider_key,provider_secret_id,sender_email").eq("id",body.provider_account_id).maybeSingle();
+    if(accountError||!account||!account.provider_secret_id) return reply({error:"Provider account or saved credential not found."},404);
+    const {data:secret,error:secretError}=await admin.rpc("get_biz3x_provider_secret",{p_secret_id:account.provider_secret_id});
+    if(secretError||typeof secret!=="string") return reply({error:"Could not read the provider credential from Vault."},503);
+    let credentials:any;try{credentials=JSON.parse(secret);}catch{return reply({error:"Stored credential format is invalid."},409);}
+    let endpoint="",headers:Record<string,string>={};
+    if(account.provider_key==="brevo"){endpoint="https://api.brevo.com/v3/account";headers={"api-key":credentials.api_key,"Accept":"application/json"};}
+    else if(account.provider_key==="mailjet"){endpoint="https://api.mailjet.com/v3/REST/myprofile";headers={"Authorization":"Basic "+btoa(credentials.api_key+":"+credentials.api_secret),"Accept":"application/json"};}
+    else if(["google_smtp","custom_smtp"].includes(account.provider_key)){
+      const transporter=nodemailer.createTransport({host:credentials.host,port:Number(credentials.port),secure:Boolean(credentials.secure),auth:{user:credentials.username,pass:credentials.password},connectionTimeout:12000,greetingTimeout:10000,socketTimeout:15000});
+      try{await transporter.verify();}catch(error){const detail=error instanceof Error?error.message.slice(0,300):"SMTP verification failed";await admin.from("email_provider_accounts").update({last_health_status:"failed",last_health_check_at:new Date().toISOString(),is_enabled:false}).eq("id",account.id);return reply({error:detail},502);}finally{transporter.close();}
+      await admin.from("email_provider_accounts").update({last_health_status:"healthy",last_health_check_at:new Date().toISOString()}).eq("id",account.id);
+      return reply({ok:true,provider:account.provider_key,status:"healthy",message:"SMTP connection verified. Sending remains disabled until you enable the account."});
+    }else return reply({error:"Connection test adapter is not yet implemented for "+account.provider_key+". Account remains disabled."},501);
+    const response=await fetch(endpoint,{headers,signal:AbortSignal.timeout(15000)});
+    if(!response.ok){const authFailure=response.status===401||response.status===403;await admin.from("email_provider_accounts").update({last_health_status:authFailure?"failed":"degraded",last_health_check_at:new Date().toISOString(),...(authFailure?{is_enabled:false}:{})}).eq("id",account.id);return reply({error:"Provider connection test failed ("+response.status+"). Account remains disabled."},502);}
+    await admin.from("email_provider_accounts").update({last_health_status:"healthy",last_health_check_at:new Date().toISOString()}).eq("id",account.id);
+    return reply({ok:true,provider:account.provider_key,status:"healthy",message:"Provider API authentication verified. Sending remains disabled until you enable the account."});
+  }
   if(body.action==="test"||body.action==="send"){
     const [{data:settings},{data:smtpPassword}]=await Promise.all([
       admin.from("email_settings").select("smtp_host,smtp_port,smtp_secure,smtp_username,from_email,from_name,reply_to,is_enabled,signature,smtp_secret_id").eq("user_id",user.id).maybeSingle(),
