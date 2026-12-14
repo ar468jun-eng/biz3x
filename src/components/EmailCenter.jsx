@@ -172,7 +172,7 @@ export default function EmailCenter({ user, profile }) {
   }, [user.id]);
 
   useEffect(() => {
-    Promise.all([loadSettings(), loadLogs(), loadProviders()]).catch(e => setError(errorText(e)));
+    Promise.all([loadSettings(), loadLogs(), loadProviders(), loadDbTemplates()]).catch(e => setError(errorText(e)));
   }, [loadSettings, loadLogs, loadProviders]);
 
   const saveSettings = async () => {
@@ -265,6 +265,7 @@ export default function EmailCenter({ user, profile }) {
     <div className="biz-email-tabs">
       <button className={section === "settings" ? "active" : ""} onClick={() => setSection("settings")}><Settings2 size={15}/> SMTP settings</button>
       <button className={section === "providers" ? "active" : ""} onClick={() => { setSection("providers"); loadProviders().catch(e => setProviderLoadError(errorText(e))); }}><ShieldCheck size={15}/> Email providers</button>
+      <button className={section === "templates" ? "active" : ""} onClick={() => { setSection("templates"); loadDbTemplates().catch(e => setError(errorText(e))); }}><ShieldCheck size={15}/> Templates & approvals</button>
       <button className={section === "compose" ? "active" : ""} onClick={() => setSection("compose")}><Send size={15}/> Compose email</button>
       <button className={section === "logs" ? "active" : ""} onClick={() => { setSection("logs"); loadLogs().catch(e => setError(errorText(e))); }}><History size={15}/> Delivery history</button>
     </div>
@@ -310,6 +311,25 @@ export default function EmailCenter({ user, profile }) {
       <p className="biz-email-hint">Accounts without a completed adapter remain visible but cannot send. Do not use permission-based campaign platforms for scraped or non-consented prospects. Provider terms and actual provider limits always override internal quotas.</p>
     </div>}
 
+    {section === "templates" && <div className="biz-panel">
+      <div className="biz-panel-heading"><div><h2>Marketing template library</h2><p>Each version is immutable. The active pinned version is the only version accepted by marketing dispatch. The emailed Design 02 source remains preserved separately and is not automatically promoted.</p></div><button className="biz-btn secondary" onClick={() => loadDbTemplates().catch(e => setError(errorText(e)))}><RefreshCw size={14}/> Refresh</button></div>
+      <div className="biz-panel" style={{marginTop:12}}><h3>Create a draft version</h3><p>Paste the exact approved artwork and its matching plain-text alternative. Creating a draft does not approve it or enable sending.</p>
+        <div className="biz-form-grid">
+          <label className="biz-field">Template key<input value={draftTemplate.template_key} onChange={e=>setDraftTemplate(v=>({...v,template_key:e.target.value}))} placeholder="restaurant-design-02-candidate"/></label>
+          <label className="biz-field">Display name<input value={draftTemplate.display_name} onChange={e=>setDraftTemplate(v=>({...v,display_name:e.target.value}))} placeholder="Restaurant outreach — Design 02 candidate"/></label>
+          <label className="biz-field">Subject<input value={draftTemplate.subject} onChange={e=>setDraftTemplate(v=>({...v,subject:e.target.value}))} placeholder="Exact approved subject"/></label>
+          <label className="biz-field">Source reference<input value={draftTemplate.source_reference} onChange={e=>setDraftTemplate(v=>({...v,source_reference:e.target.value}))} placeholder="Source email, document or approval reference"/></label>
+          <label className="biz-field" style={{gridColumn:"1 / -1"}}>HTML content<textarea rows="12" value={draftTemplate.html_content} onChange={e=>setDraftTemplate(v=>({...v,html_content:e.target.value}))} placeholder="Paste the exact HTML snapshot"/></label>
+          <label className="biz-field" style={{gridColumn:"1 / -1"}}>Plain-text alternative<textarea rows="6" value={draftTemplate.text_content} onChange={e=>setDraftTemplate(v=>({...v,text_content:e.target.value}))} placeholder="Matching plain-text content"/></label>
+          <label className="biz-field">Allowed merge fields (comma-separated)<input value={draftTemplate.allowed_merge_fields} onChange={e=>setDraftTemplate(v=>({...v,allowed_merge_fields:e.target.value}))} placeholder="business_name, verified_observation"/></label>
+          <label className="biz-field">Required merge fields (comma-separated)<input value={draftTemplate.required_merge_fields} onChange={e=>setDraftTemplate(v=>({...v,required_merge_fields:e.target.value}))} placeholder="business_name, verified_observation"/></label>
+        </div><button className="biz-btn primary" disabled={templateBusy} onClick={createTemplateDraft}>{templateBusy?"Saving…":"Create immutable draft version"}</button>
+      </div>
+      <div className="biz-table-wrap" style={{marginTop:16}}><table><thead><tr><th>Template</th><th>Category</th><th>Current pin</th><th>Version</th><th>Status</th><th>SHA-256</th><th>Action</th></tr></thead><tbody>
+        {dbEmailTemplates.flatMap(t => templateVersions.filter(v=>v.template_id===t.id).map(v => <tr key={v.id}><td><strong>{t.display_name}</strong><small>{t.template_key}</small></td><td>{t.category}</td><td>{t.pinned_version_id===v.id?"Pinned": "—"}</td><td>v{v.version}</td><td>{v.approval_status}</td><td><small>{v.content_sha256}</small></td><td>{v.approval_status==="draft" && profile?.role==="owner" ? <button className="biz-btn secondary" disabled={templateBusy} onClick={()=>approveTemplateVersion(v)}>Review & approve</button> : "—"}</td></tr>))}
+      </tbody></table>{!templateVersions.length && <p className="biz-empty">No database template versions yet. Create a draft to begin the approval workflow.</p>}</div>
+      <p className="biz-email-hint">Approval is an explicit owner action. The approval RPC recomputes the SHA-256 hash, checks the declared merge-field contract, records the approver and pins that exact version. It does not modify the original source file.</p>
+    </div>}
     {section === "compose" && <div className="biz-panel">
       <div className="biz-panel-heading"><div><h2>Compose & send</h2><p>Emails are routed through the selected provider account or the configured automatic priority route. Provider availability and category restrictions are enforced server-side.</p></div></div>
       <label className="biz-field">Sending provider<select value={providerAccountId} onChange={e=>setProviderAccountId(e.target.value)}><option value="">Automatic routing (priority order)</option>{providerAccounts.filter(p=>p.is_enabled && ["sender","brevo","mailjet","mailchimp","google_smtp","custom_smtp"].includes(p.provider_key)).map(p=><option key={p.id} value={p.id}>{p.display_name} · {p.provider_key}</option>)}</select></label><p className="biz-email-hint">Manual selection uses only the chosen account. If it is unavailable or rejects the request, no alternate provider is silently substituted.</p><EmailTemplatePreview onChange={template => { setSelectedHtmlTemplate(template); setTemplateVariables({}); if (template) { setSubject(template.subject || ""); setEmailType(template.id); } }} />
