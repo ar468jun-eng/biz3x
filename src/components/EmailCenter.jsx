@@ -51,6 +51,7 @@ export default function EmailCenter({ user, profile }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const missingTemplateVariables = selectedHtmlTemplate ? templateKeys(selectedHtmlTemplate.html).some(key => !String(templateVariables[key] || "").trim()) : false;
+  const chosenMarketingVersion = templateVersions.find(v => v.id === marketingVersionId) || null;
 
   const loadSettings = useCallback(async () => {
     const { data, error: e } = await supabase.rpc("get_my_biz3x_email_settings");
@@ -239,7 +240,9 @@ export default function EmailCenter({ user, profile }) {
         idempotency_key: crypto.randomUUID()
       } : action === "test" ? { action: "test" } : {
         action: "send", to: to.trim(), subject: subject.trim(), message,
-        email_type: emailType, provider_account_id: providerAccountId || null, html_template_id: selectedHtmlTemplate?.id || null, html_content: selectedHtmlTemplate?.html || null, template_variables: templateVariables, idempotency_key: crypto.randomUUID()
+        email_type: emailType, provider_account_id: providerAccountId || null,
+        ...(emailType==="marketing" ? {template_id:chosenMarketingVersion?.template_id,template_version_id:chosenMarketingVersion?.id,template_variables:templateVariables} : {html_template_id:selectedHtmlTemplate?.id||null,html_content:selectedHtmlTemplate?.html||null,template_variables:templateVariables}),
+        idempotency_key: crypto.randomUUID()
       };
       const { data, error: invokeError } = await supabase.functions.invoke("biz3x-email", { body: payload });
       if (invokeError) throw invokeError;
@@ -332,6 +335,8 @@ export default function EmailCenter({ user, profile }) {
     </div>}
     {section === "compose" && <div className="biz-panel">
       <div className="biz-panel-heading"><div><h2>Compose & send</h2><p>Emails are routed through the selected provider account or the configured automatic priority route. Provider availability and category restrictions are enforced server-side.</p></div></div>
+      <label className="biz-field">Approved marketing template<select value={marketingVersionId} onChange={e=>{const id=e.target.value;setMarketingVersionId(id);const version=templateVersions.find(v=>v.id===id);setSelectedHtmlTemplate(null);setTemplateVariables({});if(version){setEmailType("marketing");setSubject(version.subject);setMessage(version.text_content||"");}}}><option value="">Choose a pinned approved version…</option>{dbEmailTemplates.filter(t=>t.category==="marketing"&&t.is_active&&t.is_locked&&t.pinned_version_id).map(t=>{const v=templateVersions.find(x=>x.id===t.pinned_version_id&&x.approval_status==="approved");return v?<option key={v.id} value={v.id}>{t.display_name} · v{v.version}</option>:null;})}</select></label>
+      {chosenMarketingVersion && <p className="biz-email-hint">Pinned version selected. Subject, HTML and plain-text content are loaded server-side from this immutable version and re-hash-verified immediately before dispatch.</p>}
       <label className="biz-field">Sending provider<select value={providerAccountId} onChange={e=>setProviderAccountId(e.target.value)}><option value="">Automatic routing (priority order)</option>{providerAccounts.filter(p=>p.is_enabled && ["sender","brevo","mailjet","mailchimp","google_smtp","custom_smtp"].includes(p.provider_key)).map(p=><option key={p.id} value={p.id}>{p.display_name} · {p.provider_key}</option>)}</select></label><p className="biz-email-hint">Manual selection uses only the chosen account. If it is unavailable or rejects the request, no alternate provider is silently substituted.</p><EmailTemplatePreview onChange={template => { setSelectedHtmlTemplate(template); setTemplateVariables({}); if (template) { setSubject(template.subject || ""); setEmailType(template.id); } }} />
       <p className="biz-email-hint">Built-in templates are preview references. HTML marketing sends are currently blocked until an approved, locked database template version is pinned and hash-verified; this protects the approved Design 02 from client-side changes.</p>
       <div className="biz-form-grid">
