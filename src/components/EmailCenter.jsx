@@ -19,6 +19,8 @@ const templates = {
 
 export default function EmailCenter({ user, profile }) {
   const [section, setSection] = useState("settings");
+  const [providerAccounts, setProviderAccounts] = useState([]);
+  const [providerLoadError, setProviderLoadError] = useState("");
   const [settings, setSettings] = useState({
     smtp_host: "smtp.gmail.com", smtp_port: 465, smtp_secure: true,
     smtp_username: user?.email || "", from_email: user?.email || "",
@@ -41,6 +43,14 @@ export default function EmailCenter({ user, profile }) {
     if (data?.length) setSettings(v => ({ ...v, ...data[0] }));
   }, []);
 
+  const loadProviders = useCallback(async () => {
+    const { data, error: e } = await supabase.from("email_provider_accounts")
+      .select("id,provider_key,account_key,display_name,sender_email,reply_to,is_enabled,priority,allowed_categories,last_health_status,last_health_check_at")
+      .order("priority", { ascending: true });
+    if (e) { setProviderLoadError(e.message); setProviderAccounts([]); return; }
+    setProviderLoadError(""); setProviderAccounts(data || []);
+  }, []);
+
   const loadLogs = useCallback(async () => {
     const { data, error: e } = await supabase.from("email_delivery_logs")
       .select("id,recipient_email,subject,email_type,status,error_message,provider_message_id,created_at,sent_at,body_text,related_invoice_id,related_agreement_id")
@@ -50,8 +60,8 @@ export default function EmailCenter({ user, profile }) {
   }, [user.id]);
 
   useEffect(() => {
-    Promise.all([loadSettings(), loadLogs()]).catch(e => setError(errorText(e)));
-  }, [loadSettings, loadLogs]);
+    Promise.all([loadSettings(), loadLogs(), loadProviders()]).catch(e => setError(errorText(e)));
+  }, [loadSettings, loadLogs, loadProviders]);
 
   const saveSettings = async () => {
     setBusy(true); setError(""); setNotice("");
@@ -142,6 +152,7 @@ export default function EmailCenter({ user, profile }) {
     </div>
     <div className="biz-email-tabs">
       <button className={section === "settings" ? "active" : ""} onClick={() => setSection("settings")}><Settings2 size={15}/> SMTP settings</button>
+      <button className={section === "providers" ? "active" : ""} onClick={() => { setSection("providers"); loadProviders().catch(e => setProviderLoadError(errorText(e))); }}><ShieldCheck size={15}/> Email providers</button>
       <button className={section === "compose" ? "active" : ""} onClick={() => setSection("compose")}><Send size={15}/> Compose email</button>
       <button className={section === "logs" ? "active" : ""} onClick={() => { setSection("logs"); loadLogs().catch(e => setError(errorText(e))); }}><History size={15}/> Delivery history</button>
     </div>
@@ -169,12 +180,20 @@ export default function EmailCenter({ user, profile }) {
       <div className="biz-panel biz-email-test"><div><h2>Connection test</h2><p>Send a test message to your signed-in email address to verify the SMTP configuration.</p></div><button className="biz-btn secondary" disabled={busy || !settings.is_enabled} onClick={() => send("test")}><Mail size={15}/> Send test email</button></div>
     </>}
 
+    {section === "providers" && <div className="biz-panel">
+      <div className="biz-panel-heading"><div><h2>Provider accounts</h2><p>Registered sending accounts and their routing metadata. Credentials are never displayed here.</p></div><button className="biz-btn secondary" onClick={() => loadProviders().catch(e => setProviderLoadError(errorText(e)))}><RefreshCw size={14}/> Refresh</button></div>
+      {providerLoadError && <div className="biz-alert error"><AlertCircle size={17}/>{providerLoadError}. Apply the reviewed provider-registry migration in a non-production environment before using this section.</div>}
+      {!providerLoadError && !providerAccounts.length && <div className="biz-empty">No provider accounts are registered yet. The registry is ready on the development schema, but provider connection testing and sending integration are not yet enabled.</div>}
+      {!!providerAccounts.length && <div className="biz-table-wrap"><table><thead><tr><th>Provider</th><th>Account</th><th>Sender</th><th>Categories</th><th>Priority</th><th>Enabled</th><th>Health</th></tr></thead><tbody>{providerAccounts.map(p => <tr key={p.id}><td><strong>{p.provider_key.replaceAll("_"," ")}</strong></td><td>{p.display_name}<small>{p.account_key}</small></td><td>{p.sender_email}</td><td>{(p.allowed_categories || []).join(", ")}</td><td>{p.priority}</td><td>{p.is_enabled ? "Enabled" : "Disabled"}</td><td>{p.last_health_status || "Unknown"}</td></tr>)}</tbody></table></div>}
+      <p className="biz-email-hint">Important: registry visibility does not mean a provider is connected or eligible to send. API/SMTP credential vaulting, provider-specific connection tests, quota reconciliation and safe routing must be completed before enabling live dispatch.</p>
+    </div>}
+
     {section === "compose" && <div className="biz-panel">
       <div className="biz-panel-heading"><div><h2>Compose & send</h2><p>Emails are sent using the SMTP account belonging to the admin currently signed in.</p></div></div>
       <EmailTemplatePreview />
-      <p className="biz-email-hint">The template studio currently previews the built-in HTML library only. It does not change the message being sent. Custom HTML authoring, secure template storage, approval/version locking and HTML delivery will be enabled in the next implementation stage.</p>
+      <p className="biz-email-hint">The visual HTML library above is preview-only at this stage. The message-template selector below controls the subject and plain-text content that will actually be sent. The approved HTML template delivery pipeline is not yet connected.</p>
       <div className="biz-form-grid">
-        <label className="biz-field">Email category<select value={emailType} onChange={e => chooseTemplate(e.target.value)}>{Object.keys(templates).map(k => <option key={k} value={k}>{k.replaceAll("_"," ").replace(/^./,c=>c.toUpperCase())}</option>)}</select></label>
+        <label className="biz-field">Message template<select value={emailType} onChange={e => chooseTemplate(e.target.value)}>{Object.keys(templates).map(k => <option key={k} value={k}>{k.replaceAll("_"," ").replace(/^./,c=>c.toUpperCase())}</option>)}</select></label>
         <label className="biz-field">Recipient email<input type="email" value={to} onChange={e => setTo(e.target.value)} placeholder="client@example.com"/></label>
         <label className="biz-field">Subject<input value={subject} onChange={e => setSubject(e.target.value)} placeholder="Email subject"/></label>
         <label className="biz-field">Message<textarea rows="10" value={message} onChange={e => setMessage(e.target.value)} placeholder="Write your email…"/></label>
