@@ -8,7 +8,7 @@ const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status
 const validEmail=(v:unknown):v is string=>typeof v==="string"&&v.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const safe=(v:unknown)=>String(v??"—").replace(/[^\x20-\x7E]/g," ");
 const date=(v:unknown)=>v?new Date(String(v).slice(0,10)+"T00:00:00").toLocaleDateString("en-US"):"—";
-const escapeTemplateValue=(v:unknown)=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const escapeTemplateValue=(v:unknown)=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#39;");
 const renderTemplate=(html:string,vars:Record<string,unknown>)=>html.replace(/{{\s*([a-zA-Z0-9_]+)\s*}}/g,(_m,key)=>escapeTemplateValue(vars[key]??""));
 const sha256=async(value:string)=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)))).map(b=>b.toString(16).padStart(2,"0")).join("");
 const renderPlainTemplate=(value:string,vars:Record<string,unknown>)=>value.replace(/{{\s*([a-zA-Z0-9_]+)\s*}}/g,(_m,key)=>String(vars[key]??""));
