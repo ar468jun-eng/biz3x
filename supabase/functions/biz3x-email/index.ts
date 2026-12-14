@@ -362,12 +362,12 @@ Deno.serve(async(req)=>{
     let subject=body.action==="test"?"Biz3X SMTP connection test":body.subject;
     let message=body.action==="test"?"Your Biz3X admin email account is configured correctly. This is a test message.":body.message;
     const emailType=body.action==="test"?"smtp_test":(typeof body.email_type==="string"?body.email_type.slice(0,60):"manual");
-    if(!validEmail(recipient))return reply({error:"Enter a valid recipient email address."},400);
-    if(typeof subject!=="string"||!subject.trim()||subject.length>180)return reply({error:"Subject is required and must be under 180 characters."},400);
-    if(typeof message!=="string"||!message.trim()||message.length>20000)return reply({error:"Plain-text alternative is required and must be under 20,000 characters."},400);
-    if(body.html_content!==undefined&&body.html_content!==null&&(typeof body.html_content!=="string"||body.html_content.length>200000))return reply({error:"HTML template is invalid or exceeds 200,000 characters."},400);
     const normalizedEmailType=emailType.toLowerCase();
     const isMarketingEmail=["marketing","newsletter","campaign","outreach","marketing-newsletter"].includes(normalizedEmailType)||normalizedEmailType.includes("marketing");
+    if(!validEmail(recipient))return reply({error:"Enter a valid recipient email address."},400);
+    if(!isMarketingEmail&&(typeof subject!=="string"||!subject.trim()||subject.length>180))return reply({error:"Subject is required and must be under 180 characters."},400);
+    if(!isMarketingEmail&&(typeof message!=="string"||!message.trim()||message.length>20000))return reply({error:"Plain-text alternative is required and must be under 20,000 characters."},400);
+    if(body.html_content!==undefined&&body.html_content!==null&&(typeof body.html_content!=="string"||body.html_content.length>200000))return reply({error:"HTML template is invalid or exceeds 200,000 characters."},400);
     let htmlContent=typeof body.html_content==="string"&&body.html_content.trim()?renderTemplate(body.html_content,body.template_variables&&typeof body.template_variables==="object"?body.template_variables:{}):null;
     let approvedTemplate:any=null;
     if(isMarketingEmail){
@@ -392,7 +392,7 @@ Deno.serve(async(req)=>{
       if(claim.status!=="claimed")return reply({error:claim.status==="reconciliation_required"?"Previous delivery may have been accepted; reconcile before retrying.":claim.status==="in_progress"?"This email is already being processed.":"This idempotency key was already used with different message content or was already sent.",status:claim.status},409);
       dispatchLease=claim.lease_token;
       const signature=typeof settings.signature==="string"&&settings.signature.trim()?"\\n\\n"+settings.signature.trim():"";
-      const textBody=String(message).trim()+signature;
+      const textBody=approvedTemplate?String(message).trim():String(message).trim()+signature;
       const html=htmlContent||`<div style="font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.6">${String(message).trim().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div><hr><small>Biz3X · Business Growth. Simplified.</small>`;
       const selectedProviderId=typeof body.provider_account_id==="string"&&body.provider_account_id?body.provider_account_id:null;
       const routed=await sendViaRegisteredProvider(admin,isMarketingEmail?"marketing":"transactional",{to:recipient,subject:subject.trim(),text:textBody,html,fromName:settings?.from_name||"Biz3X",replyTo:settings?.reply_to||settings?.from_email},key,selectedProviderId);
