@@ -242,7 +242,7 @@ Deno.serve(async(req)=>{
       const signature=typeof settings.signature==="string"&&settings.signature.trim()?"\\n\\n"+settings.signature.trim():"";
       const textBody=String(message).trim()+signature;
       const html=htmlContent||`<div style="font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.6">${String(message).trim().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div><hr><small>Biz3X · Business Growth. Simplified.</small>`;
-      const routed=await sendViaRegisteredProvider(admin,emailType==="manual"?"marketing":"transactional",{to:recipient,subject:subject.trim(),text:textBody,html,fromName:settings?.from_name||"Biz3X",replyTo:settings?.reply_to||settings?.from_email});
+      const routed=await sendViaRegisteredProvider(admin,["marketing","newsletter","campaign","outreach"].includes(emailType.toLowerCase())?"marketing":"transactional",{to:recipient,subject:subject.trim(),text:textBody,html,fromName:settings?.from_name||"Biz3X",replyTo:settings?.reply_to||settings?.from_email});
       if(!routed&&!transporter)return reply({error:"No eligible enabled provider is configured for this email category. Configure Brevo/Mailjet credentials in Supabase Vault or enable SMTP."},409);
       const info=routed?{messageId:routed.messageId}:await transporter.sendMail({from:{name:settings.from_name||"Biz3X",address:settings.from_email},to:recipient,replyTo:settings.reply_to||settings.from_email,subject:subject.trim(),text:textBody,html});
       const {data:finished,error:finishError}=await admin.rpc("finish_email_dispatch",{p_idempotency_key:key,p_lease_token:dispatchLease,p_state:"sent",p_provider_message_id:info.messageId||null});
