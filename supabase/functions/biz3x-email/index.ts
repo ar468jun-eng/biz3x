@@ -22,7 +22,7 @@ async function sendViaRegisteredProvider(admin:any, category:string, message:any
   if(error) throw new Error("Could not load enabled email providers.");
   for(const account of accounts||[]){
     if(!(account.allowed_categories||[]).includes(category)) continue;
-    const supported=["brevo","mailjet","mailchimp","google_smtp","custom_smtp"];
+    const supported=["sender","brevo","mailjet","mailchimp","google_smtp","custom_smtp"];
     if(!supported.includes(account.provider_key)){
       if(selectedAccountId) throw new Error("This provider is registered but its send adapter is not available yet. No alternate provider was used.");
       continue;
@@ -41,7 +41,7 @@ async function sendViaRegisteredProvider(admin:any, category:string, message:any
     }
     const html=message.html||`<div style="font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.6">${String(message.text||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div>`;
     let endpoint="",headers:Record<string,string>={},payload:any={},method="POST",providerId:string|null=null;
-    if(account.provider_key==="brevo"){
+    if(account.provider_key==="sender"){\n      if(category!=="transactional"){await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:reservationKey,p_state:"failed"});throw new Error("Sender transactional API is restricted to transactional messages.");}\n      endpoint="https://api.sender.net/v2/message/send";headers={"Authorization":"Bearer "+credentials.api_key,"Accept":"application/json","Content-Type":"application/json","Idempotency-Key":idempotencyKey};\n      payload={from:{email:account.sender_email,name:message.fromName||"Biz3X"},to:{email:message.to},subject:message.subject,text:message.text,html,headers:account.reply_to?{"Reply-To":account.reply_to}:{}};\n    }else if(account.provider_key==="brevo"){
       endpoint="https://api.brevo.com/v3/smtp/email";headers={"api-key":credentials.api_key,"Content-Type":"application/json","Accept":"application/json"};
       payload={sender:{name:message.fromName||"Biz3X",email:account.sender_email},to:[{email:message.to}],subject:message.subject,textContent:message.text,htmlContent:html,replyTo:{email:account.reply_to||message.replyTo||account.sender_email},...(message.cc?{cc:[{email:message.cc}]}:{})};
     }else if(account.provider_key==="mailjet"){
@@ -76,7 +76,7 @@ async function sendViaRegisteredProvider(admin:any, category:string, message:any
         throw new Error(account.provider_key+" rejected the send ("+response.status+"). No alternate provider was used.");
       }
       let result:any={};try{result=JSON.parse(responseText);}catch{}
-      if(account.provider_key==="brevo") providerId=result.messageId?String(result.messageId):null;
+      if(account.provider_key==="sender") providerId=result.id?String(result.id):result.message_id?String(result.message_id):null;\n      if(account.provider_key==="brevo") providerId=result.messageId?String(result.messageId):null;
       if(account.provider_key==="mailjet") providerId=result?.Messages?.[0]?.To?.[0]?.MessageID?String(result.Messages[0].To[0].MessageID):null;
       if(account.provider_key==="mailchimp"){
         const item=Array.isArray(result)?result[0]:null;
