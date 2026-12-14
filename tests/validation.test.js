@@ -117,3 +117,12 @@ test("EmailOctopus is excluded from email sending adapters", async () => {
   assert.ok(routing);
   assert.doesNotMatch(routing[1], /emailoctopus/);
 });
+
+test("HTML marketing dispatch fails closed until an approved locked version is pinned", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const edge = await readFile(new URL("../supabase/functions/biz3x-email/index.ts", import.meta.url), "utf8");
+  assert.match(edge, /const isMarketingEmail=\["marketing","newsletter","campaign","outreach","marketing-newsletter"\]/);
+  assert.match(edge, /if\(isMarketingEmail&&htmlContent\)return reply\(/);
+  assert.match(edge, /approved, locked database template version is pinned and hash-verified/);
+  assert.match(edge, /sendViaRegisteredProvider\(admin,isMarketingEmail\?"marketing":"transactional"/);
+});
