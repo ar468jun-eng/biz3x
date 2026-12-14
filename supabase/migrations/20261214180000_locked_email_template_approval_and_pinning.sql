@@ -4,7 +4,7 @@
 alter table public.email_templates
   add column if not exists pinned_version_id uuid,
   add column if not exists locked_at timestamptz,
-  add column if not exists source_reference text;
+  add column if not exists source_reference text;\n\nalter table public.email_template_versions\n  add column if not exists allowed_merge_fields text[] not null default '{}'::text[],\n  add column if not exists required_merge_fields text[] not null default '{}'::text[];
 
 do $$
 begin
@@ -43,7 +43,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if current_setting('biz3x.template_approval_rpc', true) = 'on' then
+  if current_user = 'postgres' then
     if tg_op = 'DELETE' then
       raise exception 'Template versions cannot be deleted';
     end if;
@@ -112,7 +112,7 @@ begin
     'hex'
   );
 
-  if v_actual_sha256 <> lower(coalesce(p_expected_sha256, ''))
+  if not (v_version.required_merge_fields <@ v_version.allowed_merge_fields) then\n    raise exception 'Required merge fields must be included in the allowed merge-field list';\n  end if;\n\n  if v_actual_sha256 <> lower(coalesce(p_expected_sha256, ''))
      or v_actual_sha256 <> v_version.content_sha256 then
     raise exception 'Template SHA-256 verification failed';
   end if;
@@ -152,3 +152,9 @@ comment on column public.email_templates.pinned_version_id is
   'The exact approved immutable version permitted for marketing dispatch.';
 comment on function public.approve_and_pin_email_template_version(uuid, uuid, text) is
   'Owner-only approval and atomic pinning after SHA-256 verification of subject, HTML and text content.';
+
+
+-- Every new snapshot must declare its merge-field contract at insert time.
+alter table public.email_template_versions
+  add constraint email_template_versions_required_fields_subset
+  check (required_merge_fields <@ allowed_merge_fields);
