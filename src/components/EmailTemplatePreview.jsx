@@ -29,7 +29,7 @@ const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({
 }[c]));
 
 function renderSample(html) {
-  return html.replace(/{{\\s*([a-zA-Z0-9_]+)\\s*}}/g, (match, key) =>
+  return html.replace(/{{\s*([a-zA-Z0-9_]+)\s*}}/g, (match, key) =>
     Object.prototype.hasOwnProperty.call(SAMPLE, key) ? escapeHtml(SAMPLE[key]) : match
   );
 }
