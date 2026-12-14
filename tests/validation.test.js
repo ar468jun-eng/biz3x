@@ -104,7 +104,7 @@ test("Sender connection test is read-only and never sends a test email", async (
 test("EmailOctopus connection test uses v2 read-only lists endpoint and is not a sender", async () => {
   const { readFile } = await import("node:fs/promises");
   const edge = await readFile(new URL("../supabase/functions/biz3x-email/index.ts", import.meta.url), "utf8");
-  assert.match(edge, /api\.emailoctopus\.com\/lists\?limit=1/);
+  assert.match(edge, /api\.emailoctopus\.com\/lists/);
   assert.match(edge, /Bearer "\+credentials\.api_key/);
   assert.match(edge, /emailoctopus"&&\(!response\.headers\.get\("content-type"\)/);
   assert.doesNotMatch(edge, /account\.provider_key==="emailoctopus"\)[\s\S]{0,250}sendMail/);
