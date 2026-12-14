@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { AlertCircle, CheckCircle2, Mail, RefreshCw, Send, Settings2, History, ShieldCheck } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import "./email-template-preview.css";
+import EmailTemplatePreview from "./EmailTemplatePreview";
 import "./email-center.css";
 
 const errorText = e => e?.message || "Something went wrong. Please try again.";
@@ -169,6 +171,8 @@ export default function EmailCenter({ user, profile }) {
 
     {section === "compose" && <div className="biz-panel">
       <div className="biz-panel-heading"><div><h2>Compose & send</h2><p>Emails are sent using the SMTP account belonging to the admin currently signed in.</p></div></div>
+      <EmailTemplatePreview />
+      <p className="biz-email-hint">The template studio currently previews the built-in HTML library only. It does not change the message being sent. Custom HTML authoring, secure template storage, approval/version locking and HTML delivery will be enabled in the next implementation stage.</p>
       <div className="biz-form-grid">
         <label className="biz-field">Email category<select value={emailType} onChange={e => chooseTemplate(e.target.value)}>{Object.keys(templates).map(k => <option key={k} value={k}>{k.replaceAll("_"," ").replace(/^./,c=>c.toUpperCase())}</option>)}</select></label>
         <label className="biz-field">Recipient email<input type="email" value={to} onChange={e => setTo(e.target.value)} placeholder="client@example.com"/></label>
