@@ -78,7 +78,8 @@ async function sendViaRegisteredProvider(admin:any, category:string, message:any
       if(selectedAccountId) throw new Error("Selected provider is not available within its operational quota ("+String(reservation.data?.status||"unknown")+"). No alternate provider was used.");
       continue;
     }
-    const unsubscribeHeaders=message.unsubscribeUrl?{"List-Unsubscribe":"<"+message.unsubscribeUrl+">","List-Unsubscribe-Post":"List-Unsubscribe=One-Click"}:{};\n    const html=message.html||`<div style="font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.6">${String(message.text||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div>`;
+    const unsubscribeHeaders=message.unsubscribeUrl?{"List-Unsubscribe":"<"+message.unsubscribeUrl+">","List-Unsubscribe-Post":"List-Unsubscribe=One-Click"}:{};
+    const html=message.html||`<div style="font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.6">${String(message.text||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div>`;
     let endpoint="",headers:Record<string,string>={},payload:any={},method="POST",providerId:string|null=null;
     if(account.provider_key==="sender"){
       if(category!=="transactional"){await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:reservationKey,p_state:"failed"});throw new Error("Sender transactional API is restricted to transactional messages.");}
