@@ -39,6 +39,7 @@ export default function EmailCenter({ user, profile }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const missingTemplateVariables = selectedHtmlTemplate ? templateKeys(selectedHtmlTemplate.html).some(key => !String(templateVariables[key] || "").trim()) : false;
 
   const loadSettings = useCallback(async () => {
     const { data, error: e } = await supabase.rpc("get_my_biz3x_email_settings");
@@ -203,7 +204,7 @@ export default function EmailCenter({ user, profile }) {
       </div>
       {selectedHtmlTemplate && <div className="biz-form-grid"><div className="biz-field" style={{gridColumn:"1 / -1"}}><strong>Personalise selected template</strong><small>Complete every field so no placeholder text is sent.</small></div>{templateKeys(selectedHtmlTemplate.html).map(key => <label className="biz-field" key={key}>{key.replaceAll("_"," ")}<input value={templateVariables[key] || ""} onChange={e => setTemplateVariables(v => ({...v,[key]:e.target.value}))} placeholder={"Enter " + key.replaceAll("_"," ")}/></label>)}</div>}
       <p className="biz-email-hint">Template variables such as {"{{client_name}}"} and {"{{invoice_number}}"} are placeholders for now; replace them with the client's actual details before sending.</p>
-      <div className="biz-modal-actions"><button className="biz-btn primary" disabled={busy || !settings.is_enabled || !to.trim() || !subject.trim() || !message.trim()} onClick={() => send("send")}><Send size={15}/>{busy ? "Sending…" : "Send email"}</button></div>
+      <div className="biz-modal-actions"><button className="biz-btn primary" disabled={busy || !settings.is_enabled || !to.trim() || !subject.trim() || !message.trim() || missingTemplateVariables} onClick={() => send("send")}><Send size={15}/>{busy ? "Sending…" : "Send email"}</button></div>
       {!settings.is_enabled && <p className="biz-empty">Configure and test your SMTP account before sending emails.</p>}
     </div>}
 
