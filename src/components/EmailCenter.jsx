@@ -36,7 +36,8 @@ export default function EmailCenter({ user, profile }) {
   const [password, setPassword] = useState("");
   const [logs, setLogs] = useState([]);
   const [to, setTo] = useState("");
-  const [emailType, setEmailType] = useState("manual");\n  const [providerAccountId, setProviderAccountId] = useState("");
+  const [emailType, setEmailType] = useState("manual");
+  const [providerAccountId, setProviderAccountId] = useState("");
   const [selectedHtmlTemplate, setSelectedHtmlTemplate] = useState(null);
   const [templateVariables, setTemplateVariables] = useState({});
   const [subject, setSubject] = useState("");
