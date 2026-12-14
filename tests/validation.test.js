@@ -38,3 +38,23 @@ test("service RFQ validation requires project requirements when the RFQ field is
   assert.match(validateEnquiry(base), /project requirements/);
   assert.equal(validateEnquiry({ ...base, projectDetails: "Build a customer portal for our team." }), "");
 });
+
+test("email provider registry migration keeps credentials out of public metadata", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const migration = await readFile(new URL("../supabase/migrations/20261214120000_email_provider_registry_and_template_versions.sql", import.meta.url), "utf8");
+  assert.match(migration, /create table if not exists public\.email_provider_accounts/i);
+  assert.match(migration, /provider_secret_id uuid/i);
+  assert.doesNotMatch(migration, /smtp_password|api_key\s+text|secret_value\s+text/i);
+  assert.match(migration, /enable row level security/i);
+  assert.match(migration, /private\.is_biz3x_staff\(\)/i);
+  assert.match(migration, /private\.is_biz3x_owner\(\)/i);
+});
+
+test("email template versions are immutable and approval-aware", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const migration = await readFile(new URL("../supabase/migrations/20261214120000_email_provider_registry_and_template_versions.sql", import.meta.url), "utf8");
+  assert.match(migration, /approval_status text not null default 'draft'/i);
+  assert.match(migration, /content_sha256 text not null/i);
+  assert.match(migration, /revoke update, delete on public\.email_template_versions from authenticated/i);
+  assert.match(migration, /unique\(template_id, version\)/i);
+});
