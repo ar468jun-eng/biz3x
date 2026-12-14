@@ -141,6 +141,7 @@ export default function EmailCenter({ user, profile }) {
       const {data:existing,error:lookupError}=await supabase.from("email_templates").select("id,current_version").eq("template_key",key).maybeSingle();
       if(lookupError) throw lookupError;
       let templateId=existing?.id,versionNumber=Number(existing?.current_version||0)+1;
+      if(existing){const prior=templateVersions.filter(v=>v.template_id===templateId).map(v=>Number(v.version||0));versionNumber=Math.max(versionNumber-1,...prior)+1;}
       if(!templateId){
         const {data:created,error:createError}=await supabase.from("email_templates").insert({template_key:key,display_name:name,category:"marketing",current_version:1,is_active:false,is_locked:false,source_reference:draftTemplate.source_reference.trim()||null}).select("id").single();
         if(createError) throw createError; templateId=created.id; versionNumber=1;
