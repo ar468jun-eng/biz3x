@@ -91,3 +91,12 @@ test("email provider connection checks use read-only MailerLite and Zoho endpoin
   assert.match(edge, /zohoHosts:Record<string,string>/);
   assert.match(edge, /Sending remains disabled until you enable the account/);
 });
+
+test("Sender connection test is read-only and never sends a test email", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const edge = await readFile(new URL("../supabase/functions/biz3x-email/index.ts", import.meta.url), "utf8");
+  assert.match(edge, /api\.sender\.net\/v2\/subscribers\?page=1&limit=1/);
+  assert.match(edge, /account\.provider_key==="sender"\?\{key:credentials\.api_key\}:undefined/);
+  assert.match(edge, /method:account\.provider_key==="mailchimp"\?"POST":"GET"/);
+  assert.doesNotMatch(edge, /Biz3X provider connection test/);
+});
