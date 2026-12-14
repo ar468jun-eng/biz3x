@@ -385,19 +385,19 @@ Deno.serve(async(req)=>{
     const {data:existing}=await admin.from("email_delivery_logs").select("id,status,provider_message_id").eq("idempotency_key",key).maybeSingle();
     if(existing?.status==="sent")return reply({ok:true,duplicate:true,message_id:existing.provider_message_id});
     const payload={recipient_email:recipient,subject:subject.trim(),body_text:String(message).trim(),email_type:emailType,status:"queued",sent_by:user.id,sender_user_id:user.id,sender_email:settings.from_email,reply_to:settings.reply_to||settings.from_email,attempt_count:1,idempotency_key:key,error_message:null};
-    let logId=existing?.id||null;
-    if(logId){await admin.from("email_delivery_logs").update(payload).eq("id",logId);}
-    else{const {data:row,error}=await admin.from("email_delivery_logs").insert(payload).select("id").single();if(error)return reply({error:"Could not create email delivery log."},500);logId=row.id;}
+    let logId:string|null=null;
     let transporter:any=null;
     let dispatchLease:string|null=null;
     try{
-      
       const fingerprint=await sha256(JSON.stringify({recipient,subject:subject.trim(),message:String(message).trim(),html:htmlContent,emailType,template_id:approvedTemplate?.templateId||null,template_version_id:approvedTemplate?.versionId||null,template_sha256:approvedTemplate?.sha256||null}));
       const {data:claim,error:claimError}=await admin.rpc("claim_email_dispatch",{p_idempotency_key:key,p_request_fingerprint:fingerprint});
       if(claimError||!claim)return reply({error:"Could not safely claim this email for dispatch. No email was sent."},503);
       if(claim.status!=="claimed")return reply({error:claim.status==="reconciliation_required"?"Previous delivery may have been accepted; reconcile before retrying.":claim.status==="in_progress"?"This email is already being processed.":"This idempotency key was already used with different message content or was already sent.",status:claim.status},409);
       dispatchLease=claim.lease_token;
-      const signature=typeof settings.signature==="string"&&settings.signature.trim()?"\\n\\n"+settings.signature.trim():"";
+      const logPayload={...payload,status:"queued"};
+      if(existing?.id){logId=existing.id;const {error:logError}=await admin.from("email_delivery_logs").update(logPayload).eq("id",logId);if(logError)throw new Error("Could not update the email delivery log.");}
+      else{const {data:row,error:logError}=await admin.from("email_delivery_logs").insert(logPayload).select("id").single();if(logError)throw new Error("Could not create email delivery log.");logId=row.id;}
+      const signature=typeof settings.signature==="string"&&settings.signature.trim()?"\n\n"+settings.signature.trim():"";
       const textBody=approvedTemplate?String(message).trim():String(message).trim()+signature;
       const html=htmlContent||`<div style="font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.6">${String(message).trim().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div><hr><small>Biz3X · Business Growth. Simplified.</small>`;
       const selectedProviderId=typeof body.provider_account_id==="string"&&body.provider_account_id?body.provider_account_id:null;
