@@ -300,7 +300,7 @@ Deno.serve(async(req)=>{
     let endpoint="",headers:Record<string,string>={};
     if(account.provider_key==="brevo"){endpoint="https://api.brevo.com/v3/account";headers={"api-key":credentials.api_key,"Accept":"application/json"};}
     else if(account.provider_key==="mailjet"){endpoint="https://api.mailjet.com/v3/REST/myprofile";headers={"Authorization":"Basic "+btoa(credentials.api_key+":"+credentials.api_secret),"Accept":"application/json"};}
-    else if(account.provider_key==="sender"){endpoint="https://api.sender.net/v2/message/send";headers={"Authorization":"Bearer "+credentials.api_key,"Accept":"application/json","Content-Type":"application/json","Idempotency-Key":"biz3x-provider-test-"+account.id};}
+    else if(account.provider_key==="sender"){endpoint="https://api.sender.net/v2/subscribers?page=1&limit=1";headers={"Authorization":"Bearer "+credentials.api_key,"Accept":"application/json","Content-Type":"application/json"};}
     else if(account.provider_key==="mailchimp"){endpoint="https://mandrillapp.com/api/1.0/users/ping";headers={"Content-Type":"application/json"};}
     else if(account.provider_key==="mailerlite"){endpoint="https://connect.mailerlite.com/api/groups?limit=1";headers={"Authorization":"Bearer "+credentials.api_token,"Accept":"application/json","Content-Type":"application/json"};}
     else if(account.provider_key==="hubspot"){endpoint="https://api.hubapi.com/crm/v3/objects/contacts?limit=1";headers={"Authorization":"Bearer "+credentials.access_token,"Accept":"application/json"};}
@@ -317,11 +317,12 @@ Deno.serve(async(req)=>{
       await admin.from("email_provider_accounts").update({last_health_status:"healthy",last_health_check_at:new Date().toISOString()}).eq("id",account.id);
       return reply({ok:true,provider:account.provider_key,status:"healthy",message:"SMTP connection verified. Sending remains disabled until you enable the account."});
     }else return reply({error:"Connection test adapter is not yet implemented for "+account.provider_key+". Account remains disabled."},501);
-    const testBody=account.provider_key==="mailchimp"?{key:credentials.api_key}:account.provider_key==="sender"?{from:{email:account.sender_email,name:"Biz3X connection test"},to:{email:user.email},subject:"Biz3X provider connection test",text:"This is a provider connection test. No action is required.",html:"<p>This is a provider connection test. No action is required.</p>"}:undefined;
-    const response=await fetch(endpoint,{method:["mailchimp","sender"].includes(account.provider_key)?"POST":"GET",headers,...(testBody?{body:JSON.stringify(testBody)}:{}),signal:AbortSignal.timeout(15000)});
+    const testBody=account.provider_key==="mailchimp"?{key:credentials.api_key}:undefined;
+    const response=await fetch(endpoint,{method:account.provider_key==="mailchimp"?"POST":"GET",headers,...(testBody?{body:JSON.stringify(testBody)}:{}),signal:AbortSignal.timeout(15000)});
     if(!response.ok){const authFailure=response.status===401||response.status===403;await admin.from("email_provider_accounts").update({last_health_status:authFailure?"failed":"degraded",last_health_check_at:new Date().toISOString(),...(authFailure?{is_enabled:false}:{})}).eq("id",account.id);return reply({error:"Provider connection test failed ("+response.status+"). Account remains disabled."},502);}
-    if(["zoho_campaigns","mailerlite"].includes(account.provider_key)){
+    if(["sender","zoho_campaigns","mailerlite"].includes(account.provider_key)){
       const bodyText=await response.clone().text();let body:any={};try{body=JSON.parse(bodyText);}catch{}
+      if(account.provider_key==="sender"&&(!response.headers.get("content-type")?.includes("application/json")||!Array.isArray(body?.data)))return reply({error:"Sender returned an unexpected response. Verify API access and permissions."},502);
       if(account.provider_key==="zoho_campaigns"&&(String(body?.status||"").toLowerCase()==="error"||body?.code&&String(body.code)!=="200"))return reply({error:"Zoho Campaigns authenticated but returned an API-level error. Verify its region and required scopes."},502);
       if(account.provider_key==="mailerlite"&&(!response.headers.get("content-type")?.includes("application/json")||body?.message&& !body?.data))return reply({error:"MailerLite returned an unexpected response. Verify API permissions."},502);
     }
