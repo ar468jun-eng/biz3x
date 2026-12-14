@@ -255,8 +255,8 @@ Deno.serve(async(req)=>{
     const credentials=body.credentials as Record<string,unknown>;
     const allowedFields:Record<string,string[]> = {
       brevo:["api_key"],mailjet:["api_key","api_secret"],
-      sender:["api_key"],emailoctopus:["api_key"],zoho_campaigns:["access_token","accounts_server"],
-      mailerlite:["api_token"],mailchimp:["api_key","server_prefix"],
+      sender:["api_key"],emailoctopus:["api_key"],zoho_campaigns:["access_token"],
+      mailerlite:["api_token"],mailchimp:["api_key"],
       hubspot:["access_token"],google_smtp:["username","password","host","port","secure"],
       custom_smtp:["username","password","host","port","secure"]
     };
