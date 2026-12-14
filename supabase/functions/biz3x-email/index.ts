@@ -346,6 +346,9 @@ Deno.serve(async(req)=>{
     if(typeof message!=="string"||!message.trim()||message.length>20000)return reply({error:"Plain-text alternative is required and must be under 20,000 characters."},400);
     if(body.html_content!==undefined&&body.html_content!==null&&(typeof body.html_content!=="string"||body.html_content.length>200000))return reply({error:"HTML template is invalid or exceeds 200,000 characters."},400);
     const htmlContent=typeof body.html_content==="string"&&body.html_content.trim()?renderTemplate(body.html_content,body.template_variables&&typeof body.template_variables==="object"?body.template_variables:{}):null;
+    const normalizedEmailType=emailType.toLowerCase();
+    const isMarketingEmail=["marketing","newsletter","campaign","outreach","marketing-newsletter"].includes(normalizedEmailType)||normalizedEmailType.includes("marketing");
+    if(isMarketingEmail&&htmlContent)return reply({error:"HTML marketing dispatch is paused until an approved, locked database template version is pinned and hash-verified. Client-supplied HTML cannot override the approved design."},409);
     const key=typeof body.idempotency_key==="string"?body.idempotency_key.slice(0,120):crypto.randomUUID();
     const {data:existing}=await admin.from("email_delivery_logs").select("id,status,provider_message_id").eq("idempotency_key",key).maybeSingle();
     if(existing?.status==="sent")return reply({ok:true,duplicate:true,message_id:existing.provider_message_id});
@@ -366,7 +369,7 @@ Deno.serve(async(req)=>{
       const textBody=String(message).trim()+signature;
       const html=htmlContent||`<div style="font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.6">${String(message).trim().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div><hr><small>Biz3X · Business Growth. Simplified.</small>`;
       const selectedProviderId=typeof body.provider_account_id==="string"&&body.provider_account_id?body.provider_account_id:null;
-      const routed=await sendViaRegisteredProvider(admin,["marketing","newsletter","campaign","outreach"].includes(emailType.toLowerCase())?"marketing":"transactional",{to:recipient,subject:subject.trim(),text:textBody,html,fromName:settings?.from_name||"Biz3X",replyTo:settings?.reply_to||settings?.from_email},key,selectedProviderId);
+      const routed=await sendViaRegisteredProvider(admin,isMarketingEmail?"marketing":"transactional",{to:recipient,subject:subject.trim(),text:textBody,html,fromName:settings?.from_name||"Biz3X",replyTo:settings?.reply_to||settings?.from_email},key,selectedProviderId);
       if(!routed&&selectedProviderId)return reply({error:"The selected provider is not eligible or does not have a supported adapter. No alternate provider was used."},409);
       if(!routed&&!transporter&&settings?.is_enabled&&settings?.smtp_secret_id&&typeof smtpPassword==="string"&&smtpPassword){transporter=nodemailer.createTransport({host:settings.smtp_host,port:Number(settings.smtp_port),secure:Boolean(settings.smtp_secure),requireTLS:!settings.smtp_secure&&Number(settings.smtp_port)===587,auth:{user:settings.smtp_username,pass:smtpPassword},connectionTimeout:15000,greetingTimeout:10000,socketTimeout:20000});await transporter.verify();}
       if(!routed&&!transporter)return reply({error:"No eligible enabled provider is configured for this email category. Configure a supported provider or enable SMTP."},409);
