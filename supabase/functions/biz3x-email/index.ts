@@ -16,62 +16,78 @@ const money=(v:unknown,c:string)=>{try{return new Intl.NumberFormat("en-US",{sty
 
 type ProviderMessage = { messageId: string | null; provider: string; accountId: string };
 async function sendViaRegisteredProvider(admin:any, category:string, message:any, idempotencyKey:string, selectedAccountId:string|null=null):Promise<ProviderMessage|null>{
-  const {data:accounts,error}=await admin.from("email_provider_accounts")
-    .select("id,provider_key,account_key,display_name,sender_email,reply_to,allowed_categories,provider_secret_id,provider_config")
-    .eq("is_enabled",true).order("priority",{ascending:true});\n  if(selectedAccountId) accountsQuery = accountsQuery.eq("id",selectedAccountId);
+  let query=admin.from("email_provider_accounts").select("id,provider_key,account_key,display_name,sender_email,reply_to,allowed_categories,provider_secret_id,provider_config").eq("is_enabled",true).order("priority",{ascending:true});
+  if(selectedAccountId) query=query.eq("id",selectedAccountId);
+  const {data:accounts,error}=await query;
   if(error) throw new Error("Could not load enabled email providers.");
   for(const account of accounts||[]){
     if(!(account.allowed_categories||[]).includes(category)) continue;
-    // Only adapters with verified, implemented send contracts are dispatchable.
-    // Other registered platforms remain visible but cannot be accidentally selected.
-    if(!["brevo","mailjet"].includes(account.provider_key)){if(selectedAccountId) throw new Error("This provider is registered but its sending adapter is not available yet. Select Auto routing or a supported provider.");continue;}
-    if(!account.provider_secret_id) continue;
+    const supported=["brevo","mailjet","mailchimp","google_smtp","custom_smtp"];
+    if(!supported.includes(account.provider_key)){
+      if(selectedAccountId) throw new Error("This provider is registered but its send adapter is not available yet. No alternate provider was used.");
+      continue;
+    }
+    if(!account.provider_secret_id) {if(selectedAccountId) throw new Error("Selected provider has no saved credential.");continue;}
     const {data:secret,error:secretError}=await admin.rpc("get_biz3x_provider_secret",{p_secret_id:account.provider_secret_id});
-    if(secretError||typeof secret!=="string"||!secret) continue;
-    let credentials:any;try{credentials=JSON.parse(secret);}catch{continue;}
-    const fromEmail=account.sender_email;
-    if(!validEmail(fromEmail)) continue;
-    const reservation=await admin.rpc("reserve_biz3x_provider_usage",{p_provider_account_id:account.id,p_idempotency_key:idempotencyKey+":"+account.id});
+    if(secretError||typeof secret!=="string"||!secret){if(selectedAccountId) throw new Error("Selected provider credential is unavailable.");continue;}
+    let credentials:any;try{credentials=JSON.parse(secret);}catch{throw new Error("Provider credential format is invalid.");}
+    if(!validEmail(account.sender_email)) throw new Error("Provider sender email is invalid.");
+    const reservationKey=idempotencyKey+":"+account.id;
+    const reservation=await admin.rpc("reserve_biz3x_provider_usage",{p_provider_account_id:account.id,p_idempotency_key:reservationKey});
     if(reservation.error) throw new Error("Provider quota reservation failed closed.");
-    if(reservation.data?.status!=="reserved") continue;
+    if(reservation.data?.status!=="reserved"){
+      if(selectedAccountId) throw new Error("Selected provider is not available within its operational quota ("+String(reservation.data?.status||"unknown")+"). No alternate provider was used.");
+      continue;
+    }
     const html=message.html||`<div style="font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.6">${String(message.text||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div>`;
-    let endpoint="",headers:Record<string,string>={},payload:any={};
+    let endpoint="",headers:Record<string,string>={},payload:any={},method="POST",providerId:string|null=null;
     if(account.provider_key==="brevo"){
-      if(!credentials.api_key){await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:idempotencyKey+":"+account.id,p_state:"failed"});continue;}
-      endpoint="https://api.brevo.com/v3/smtp/email";
-      headers={"api-key":credentials.api_key,"Content-Type":"application/json","Accept":"application/json"};
-      payload={sender:{name:message.fromName||"Biz3X",email:fromEmail},to:[{email:message.to}],subject:message.subject,textContent:message.text,htmlContent:html,replyTo:{email:account.reply_to||message.replyTo||fromEmail},...(message.cc?{cc:[{email:message.cc}]}:{})};
+      endpoint="https://api.brevo.com/v3/smtp/email";headers={"api-key":credentials.api_key,"Content-Type":"application/json","Accept":"application/json"};
+      payload={sender:{name:message.fromName||"Biz3X",email:account.sender_email},to:[{email:message.to}],subject:message.subject,textContent:message.text,htmlContent:html,replyTo:{email:account.reply_to||message.replyTo||account.sender_email},...(message.cc?{cc:[{email:message.cc}]}:{})};
+    }else if(account.provider_key==="mailjet"){
+      endpoint="https://api.mailjet.com/v3.1/send";headers={"Authorization":"Basic "+btoa(credentials.api_key+":"+credentials.api_secret),"Content-Type":"application/json"};
+      payload={Messages:[{From:{Email:account.sender_email,Name:message.fromName||"Biz3X"},To:[{Email:message.to}],Subject:message.subject,TextPart:message.text,HTMLPart:html,ReplyTo:{Email:account.reply_to||message.replyTo||account.sender_email},...(message.cc?{Cc:[{Email:message.cc}]}:{})}]};
+    }else if(account.provider_key==="mailchimp"){
+      if(category!=="transactional"){await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:reservationKey,p_state:"failed"});throw new Error("Mailchimp Transactional is restricted to transactional messages. Use a consent-based campaign workflow for marketing.");}
+      endpoint="https://mandrillapp.com/api/1.0/messages/send";headers={"Content-Type":"application/json"};
+      payload={key:credentials.api_key,message:{from_email:account.sender_email,from_name:message.fromName||"Biz3X,to:[{email:message.to,type:"to"}],subject:message.subject,text:message.text,html,headers:account.reply_to?{"Reply-To":account.reply_to}:{}}};
     }else{
-      if(!credentials.api_key||!credentials.api_secret){await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:idempotencyKey+":"+account.id,p_state:"failed"});continue;}
-      endpoint="https://api.mailjet.com/v3.1/send";
-      headers={"Authorization":"Basic "+btoa(credentials.api_key+":"+credentials.api_secret),"Content-Type":"application/json"};
-      payload={Messages:[{From:{Email:fromEmail,Name:message.fromName||"Biz3X"},To:[{Email:message.to}],Subject:message.subject,TextPart:message.text,HTMLPart:html,ReplyTo:{Email:account.reply_to||message.replyTo||fromEmail},...(message.cc?{Cc:[{Email:message.cc}]}:{})}]};
+      const transporter=nodemailer.createTransport({host:credentials.host||"smtp.gmail.com",port:Number(credentials.port||465),secure:credentials.secure===undefined?true:Boolean(credentials.secure),auth:{user:credentials.username,pass:credentials.password},connectionTimeout:15000,greetingTimeout:10000,socketTimeout:20000});
+      try{
+        await transporter.verify();
+        const info=await transporter.sendMail({from:{name:message.fromName||"Biz3X",address:account.sender_email},to:message.to,cc:message.cc||undefined,replyTo:account.reply_to||message.replyTo||account.sender_email,subject:message.subject,text:message.text,html});
+        providerId=info.messageId||null;
+      }catch(error){
+        const detail=error instanceof Error?error.message.slice(0,300):"SMTP delivery failed";
+        await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:reservationKey,p_state:"uncertain"});
+        await admin.from("email_provider_accounts").update({last_health_status:"degraded",last_health_check_at:new Date().toISOString()}).eq("id",account.id);
+        throw new Error("SMTP delivery outcome uncertain or failed: "+detail);
+      }finally{try{transporter.close();}catch{}}
     }
-    let response:Response;
-    try {
-      response=await fetch(endpoint,{method:"POST",headers,body:JSON.stringify(payload),signal:AbortSignal.timeout(20000)});
-    } catch(error) {
-      await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:idempotencyKey+":"+account.id,p_state:"uncertain"});
-      throw new Error("Provider outcome is uncertain; do not retry or switch providers until reconciled.");
+    let response:Response|null=null;
+    if(endpoint){
+      try{response=await fetch(endpoint,{method,headers,body:JSON.stringify(payload),signal:AbortSignal.timeout(20000)});}
+      catch{await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:reservationKey,p_state:"uncertain"});throw new Error("Provider outcome is uncertain; do not retry or switch providers until reconciled.");}
+      const responseText=await response.text();
+      if(!response.ok){
+        const authFailure=response.status===401||response.status===403;
+        await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:reservationKey,p_state:"failed"});
+        await admin.from("email_provider_accounts").update({last_health_status:authFailure?"failed":"degraded",last_health_check_at:new Date().toISOString(),...(authFailure?{is_enabled:false}:{})}).eq("id",account.id);
+        throw new Error(account.provider_key+" rejected the send ("+response.status+"). No alternate provider was used.");
+      }
+      let result:any={};try{result=JSON.parse(responseText);}catch{}
+      if(account.provider_key==="brevo") providerId=result.messageId?String(result.messageId):null;
+      if(account.provider_key==="mailjet") providerId=result?.Messages?.[0]?.To?.[0]?.MessageID?String(result.Messages[0].To[0].MessageID):null;
+      if(account.provider_key==="mailchimp"){
+        const item=Array.isArray(result)?result[0]:null;
+        if(item?.status==="rejected"||item?.status==="invalid") {await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:reservationKey,p_state:"failed"});throw new Error("Mailchimp Transactional rejected the recipient: "+String(item.reject_reason||item.status));}
+        providerId=item?String(item._id||""):null;
+      }
     }
-    const responseText=await response.text();
-    if(!response.ok){
-      const authFailure=response.status===401||response.status===403;
-      await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:idempotencyKey+":"+account.id,p_state:"failed"});
-      await admin.from("email_provider_accounts").update({
-        last_health_status:authFailure?"failed":response.status===429?"degraded":"degraded",
-        last_health_check_at:new Date().toISOString(),
-        ...(authFailure?{is_enabled:false}:{})
-      }).eq("id",account.id);
-      // Never rotate after rate limiting, restriction, or a rejected send.
-      throw new Error(account.provider_key+" rejected the send ("+response.status+"). Account status updated; review provider response in its dashboard.");
-    }
-    let result:any={};try{result=JSON.parse(responseText);}catch{}
-    const id=account.provider_key==="brevo"?result.messageId:result?.Messages?.[0]?.To?.[0]?.MessageID;
-    const {error:usageError}=await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:idempotencyKey+":"+account.id,p_state:"sent"});
+    const {error:usageError}=await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:reservationKey,p_state:"sent"});
     if(usageError) throw new Error("Provider accepted the message but quota reconciliation failed. Do not resend.");
     await admin.from("email_provider_accounts").update({last_health_status:"healthy",last_health_check_at:new Date().toISOString()}).eq("id",account.id);
-    return {messageId:id?String(id):null,provider:account.provider_key,accountId:account.id};
+    return {messageId:providerId,provider:account.provider_key,accountId:account.id};
   }
   return null;
 }
