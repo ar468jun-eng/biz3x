@@ -6,6 +6,7 @@ import EmailTemplatePreview from "./EmailTemplatePreview";
 import "./email-center.css";
 
 const errorText = e => e?.message || "Something went wrong. Please try again.";
+const templateKeys = html => Array.from(new Set((String(html || "").match(/{{[^}]+}}/g) || []).map(token => token.replace(/[{}]/g, "").trim())));
 const templates = {
   manual: ["", ""],
   welcome: ["Welcome to Biz3X", "Hello {{client_name}},\n\nWelcome to Biz3X. We're glad to have you with us.\n\nIf you need assistance, simply reply to this email."],
@@ -32,6 +33,7 @@ export default function EmailCenter({ user, profile }) {
   const [to, setTo] = useState("");
   const [emailType, setEmailType] = useState("manual");
   const [selectedHtmlTemplate, setSelectedHtmlTemplate] = useState(null);
+  const [templateVariables, setTemplateVariables] = useState({});
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -128,7 +130,7 @@ export default function EmailCenter({ user, profile }) {
         idempotency_key: crypto.randomUUID()
       } : action === "test" ? { action: "test" } : {
         action: "send", to: to.trim(), subject: subject.trim(), message,
-        email_type: emailType, html_template_id: selectedHtmlTemplate?.id || null, html_content: selectedHtmlTemplate?.html || null, idempotency_key: crypto.randomUUID()
+        email_type: emailType, html_template_id: selectedHtmlTemplate?.id || null, html_content: selectedHtmlTemplate?.html || null, template_variables: templateVariables, idempotency_key: crypto.randomUUID()
       };
       const { data, error: invokeError } = await supabase.functions.invoke("biz3x-email", { body: payload });
       if (invokeError) throw invokeError;
@@ -191,13 +193,13 @@ export default function EmailCenter({ user, profile }) {
 
     {section === "compose" && <div className="biz-panel">
       <div className="biz-panel-heading"><div><h2>Compose & send</h2><p>Emails are sent using the SMTP account belonging to the admin currently signed in.</p></div></div>
-      <EmailTemplatePreview onChange={template => { setSelectedHtmlTemplate(template); if (template) { setSubject(template.subject || ""); setEmailType(template.id); } }} />
-      <p className="biz-email-hint">The visual HTML library above is preview-only at this stage. The message-template selector below controls the subject and plain-text content that will actually be sent. The approved HTML template delivery pipeline is not yet connected.</p>
+      <EmailTemplatePreview onChange={template => { setSelectedHtmlTemplate(template); setTemplateVariables({}); if (template) { setSubject(template.subject || ""); setEmailType(template.id); } }} />
+      <p className="biz-email-hint">Selecting a built-in HTML template sets the outgoing subject and design. Complete its personalisation fields before sending. Database-approved, version-locked Design 02 integration remains in progress.</p>
       <div className="biz-form-grid">
         <label className="biz-field">Message template<select value={emailType} onChange={e => chooseTemplate(e.target.value)}>{Object.keys(templates).map(k => <option key={k} value={k}>{k.replaceAll("_"," ").replace(/^./,c=>c.toUpperCase())}</option>)}</select></label>
         <label className="biz-field">Recipient email<input type="email" value={to} onChange={e => setTo(e.target.value)} placeholder="client@example.com"/></label>
         <label className="biz-field">Subject<input value={subject} onChange={e => setSubject(e.target.value)} placeholder="Email subject"/></label>
-        <label className="biz-field">Message<textarea rows="10" value={message} onChange={e => setMessage(e.target.value)} placeholder="Write your email…"/></label>
+        <label className="biz-field">Plain-text alternative<textarea rows="10" value={message} onChange={e => setMessage(e.target.value)} placeholder="Write the accessible plain-text alternative…"/></label>
       </div>
       <p className="biz-email-hint">Template variables such as {"{{client_name}}"} and {"{{invoice_number}}"} are placeholders for now; replace them with the client's actual details before sending.</p>
       <div className="biz-modal-actions"><button className="biz-btn primary" disabled={busy || !settings.is_enabled || !to.trim() || !subject.trim() || !message.trim()} onClick={() => send("send")}><Send size={15}/>{busy ? "Sending…" : "Send email"}</button></div>
