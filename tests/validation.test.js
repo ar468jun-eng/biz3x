@@ -141,3 +141,21 @@ test("Design 02 restaurant master source preserves the emailed artwork and requi
   assert.match(html, /unsubscribe/);
   assert.match(html, /\[Add one genuine, verified observation about this restaurant or its online presence\.\]/);
 });
+
+
+test("template approval and pinning is owner-only, hash-verified and immutable", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const migration = await readFile(new URL("../supabase/migrations/20261214180000_locked_email_template_approval_and_pinning.sql", import.meta.url), "utf8");
+  assert.match(migration, /pinned_version_id uuid/i);
+  assert.match(migration, /approval_status = 'draft'/i);
+  assert.match(migration, /p.role = 'owner'/i);
+  assert.match(migration, /extensions\.digest\([\s\S]*'sha256'/i);
+  assert.match(migration, /v_actual_sha256 <> v_version\.content_sha256/i);
+  assert.match(migration, /approval_status = 'approved'/i);
+  assert.match(migration, /approved_by = auth\.uid\(\)/i);
+  assert.match(migration, /is_locked = true/i);
+  assert.match(migration, /pinned_version_id = p_version_id/i);
+  assert.match(migration, /Template versions are immutable/i);
+  assert.match(migration, /Template lock and pin state can only be changed through the owner approval workflow/i);
+  assert.match(migration, /grant execute on function public\.approve_and_pin_email_template_version[\s\S]*to authenticated/i);
+});
