@@ -302,6 +302,14 @@ Deno.serve(async(req)=>{
     else if(account.provider_key==="mailjet"){endpoint="https://api.mailjet.com/v3/REST/myprofile";headers={"Authorization":"Basic "+btoa(credentials.api_key+":"+credentials.api_secret),"Accept":"application/json"};}
     else if(account.provider_key==="sender"){endpoint="https://api.sender.net/v2/message/send";headers={"Authorization":"Bearer "+credentials.api_key,"Accept":"application/json","Content-Type":"application/json","Idempotency-Key":"biz3x-provider-test-"+account.id};}
     else if(account.provider_key==="mailchimp"){endpoint="https://mandrillapp.com/api/1.0/users/ping";headers={"Content-Type":"application/json"};}
+    else if(account.provider_key==="mailerlite"){endpoint="https://connect.mailerlite.com/api/groups?limit=1";headers={"Authorization":"Bearer "+credentials.api_token,"Accept":"application/json","Content-Type":"application/json"};}
+    else if(account.provider_key==="zoho_campaigns"){
+      const region=String((account.provider_config||{}).region||"com").toLowerCase();
+      const zohoHosts:Record<string,string>={com:"https://campaigns.zoho.com/api/v1.1",eu:"https://campaigns.zoho.eu/api/v1.1",in:"https://campaigns.zoho.in/api/v1.1",com_au:"https://campaigns.zoho.com.au/api/v1.1",jp:"https://campaigns.zoho.jp/api/v1.1"};
+      const base=zohoHosts[region];
+      if(!base)return reply({error:"Unsupported Zoho data-centre region. Configure a supported region (com, eu, in, com_au or jp)."},400);
+      endpoint=base+"/getmailinglists?resfmt=JSON&fromindex=1&range=1";headers={"Authorization":"Zoho-oauthtoken "+credentials.access_token,"Accept":"application/json"};
+    }
     else if(["google_smtp","custom_smtp"].includes(account.provider_key)){
       const transporter=nodemailer.createTransport({host:credentials.host,port:Number(credentials.port),secure:Boolean(credentials.secure),auth:{user:credentials.username,pass:credentials.password},connectionTimeout:12000,greetingTimeout:10000,socketTimeout:15000});
       try{await transporter.verify();}catch(error){const detail=error instanceof Error?error.message.slice(0,300):"SMTP verification failed";await admin.from("email_provider_accounts").update({last_health_status:"failed",last_health_check_at:new Date().toISOString(),is_enabled:false}).eq("id",account.id);return reply({error:detail},502);}finally{transporter.close();}
@@ -311,6 +319,11 @@ Deno.serve(async(req)=>{
     const testBody=account.provider_key==="mailchimp"?{key:credentials.api_key}:account.provider_key==="sender"?{from:{email:account.sender_email,name:"Biz3X connection test"},to:{email:user.email},subject:"Biz3X provider connection test",text:"This is a provider connection test. No action is required.",html:"<p>This is a provider connection test. No action is required.</p>"}:undefined;
     const response=await fetch(endpoint,{method:["mailchimp","sender"].includes(account.provider_key)?"POST":"GET",headers,...(testBody?{body:JSON.stringify(testBody)}:{}),signal:AbortSignal.timeout(15000)});
     if(!response.ok){const authFailure=response.status===401||response.status===403;await admin.from("email_provider_accounts").update({last_health_status:authFailure?"failed":"degraded",last_health_check_at:new Date().toISOString(),...(authFailure?{is_enabled:false}:{})}).eq("id",account.id);return reply({error:"Provider connection test failed ("+response.status+"). Account remains disabled."},502);}
+    if(["zoho_campaigns","mailerlite"].includes(account.provider_key)){
+      const bodyText=await response.clone().text();let body:any={};try{body=JSON.parse(bodyText);}catch{}
+      if(account.provider_key==="zoho_campaigns"&&(String(body?.status||"").toLowerCase()==="error"||body?.code&&String(body.code)!=="200"))return reply({error:"Zoho Campaigns authenticated but returned an API-level error. Verify its region and required scopes."},502);
+      if(account.provider_key==="mailerlite"&&(!response.headers.get("content-type")?.includes("application/json")||body?.message&& !body?.data))return reply({error:"MailerLite returned an unexpected response. Verify API permissions."},502);
+    }
     await admin.from("email_provider_accounts").update({last_health_status:"healthy",last_health_check_at:new Date().toISOString()}).eq("id",account.id);
     return reply({ok:true,provider:account.provider_key,status:"healthy",message:"Provider API authentication verified. Sending remains disabled until you enable the account."});
   }
