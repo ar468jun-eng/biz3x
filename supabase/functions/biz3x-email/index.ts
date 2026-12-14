@@ -10,6 +10,18 @@ const safe=(v:unknown)=>String(v??"—").replace(/[^\x20-\x7E]/g," ");
 const date=(v:unknown)=>v?new Date(String(v).slice(0,10)+"T00:00:00").toLocaleDateString("en-US"):"—";
 const escapeTemplateValue=(v:unknown)=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#39;");
 const renderTemplate=(html:string,vars:Record<string,unknown>)=>html.replace(/{{\s*([a-zA-Z0-9_]+)\s*}}/g,(_m,key)=>escapeTemplateValue(vars[key]??""));
+const unsubscribeEndpoint=(token:string)=>"https://litmgicgzhcuoebuljdp.supabase.co/functions/v1/biz3x-unsubscribe?token="+encodeURIComponent(token);
+async function createMarketingUnsubscribe(admin:any,email:string){
+  const normalized=email.trim().toLowerCase();
+  const {data:blocked,error:blockedError}=await admin.from("email_suppressions").select("email").eq("email",normalized).maybeSingle();
+  if(blockedError) throw new Error("Could not verify the marketing suppression list. Dispatch is blocked.");
+  if(blocked) throw new Error("Recipient has opted out of marketing. Dispatch is blocked.");
+  const token=Array.from(crypto.getRandomValues(new Uint8Array(32))).map(b=>b.toString(16).padStart(2,"0")).join("");
+  const tokenHash=await sha256(token);
+  const {error}=await admin.from("email_unsubscribe_tokens").insert({token_hash:tokenHash,email:normalized});
+  if(error) throw new Error("Could not create a secure unsubscribe token. Dispatch is blocked.");
+  return unsubscribeEndpoint(token);
+}
 const sha256=async(value:string)=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)))).map(b=>b.toString(16).padStart(2,"0")).join("");
 const renderPlainTemplate=(value:string,vars:Record<string,unknown>)=>value.replace(/{{\s*([a-zA-Z0-9_]+)\s*}}/g,(_m,key)=>String(vars[key]??""));
 async function loadPinnedMarketingTemplate(admin:any,templateId:unknown,versionId:unknown,variables:unknown){
@@ -66,7 +78,7 @@ async function sendViaRegisteredProvider(admin:any, category:string, message:any
       if(selectedAccountId) throw new Error("Selected provider is not available within its operational quota ("+String(reservation.data?.status||"unknown")+"). No alternate provider was used.");
       continue;
     }
-    const html=message.html||`<div style="font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.6">${String(message.text||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div>`;
+    const unsubscribeHeaders=message.unsubscribeUrl?{"List-Unsubscribe":"<"+message.unsubscribeUrl+">","List-Unsubscribe-Post":"List-Unsubscribe=One-Click"}:{};\n    const html=message.html||`<div style="font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.6">${String(message.text||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div>`;
     let endpoint="",headers:Record<string,string>={},payload:any={},method="POST",providerId:string|null=null;
     if(account.provider_key==="sender"){
       if(category!=="transactional"){await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:reservationKey,p_state:"failed"});throw new Error("Sender transactional API is restricted to transactional messages.");}
@@ -74,10 +86,10 @@ async function sendViaRegisteredProvider(admin:any, category:string, message:any
       payload={from:{email:account.sender_email,name:message.fromName||"Biz3X"},to:{email:message.to},subject:message.subject,text:message.text,html,headers:account.reply_to?{"Reply-To":account.reply_to}:{}};
     }else if(account.provider_key==="brevo"){
       endpoint="https://api.brevo.com/v3/smtp/email";headers={"api-key":credentials.api_key,"Content-Type":"application/json","Accept":"application/json"};
-      payload={sender:{name:message.fromName||"Biz3X",email:account.sender_email},to:[{email:message.to}],subject:message.subject,textContent:message.text,htmlContent:html,replyTo:{email:account.reply_to||message.replyTo||account.sender_email},...(message.cc?{cc:[{email:message.cc}]}:{})};
+      payload={sender:{name:message.fromName||"Biz3X",email:account.sender_email},to:[{email:message.to}],subject:message.subject,textContent:message.text,htmlContent:html,replyTo:{email:account.reply_to||message.replyTo||account.sender_email},...(Object.keys(unsubscribeHeaders).length?{headers:unsubscribeHeaders}:{}),...(message.cc?{cc:[{email:message.cc}]}:{})};
     }else if(account.provider_key==="mailjet"){
       endpoint="https://api.mailjet.com/v3.1/send";headers={"Authorization":"Basic "+btoa(credentials.api_key+":"+credentials.api_secret),"Content-Type":"application/json"};
-      payload={Messages:[{From:{Email:account.sender_email,Name:message.fromName||"Biz3X"},To:[{Email:message.to}],Subject:message.subject,TextPart:message.text,HTMLPart:html,ReplyTo:{Email:account.reply_to||message.replyTo||account.sender_email},...(message.cc?{Cc:[{Email:message.cc}]}:{})}]};
+      payload={Messages:[{From:{Email:account.sender_email,Name:message.fromName||"Biz3X"},To:[{Email:message.to}],Subject:message.subject,TextPart:message.text,HTMLPart:html,ReplyTo:{Email:account.reply_to||message.replyTo||account.sender_email},...(Object.keys(unsubscribeHeaders).length?{Headers:unsubscribeHeaders}:{}),...(message.cc?{Cc:[{Email:message.cc}]}:{})}]};
     }else if(account.provider_key==="mailchimp"){
       if(category!=="transactional"){await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:reservationKey,p_state:"failed"});throw new Error("Mailchimp Transactional is restricted to transactional messages. Use a consent-based campaign workflow for marketing.");}
       endpoint="https://mandrillapp.com/api/1.0/messages/send";headers={"Content-Type":"application/json"};
@@ -86,7 +98,7 @@ async function sendViaRegisteredProvider(admin:any, category:string, message:any
       const transporter=nodemailer.createTransport({host:credentials.host||"smtp.gmail.com",port:Number(credentials.port||465),secure:credentials.secure===undefined?true:Boolean(credentials.secure),auth:{user:credentials.username,pass:credentials.password},connectionTimeout:15000,greetingTimeout:10000,socketTimeout:20000});
       try{
         await transporter.verify();
-        const info=await transporter.sendMail({from:{name:message.fromName||"Biz3X",address:account.sender_email},to:message.to,cc:message.cc||undefined,replyTo:account.reply_to||message.replyTo||account.sender_email,subject:message.subject,text:message.text,html});
+        const info=await transporter.sendMail({from:{name:message.fromName||"Biz3X",address:account.sender_email},to:message.to,cc:message.cc||undefined,replyTo:account.reply_to||message.replyTo||account.sender_email,subject:message.subject,text:message.text,html,headers:unsubscribeHeaders});
         providerId=info.messageId||null;
       }catch(error){
         const detail=error instanceof Error?error.message.slice(0,300):"SMTP delivery failed";
@@ -381,6 +393,16 @@ Deno.serve(async(req)=>{
       try{approvedTemplate=await loadPinnedMarketingTemplate(admin,body.template_id,body.template_version_id,body.template_variables);subject=approvedTemplate.subject;message=approvedTemplate.text;htmlContent=approvedTemplate.html;if(!message.trim())return reply({error:"The approved template must include a plain-text alternative."},409);}
       catch(error){return reply({error:error instanceof Error?error.message:"Approved template validation failed."},409);}
     }
+    let unsubscribeUrl:string|null=null;
+    if(isMarketingEmail){
+      try{unsubscribeUrl=await createMarketingUnsubscribe(admin,recipient);}
+      catch(error){return reply({error:error instanceof Error?error.message:"Marketing suppression check failed."},409);}
+      const optoutHtml=`<div style="margin-top:24px;padding-top:12px;border-top:1px solid #d8ded2;font:12px Arial,sans-serif;color:#555">To stop receiving marketing emails from Biz3X, <a href="${unsubscribeUrl}">unsubscribe here</a>.</div>`;
+      const optoutText="\n\nTo stop receiving marketing emails from Biz3X, unsubscribe here: "+unsubscribeUrl;
+      htmlContent=(htmlContent||"")+optoutHtml;
+      message=String(message||"")+optoutText;
+      if(approvedTemplate){approvedTemplate.html=htmlContent;approvedTemplate.text=message;}
+    }
     const key=typeof body.idempotency_key==="string"?body.idempotency_key.slice(0,120):crypto.randomUUID();
     const {data:existing}=await admin.from("email_delivery_logs").select("id,status,provider_message_id").eq("idempotency_key",key).maybeSingle();
     if(existing?.status==="sent")return reply({ok:true,duplicate:true,message_id:existing.provider_message_id});
@@ -401,7 +423,7 @@ Deno.serve(async(req)=>{
       const textBody=approvedTemplate?String(message).trim():String(message).trim()+signature;
       const html=htmlContent||`<div style="font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.6">${String(message).trim().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div><hr><small>Biz3X · Business Growth. Simplified.</small>`;
       const selectedProviderId=typeof body.provider_account_id==="string"&&body.provider_account_id?body.provider_account_id:null;
-      const routed=await sendViaRegisteredProvider(admin,isMarketingEmail?"marketing":"transactional",{to:recipient,subject:subject.trim(),text:textBody,html,fromName:settings?.from_name||"Biz3X",replyTo:settings?.reply_to||settings?.from_email},key,selectedProviderId);
+      const routed=await sendViaRegisteredProvider(admin,isMarketingEmail?"marketing":"transactional",{to:recipient,subject:subject.trim(),text:textBody,html,fromName:settings?.from_name||"Biz3X",replyTo:settings?.reply_to||settings?.from_email,unsubscribeUrl},key,selectedProviderId);
       if(!routed&&selectedProviderId)return reply({error:"The selected provider is not eligible or does not have a supported adapter. No alternate provider was used."},409);
       if(!routed&&!transporter&&settings?.is_enabled&&settings?.smtp_secret_id&&typeof smtpPassword==="string"&&smtpPassword){transporter=nodemailer.createTransport({host:settings.smtp_host,port:Number(settings.smtp_port),secure:Boolean(settings.smtp_secure),requireTLS:!settings.smtp_secure&&Number(settings.smtp_port)===587,auth:{user:settings.smtp_username,pass:smtpPassword},connectionTimeout:15000,greetingTimeout:10000,socketTimeout:20000});await transporter.verify();}
       if(!routed&&!transporter)return reply({error:"No eligible enabled provider is configured for this email category. Configure a supported provider or enable SMTP."},409);
