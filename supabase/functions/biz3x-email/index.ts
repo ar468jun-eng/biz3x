@@ -8,8 +8,121 @@ const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status
 const validEmail=(v:unknown):v is string=>typeof v==="string"&&v.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const safe=(v:unknown)=>String(v??"—").replace(/[^\x20-\x7E]/g," ");
 const date=(v:unknown)=>v?new Date(String(v).slice(0,10)+"T00:00:00").toLocaleDateString("en-US"):"—";
+const escapeTemplateValue=(v:unknown)=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#39;");
+const renderTemplate=(html:string,vars:Record<string,unknown>)=>html.replace(/{{\s*([a-zA-Z0-9_]+)\s*}}/g,(_m,key)=>escapeTemplateValue(vars[key]??""));
+const sha256=async(value:string)=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)))).map(b=>b.toString(16).padStart(2,"0")).join("");
+const renderPlainTemplate=(value:string,vars:Record<string,unknown>)=>value.replace(/{{\s*([a-zA-Z0-9_]+)\s*}}/g,(_m,key)=>String(vars[key]??""));
+async function loadPinnedMarketingTemplate(admin:any,templateId:unknown,versionId:unknown,variables:unknown){
+  if(typeof templateId!=="string"||typeof versionId!=="string") throw new Error("Select an approved, pinned marketing template version.");
+  const {data:template,error:templateError}=await admin.from("email_templates").select("id,category,is_active,is_locked,pinned_version_id").eq("id",templateId).maybeSingle();
+  if(templateError||!template) throw new Error("Marketing template was not found.");
+  if(template.category!=="marketing"||!template.is_active||!template.is_locked||template.pinned_version_id!==versionId) throw new Error("The selected template version is not the active, locked, pinned marketing version.");
+  const {data:version,error:versionError}=await admin.from("email_template_versions").select("id,template_id,version,subject,html_content,text_content,content_sha256,approval_status,approved_at,allowed_merge_fields,required_merge_fields").eq("id",versionId).eq("template_id",templateId).maybeSingle();
+  if(versionError||!version||version.approval_status!=="approved"||!version.approved_at) throw new Error("The selected template version is not approved.");
+  const actual=await sha256(version.subject+"\n"+version.html_content+"\n"+(version.text_content||""));
+  if(actual!==String(version.content_sha256||"").toLowerCase()) throw new Error("Approved template integrity check failed. Dispatch is blocked.");
+  const vars=variables&&typeof variables==="object"&&!Array.isArray(variables)?variables as Record<string,unknown>:{};
+  const allowed=Array.isArray(version.allowed_merge_fields)?version.allowed_merge_fields:[];
+  const required=Array.isArray(version.required_merge_fields)?version.required_merge_fields:[];
+  if(Object.keys(vars).some(key=>!allowed.includes(key))) throw new Error("The request contains an unapproved template merge field.");
+  for(const [key,value] of Object.entries(vars)){
+    if(/(?:url|uri|href|website|link)$/i.test(key)){
+      let parsed:URL;try{parsed=new URL(String(value));}catch{throw new Error("Template URL field "+key+" is invalid.");}
+      if(!["https:","http:"].includes(parsed.protocol)) throw new Error("Template URL field "+key+" must use HTTP or HTTPS.");
+    }
+  }
+  const missing=required.filter((key:string)=>!String(vars[key]??"").trim());
+  if(missing.length) throw new Error("Required template fields are missing: "+missing.join(", "));
+  const html=renderTemplate(version.html_content,vars),text=renderPlainTemplate(String(version.text_content||""),vars);
+  if(/{{\s*[a-zA-Z0-9_]+\s*}}/.test(html)||/{{\s*[a-zA-Z0-9_]+\s*}}/.test(text)) throw new Error("The approved template contains unresolved merge fields.");
+  if(/\[(?:Restaurant Name|Add one genuine, verified observation[^\]]*)\]/i.test(html)) throw new Error("The Design 02 source contains unfinished personalisation placeholders. Create and approve a completed candidate version first.");
+  return {subject:version.subject,html,text,templateId:template.id,versionId:version.id,version:version.version,sha256:actual};
+}
 const money=(v:unknown,c:string)=>{try{return new Intl.NumberFormat("en-US",{style:"currency",currency:c||"USD"}).format(Number(v||0));}catch{return (c||"USD")+" "+Number(v||0).toFixed(2);}};
 
+
+type ProviderMessage = { messageId: string | null; provider: string; accountId: string };
+async function sendViaRegisteredProvider(admin:any, category:string, message:any, idempotencyKey:string, selectedAccountId:string|null=null):Promise<ProviderMessage|null>{
+  let query=admin.from("email_provider_accounts").select("id,provider_key,account_key,display_name,sender_email,reply_to,allowed_categories,provider_secret_id,provider_config").eq("is_enabled",true).order("priority",{ascending:true});
+  if(selectedAccountId) query=query.eq("id",selectedAccountId);
+  const {data:accounts,error}=await query;
+  if(error) throw new Error("Could not load enabled email providers.");
+  for(const account of accounts||[]){
+    if(!(account.allowed_categories||[]).includes(category)) continue;
+    const supported=["sender","brevo","mailjet","mailchimp","google_smtp","custom_smtp"];
+    if(!supported.includes(account.provider_key)){
+      if(selectedAccountId) throw new Error("This provider is registered but its send adapter is not available yet. No alternate provider was used.");
+      continue;
+    }
+    if(!account.provider_secret_id) {if(selectedAccountId) throw new Error("Selected provider has no saved credential.");continue;}
+    const {data:secret,error:secretError}=await admin.rpc("get_biz3x_provider_secret",{p_secret_id:account.provider_secret_id});
+    if(secretError||typeof secret!=="string"||!secret){if(selectedAccountId) throw new Error("Selected provider credential is unavailable.");continue;}
+    let credentials:any;try{credentials=JSON.parse(secret);}catch{throw new Error("Provider credential format is invalid.");}
+    if(!validEmail(account.sender_email)) throw new Error("Provider sender email is invalid.");
+    const reservationKey=idempotencyKey+":"+account.id;
+    const reservation=await admin.rpc("reserve_biz3x_provider_usage",{p_provider_account_id:account.id,p_idempotency_key:reservationKey});
+    if(reservation.error) throw new Error("Provider quota reservation failed closed.");
+    if(reservation.data?.status!=="reserved"){
+      if(selectedAccountId) throw new Error("Selected provider is not available within its operational quota ("+String(reservation.data?.status||"unknown")+"). No alternate provider was used.");
+      continue;
+    }
+    const html=message.html||`<div style="font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.6">${String(message.text||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div>`;
+    let endpoint="",headers:Record<string,string>={},payload:any={},method="POST",providerId:string|null=null;
+    if(account.provider_key==="sender"){
+      if(category!=="transactional"){await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:reservationKey,p_state:"failed"});throw new Error("Sender transactional API is restricted to transactional messages.");}
+      endpoint="https://api.sender.net/v2/message/send";headers={"Authorization":"Bearer "+credentials.api_key,"Accept":"application/json","Content-Type":"application/json","Idempotency-Key":idempotencyKey};
+      payload={from:{email:account.sender_email,name:message.fromName||"Biz3X"},to:{email:message.to},subject:message.subject,text:message.text,html,headers:account.reply_to?{"Reply-To":account.reply_to}:{}};
+    }else if(account.provider_key==="brevo"){
+      endpoint="https://api.brevo.com/v3/smtp/email";headers={"api-key":credentials.api_key,"Content-Type":"application/json","Accept":"application/json"};
+      payload={sender:{name:message.fromName||"Biz3X",email:account.sender_email},to:[{email:message.to}],subject:message.subject,textContent:message.text,htmlContent:html,replyTo:{email:account.reply_to||message.replyTo||account.sender_email},...(message.cc?{cc:[{email:message.cc}]}:{})};
+    }else if(account.provider_key==="mailjet"){
+      endpoint="https://api.mailjet.com/v3.1/send";headers={"Authorization":"Basic "+btoa(credentials.api_key+":"+credentials.api_secret),"Content-Type":"application/json"};
+      payload={Messages:[{From:{Email:account.sender_email,Name:message.fromName||"Biz3X"},To:[{Email:message.to}],Subject:message.subject,TextPart:message.text,HTMLPart:html,ReplyTo:{Email:account.reply_to||message.replyTo||account.sender_email},...(message.cc?{Cc:[{Email:message.cc}]}:{})}]};
+    }else if(account.provider_key==="mailchimp"){
+      if(category!=="transactional"){await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:reservationKey,p_state:"failed"});throw new Error("Mailchimp Transactional is restricted to transactional messages. Use a consent-based campaign workflow for marketing.");}
+      endpoint="https://mandrillapp.com/api/1.0/messages/send";headers={"Content-Type":"application/json"};
+      payload={key:credentials.api_key,message:{from_email:account.sender_email,from_name:message.fromName||"Biz3X",to:[{email:message.to,type:"to"}],subject:message.subject,text:message.text,html,headers:account.reply_to?{"Reply-To":account.reply_to}:{}}};
+    }else{
+      const transporter=nodemailer.createTransport({host:credentials.host||"smtp.gmail.com",port:Number(credentials.port||465),secure:credentials.secure===undefined?true:Boolean(credentials.secure),auth:{user:credentials.username,pass:credentials.password},connectionTimeout:15000,greetingTimeout:10000,socketTimeout:20000});
+      try{
+        await transporter.verify();
+        const info=await transporter.sendMail({from:{name:message.fromName||"Biz3X",address:account.sender_email},to:message.to,cc:message.cc||undefined,replyTo:account.reply_to||message.replyTo||account.sender_email,subject:message.subject,text:message.text,html});
+        providerId=info.messageId||null;
+      }catch(error){
+        const detail=error instanceof Error?error.message.slice(0,300):"SMTP delivery failed";
+        await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:reservationKey,p_state:"uncertain"});
+        await admin.from("email_provider_accounts").update({last_health_status:"degraded",last_health_check_at:new Date().toISOString()}).eq("id",account.id);
+        throw new Error("SMTP delivery outcome uncertain or failed: "+detail);
+      }finally{try{transporter.close();}catch{}}
+    }
+    let response:Response|null=null;
+    if(endpoint){
+      try{response=await fetch(endpoint,{method,headers,body:JSON.stringify(payload),signal:AbortSignal.timeout(20000)});}
+      catch{await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:reservationKey,p_state:"uncertain"});throw new Error("Provider outcome is uncertain; do not retry or switch providers until reconciled.");}
+      const responseText=await response.text();
+      if(!response.ok){
+        const authFailure=response.status===401||response.status===403;
+        await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:reservationKey,p_state:"failed"});
+        await admin.from("email_provider_accounts").update({last_health_status:authFailure?"failed":"degraded",last_health_check_at:new Date().toISOString(),...(authFailure?{is_enabled:false}:{})}).eq("id",account.id);
+        throw new Error(account.provider_key+" rejected the send ("+response.status+"). No alternate provider was used.");
+      }
+      let result:any={};try{result=JSON.parse(responseText);}catch{}
+      if(account.provider_key==="sender") providerId=result.id?String(result.id):result.message_id?String(result.message_id ):null;
+      if(account.provider_key==="brevo") providerId=result.messageId?String(result.messageId):null;
+      if(account.provider_key==="mailjet") providerId=result?.Messages?.[0]?.To?.[0]?.MessageID?String(result.Messages[0].To[0].MessageID):null;
+      if(account.provider_key==="mailchimp"){
+        const item=Array.isArray(result)?result[0]:null;
+        if(item?.status==="rejected"||item?.status==="invalid") {await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:reservationKey,p_state:"failed"});throw new Error("Mailchimp Transactional rejected the recipient: "+String(item.reject_reason||item.status));}
+        providerId=item?String(item._id||""):null;
+      }
+    }
+    const {error:usageError}=await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:reservationKey,p_state:"sent"});
+    if(usageError) throw new Error("Provider accepted the message but quota reconciliation failed. Do not resend.");
+    await admin.from("email_provider_accounts").update({last_health_status:"healthy",last_health_check_at:new Date().toISOString()}).eq("id",account.id);
+    return {messageId:providerId,provider:account.provider_key,accountId:account.id};
+  }
+  return null;
+}
 async function makePdf(kind:"agreement"|"invoice", doc:any, client:any, agreement:any|null) {
   const pdf=await PDFDocument.create();
   const pageSize=[595.28,841.89] as [number,number];
@@ -165,38 +278,141 @@ Deno.serve(async(req)=>{
   const {data:staff}=await admin.from("profiles").select("id,email,full_name,role,account_status").eq("id",user.id).maybeSingle();
   if(!staff||!["owner","admin","sales"].includes(staff.role)||staff.account_status!=="active")return reply({error:"Active Biz3X staff access is required."},403);
   let body:any;try{body=await req.json();}catch{return reply({error:"Invalid JSON body."},400);}
+  if(body.action==="save_provider_credentials"){
+    if(staff.role!=="owner") return reply({error:"Only the Biz3X owner can manage provider credentials."},403);
+    if(typeof body.provider_account_id!=="string"||typeof body.credentials!=="object"||!body.credentials||Array.isArray(body.credentials)) return reply({error:"A provider account and credential object are required."},400);
+    const {data:account,error:accountError}=await admin.from("email_provider_accounts")
+      .select("id,provider_key,account_key,provider_secret_id").eq("id",body.provider_account_id).maybeSingle();
+    if(accountError||!account) return reply({error:"Provider account not found."},404);
+    const credentials=body.credentials as Record<string,unknown>;
+    const allowedFields:Record<string,string[]> = {
+      brevo:["api_key"],mailjet:["api_key","api_secret"],
+      sender:["api_key"],emailoctopus:["api_key"],zoho_campaigns:["access_token"],
+      mailerlite:["api_token"],mailchimp:["api_key"],
+      hubspot:["access_token"],google_smtp:["username","password","host","port","secure"],
+      custom_smtp:["username","password","host","port","secure"]
+    };
+    const allowed=allowedFields[account.provider_key];
+    if(!allowed) return reply({error:"Unsupported provider credential schema."},400);
+    const clean:Record<string,unknown>={};
+    for(const key of allowed){const value=credentials[key];if(value!==undefined&&value!==null&&String(value).trim())clean[key]=String(value).trim();}
+    const missing=allowed.filter(k=>!clean[k]);
+    if(missing.length) return reply({error:"Missing required credential fields: "+missing.join(", ")},400);
+    if(["google_smtp","custom_smtp"].includes(account.provider_key)){
+      const port=Number(clean.port);
+      if(!validEmail(clean.username)||!clean.host||!Number.isInteger(port)||port<1||port>65535) return reply({error:"SMTP host, valid username, password and port are required."},400);
+      clean.port=port;clean.secure=String(clean.secure)==="true";
+    }
+    const secretName=("biz3x_provider_"+account.provider_key+"_"+account.account_key).toLowerCase().replace(/[^a-z0-9_]/g,"_").slice(0,90);
+    const {data:secretId,error:secretError}=await admin.rpc("put_biz3x_provider_secret",{
+      p_secret_id:account.provider_secret_id||null,p_secret:JSON.stringify(clean),
+      p_secret_name:secretName,p_description:"Biz3X provider credentials for account "+account.account_key
+    });
+    if(secretError||!secretId) return reply({error:"Credential could not be stored in Vault. Check that the secure credential migration is applied."},503);
+    const {error:updateError}=await admin.from("email_provider_accounts").update({
+      provider_secret_id:secretId,is_enabled:false,last_health_status:"not_tested",last_health_check_at:null
+    }).eq("id",account.id);
+    if(updateError) return reply({error:"Credential saved but provider record could not be updated. Keep the account disabled and contact support."},500);
+    return reply({ok:true,provider_account_id:account.id,credential_saved:true,enabled:false,message:"Credential stored securely. Run a connection test before enabling this account."});
+  }
+  if(body.action==="test_provider_connection"){
+    if(staff.role!=="owner") return reply({error:"Only the Biz3X owner can test provider connections."},403);
+    if(typeof body.provider_account_id!=="string") return reply({error:"Provider account is required."},400);
+    const {data:account,error:accountError}=await admin.from("email_provider_accounts")
+      .select("id,provider_key,provider_secret_id,sender_email").eq("id",body.provider_account_id).maybeSingle();
+    if(accountError||!account||!account.provider_secret_id) return reply({error:"Provider account or saved credential not found."},404);
+    const {data:secret,error:secretError}=await admin.rpc("get_biz3x_provider_secret",{p_secret_id:account.provider_secret_id});
+    if(secretError||typeof secret!=="string") return reply({error:"Could not read the provider credential from Vault."},503);
+    let credentials:any;try{credentials=JSON.parse(secret);}catch{return reply({error:"Stored credential format is invalid."},409);}
+    let endpoint="",headers:Record<string,string>={};
+    if(account.provider_key==="brevo"){endpoint="https://api.brevo.com/v3/account";headers={"api-key":credentials.api_key,"Accept":"application/json"};}
+    else if(account.provider_key==="mailjet"){endpoint="https://api.mailjet.com/v3/REST/myprofile";headers={"Authorization":"Basic "+btoa(credentials.api_key+":"+credentials.api_secret),"Accept":"application/json"};}
+    else if(account.provider_key==="emailoctopus"){endpoint="https://api.emailoctopus.com/lists";headers={"Authorization":"Bearer "+credentials.api_key,"Accept":"application/json"};}
+    else if(account.provider_key==="sender"){endpoint="https://api.sender.net/v2/subscribers?page=1&limit=1";headers={"Authorization":"Bearer "+credentials.api_key,"Accept":"application/json","Content-Type":"application/json"};}
+    else if(account.provider_key==="mailchimp"){endpoint="https://mandrillapp.com/api/1.0/users/ping";headers={"Content-Type":"application/json"};}
+    else if(account.provider_key==="mailerlite"){endpoint="https://connect.mailerlite.com/api/groups?limit=1";headers={"Authorization":"Bearer "+credentials.api_token,"Accept":"application/json","Content-Type":"application/json"};}
+    else if(account.provider_key==="hubspot"){endpoint="https://api.hubapi.com/crm/v3/objects/contacts?limit=1";headers={"Authorization":"Bearer "+credentials.access_token,"Accept":"application/json"};}
+    else if(account.provider_key==="zoho_campaigns"){
+      const region=String((account.provider_config||{}).region||"com").toLowerCase();
+      const zohoHosts:Record<string,string>={com:"https://campaigns.zoho.com/api/v1.1",eu:"https://campaigns.zoho.eu/api/v1.1",in:"https://campaigns.zoho.in/api/v1.1",com_au:"https://campaigns.zoho.com.au/api/v1.1",jp:"https://campaigns.zoho.jp/api/v1.1"};
+      const base=zohoHosts[region];
+      if(!base)return reply({error:"Unsupported Zoho data-centre region. Configure a supported region (com, eu, in, com_au or jp)."},400);
+      endpoint=base+"/getmailinglists?resfmt=JSON&fromindex=1&range=1";headers={"Authorization":"Zoho-oauthtoken "+credentials.access_token,"Accept":"application/json"};
+    }
+    else if(["google_smtp","custom_smtp"].includes(account.provider_key)){
+      const transporter=nodemailer.createTransport({host:credentials.host,port:Number(credentials.port),secure:Boolean(credentials.secure),auth:{user:credentials.username,pass:credentials.password},connectionTimeout:12000,greetingTimeout:10000,socketTimeout:15000});
+      try{await transporter.verify();}catch(error){const detail=error instanceof Error?error.message.slice(0,300):"SMTP verification failed";await admin.from("email_provider_accounts").update({last_health_status:"failed",last_health_check_at:new Date().toISOString(),is_enabled:false}).eq("id",account.id);return reply({error:detail},502);}finally{transporter.close();}
+      await admin.from("email_provider_accounts").update({last_health_status:"healthy",last_health_check_at:new Date().toISOString()}).eq("id",account.id);
+      return reply({ok:true,provider:account.provider_key,status:"healthy",message:"SMTP connection verified. Sending remains disabled until you enable the account."});
+    }else return reply({error:"Connection test adapter is not yet implemented for "+account.provider_key+". Account remains disabled."},501);
+    const testBody=account.provider_key==="mailchimp"?{key:credentials.api_key}:undefined;
+    const response=await fetch(endpoint,{method:account.provider_key==="mailchimp"?"POST":"GET",headers,...(testBody?{body:JSON.stringify(testBody)}:{}),signal:AbortSignal.timeout(15000)});
+    if(!response.ok){const authFailure=response.status===401||response.status===403;await admin.from("email_provider_accounts").update({last_health_status:authFailure?"failed":"degraded",last_health_check_at:new Date().toISOString(),...(authFailure?{is_enabled:false}:{})}).eq("id",account.id);return reply({error:"Provider connection test failed ("+response.status+"). Account remains disabled."},502);}
+    if(["sender","zoho_campaigns","mailerlite","emailoctopus"].includes(account.provider_key)){
+      const bodyText=await response.clone().text();let body:any={};try{body=JSON.parse(bodyText);}catch{}
+      if(account.provider_key==="sender"&&(!response.headers.get("content-type")?.includes("application/json")||!Array.isArray(body?.data)))return reply({error:"Sender returned an unexpected response. Verify API access and permissions."},502);
+      if(account.provider_key==="emailoctopus"&&(!response.headers.get("content-type")?.includes("application/json")||!Array.isArray(body?.data)))return reply({error:"EmailOctopus returned an unexpected response. Verify that this is a v2 API key with list-read access."},502);
+      if(account.provider_key==="zoho_campaigns"&&(String(body?.status||"").toLowerCase()==="error"||body?.code&&String(body.code)!=="200"))return reply({error:"Zoho Campaigns authenticated but returned an API-level error. Verify its region and required scopes."},502);
+      if(account.provider_key==="mailerlite"&&(!response.headers.get("content-type")?.includes("application/json")||body?.message&& !body?.data))return reply({error:"MailerLite returned an unexpected response. Verify API permissions."},502);
+    }
+    await admin.from("email_provider_accounts").update({last_health_status:"healthy",last_health_check_at:new Date().toISOString()}).eq("id",account.id);
+    return reply({ok:true,provider:account.provider_key,status:"healthy",message:"Provider API authentication verified. Sending remains disabled until you enable the account."});
+  }
   if(body.action==="test"||body.action==="send"){
     const [{data:settings},{data:smtpPassword}]=await Promise.all([
       admin.from("email_settings").select("smtp_host,smtp_port,smtp_secure,smtp_username,from_email,from_name,reply_to,is_enabled,signature,smtp_secret_id").eq("user_id",user.id).maybeSingle(),
       admin.rpc("get_biz3x_smtp_secret",{target_user_id:user.id})
     ]);
-    if(!settings||!settings.is_enabled||!settings.smtp_secret_id||typeof smtpPassword!=="string"||!smtpPassword)return reply({error:"Configure and enable your SMTP account in Email Centre before sending email."},409);
+
     const recipient=body.action==="test"?user.email:body.to;
-    const subject=body.action==="test"?"Biz3X SMTP connection test":body.subject;
-    const message=body.action==="test"?"Your Biz3X admin email account is configured correctly. This is a test message.":body.message;
+    let subject=body.action==="test"?"Biz3X SMTP connection test":body.subject;
+    let message=body.action==="test"?"Your Biz3X admin email account is configured correctly. This is a test message.":body.message;
     const emailType=body.action==="test"?"smtp_test":(typeof body.email_type==="string"?body.email_type.slice(0,60):"manual");
+    const normalizedEmailType=emailType.toLowerCase();
+    const isMarketingEmail=["marketing","newsletter","campaign","outreach","marketing-newsletter"].includes(normalizedEmailType)||normalizedEmailType.includes("marketing");
     if(!validEmail(recipient))return reply({error:"Enter a valid recipient email address."},400);
-    if(typeof subject!=="string"||!subject.trim()||subject.length>180)return reply({error:"Subject is required and must be under 180 characters."},400);
-    if(typeof message!=="string"||!message.trim()||message.length>20000)return reply({error:"Message is required and must be under 20,000 characters."},400);
+    if(!isMarketingEmail&&(typeof subject!=="string"||!subject.trim()||subject.length>180))return reply({error:"Subject is required and must be under 180 characters."},400);
+    if(!isMarketingEmail&&(typeof message!=="string"||!message.trim()||message.length>20000))return reply({error:"Plain-text alternative is required and must be under 20,000 characters."},400);
+    if(body.html_content!==undefined&&body.html_content!==null&&(typeof body.html_content!=="string"||body.html_content.length>200000))return reply({error:"HTML template is invalid or exceeds 200,000 characters."},400);
+    let htmlContent=typeof body.html_content==="string"&&body.html_content.trim()?renderTemplate(body.html_content,body.template_variables&&typeof body.template_variables==="object"?body.template_variables:{}):null;
+    let approvedTemplate:any=null;
+    if(isMarketingEmail){
+      if(body.html_content!==undefined&&body.html_content!==null)return reply({error:"Client-supplied HTML is not accepted for marketing. Select an approved pinned template version."},400);
+      try{approvedTemplate=await loadPinnedMarketingTemplate(admin,body.template_id,body.template_version_id,body.template_variables);subject=approvedTemplate.subject;message=approvedTemplate.text;htmlContent=approvedTemplate.html;if(!message.trim())return reply({error:"The approved template must include a plain-text alternative."},409);}
+      catch(error){return reply({error:error instanceof Error?error.message:"Approved template validation failed."},409);}
+    }
     const key=typeof body.idempotency_key==="string"?body.idempotency_key.slice(0,120):crypto.randomUUID();
     const {data:existing}=await admin.from("email_delivery_logs").select("id,status,provider_message_id").eq("idempotency_key",key).maybeSingle();
     if(existing?.status==="sent")return reply({ok:true,duplicate:true,message_id:existing.provider_message_id});
     const payload={recipient_email:recipient,subject:subject.trim(),body_text:String(message).trim(),email_type:emailType,status:"queued",sent_by:user.id,sender_user_id:user.id,sender_email:settings.from_email,reply_to:settings.reply_to||settings.from_email,attempt_count:1,idempotency_key:key,error_message:null};
-    let logId=existing?.id||null;
-    if(logId){await admin.from("email_delivery_logs").update(payload).eq("id",logId);}
-    else{const {data:row,error}=await admin.from("email_delivery_logs").insert(payload).select("id").single();if(error)return reply({error:"Could not create email delivery log."},500);logId=row.id;}
+    let logId:string|null=null;
     let transporter:any=null;
+    let dispatchLease:string|null=null;
     try{
-      transporter=nodemailer.createTransport({host:settings.smtp_host,port:Number(settings.smtp_port),secure:Boolean(settings.smtp_secure),requireTLS:!settings.smtp_secure&&Number(settings.smtp_port)===587,auth:{user:settings.smtp_username,pass:smtpPassword},connectionTimeout:15000,greetingTimeout:10000,socketTimeout:20000});
-      await transporter.verify();
-      const signature=typeof settings.signature==="string"&&settings.signature.trim()?"\\n\\n"+settings.signature.trim():"";
-      const textBody=String(message).trim()+signature;
-      const html=`<div style="font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.6">${String(message).trim().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div><hr><small>Biz3X · Business Growth. Simplified.</small>`;
-      const info=await transporter.sendMail({from:{name:settings.from_name||"Biz3X",address:settings.from_email},to:recipient,replyTo:settings.reply_to||settings.from_email,subject:subject.trim(),text:textBody,html});
+      const fingerprint=await sha256(JSON.stringify({recipient,subject:subject.trim(),message:String(message).trim(),html:htmlContent,emailType,template_id:approvedTemplate?.templateId||null,template_version_id:approvedTemplate?.versionId||null,template_sha256:approvedTemplate?.sha256||null}));
+      const {data:claim,error:claimError}=await admin.rpc("claim_email_dispatch",{p_idempotency_key:key,p_request_fingerprint:fingerprint});
+      if(claimError||!claim)return reply({error:"Could not safely claim this email for dispatch. No email was sent."},503);
+      if(claim.status!=="claimed")return reply({error:claim.status==="reconciliation_required"?"Previous delivery may have been accepted; reconcile before retrying.":claim.status==="in_progress"?"This email is already being processed.":"This idempotency key was already used with different message content or was already sent.",status:claim.status},409);
+      dispatchLease=claim.lease_token;
+      const logPayload={...payload,status:"queued"};
+      if(existing?.id){logId=existing.id;const {error:logError}=await admin.from("email_delivery_logs").update(logPayload).eq("id",logId);if(logError){await admin.rpc("finish_email_dispatch",{p_idempotency_key:key,p_lease_token:dispatchLease,p_state:"retryable_failure",p_error:"Could not update email delivery log before sending."});dispatchLease=null;throw new Error("Could not update the email delivery log.");}}
+      else{const {data:row,error:logError}=await admin.from("email_delivery_logs").insert(logPayload).select("id").single();if(logError){await admin.rpc("finish_email_dispatch",{p_idempotency_key:key,p_lease_token:dispatchLease,p_state:"retryable_failure",p_error:"Could not create email delivery log before sending."});dispatchLease=null;throw new Error("Could not create email delivery log.");}logId=row.id;}
+      const signature=typeof settings.signature==="string"&&settings.signature.trim()?"\n\n"+settings.signature.trim():"";
+      const textBody=approvedTemplate?String(message).trim():String(message).trim()+signature;
+      const html=htmlContent||`<div style="font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.6">${String(message).trim().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div><hr><small>Biz3X · Business Growth. Simplified.</small>`;
+      const selectedProviderId=typeof body.provider_account_id==="string"&&body.provider_account_id?body.provider_account_id:null;
+      const routed=await sendViaRegisteredProvider(admin,isMarketingEmail?"marketing":"transactional",{to:recipient,subject:subject.trim(),text:textBody,html,fromName:settings?.from_name||"Biz3X",replyTo:settings?.reply_to||settings?.from_email},key,selectedProviderId);
+      if(!routed&&selectedProviderId)return reply({error:"The selected provider is not eligible or does not have a supported adapter. No alternate provider was used."},409);
+      if(!routed&&!transporter&&settings?.is_enabled&&settings?.smtp_secret_id&&typeof smtpPassword==="string"&&smtpPassword){transporter=nodemailer.createTransport({host:settings.smtp_host,port:Number(settings.smtp_port),secure:Boolean(settings.smtp_secure),requireTLS:!settings.smtp_secure&&Number(settings.smtp_port)===587,auth:{user:settings.smtp_username,pass:smtpPassword},connectionTimeout:15000,greetingTimeout:10000,socketTimeout:20000});await transporter.verify();}
+      if(!routed&&!transporter)return reply({error:"No eligible enabled provider is configured for this email category. Configure a supported provider or enable SMTP."},409);
+      const info=routed?{messageId:routed.messageId}:await transporter.sendMail({from:{name:settings.from_name||"Biz3X",address:settings.from_email},to:recipient,replyTo:settings.reply_to||settings.from_email,subject:subject.trim(),text:textBody,html});
+      const {data:finished,error:finishError}=await admin.rpc("finish_email_dispatch",{p_idempotency_key:key,p_lease_token:dispatchLease,p_state:"sent",p_provider_message_id:info.messageId||null});
+      if(finishError||finished!==true){await admin.from("email_delivery_logs").update({status:"failed",error_message:"Provider accepted the message, but dispatch confirmation failed. Reconciliation required; do not resend."}).eq("id",logId);return reply({error:"Provider may have accepted the message. Reconciliation is required before retrying.",log_id:logId},503);}
       await admin.from("email_delivery_logs").update({status:"sent",provider_message_id:info.messageId||null,sent_at:new Date().toISOString(),error_message:null}).eq("id",logId);
       return reply({ok:true,message_id:info.messageId||null,recipient});
     }catch(error){
       const detail=error instanceof Error?error.message.slice(0,1000):"SMTP delivery failed";
+      if(dispatchLease){await admin.rpc("finish_email_dispatch",{p_idempotency_key:key,p_lease_token:dispatchLease,p_state:"uncertain",p_error:detail});await admin.from("email_delivery_logs").update({status:"failed",error_message:"Delivery outcome uncertain; reconciliation required before retry. "+detail}).eq("id",logId);return reply({error:"Delivery outcome is uncertain. Do not retry until reconciled.",log_id:logId},503);}
       await admin.from("email_delivery_logs").update({status:"failed",error_message:detail}).eq("id",logId);
       return reply({error:detail,log_id:logId},502);
     }finally{try{transporter?.close();}catch{}}
@@ -266,19 +482,28 @@ Deno.serve(async(req)=>{
   if(logId){const {error}=await admin.from("email_delivery_logs").update(logPayload).eq("id",logId);if(error)return reply({error:"Could not update the email retry log."},500);}
   else {const {data:row,error}=await admin.from("email_delivery_logs").insert(logPayload).select("id").single();if(error)return reply({error:"Could not create the email delivery log."},500);logId=row.id;}
   let transporter:any=null;
+  let documentLease:string|null=null;
   try{
     transporter=nodemailer.createTransport({host:settings.smtp_host,port:Number(settings.smtp_port),secure:Boolean(settings.smtp_secure),requireTLS:!settings.smtp_secure&&Number(settings.smtp_port)===587,auth:{user:settings.smtp_username,pass:smtpPassword},connectionTimeout:15000,greetingTimeout:10000,socketTimeout:20000});
     await transporter.verify();
+    const fingerprint=await sha256(JSON.stringify({kind,documentId:doc.id,recipient,subject,textBody,updatedAt:doc.updated_at||null}));
+    const {data:claim,error:claimError}=await admin.rpc("claim_email_dispatch",{p_idempotency_key:idempotencyKey,p_request_fingerprint:fingerprint});
+    if(claimError||!claim)return reply({error:"Could not safely claim document email. No email was sent."},503);
+    if(claim.status!=="claimed")return reply({error:claim.status==="reconciliation_required"?"Previous document delivery may have been accepted; reconcile before retrying.":"Document email is already processing, already sent, or conflicts with previous content.",status:claim.status},409);
+    documentLease=claim.lease_token;
     const signature=typeof settings.signature==="string"&&settings.signature.trim()?"\n\n"+settings.signature.trim():"";
     const html="<div style=\"font-family:Arial,sans-serif;line-height:1.65;color:#17312c\">"+textBody.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>")+signature.replace(/\n/g,"<br>")+"</div><p><a href=\""+signed.signedUrl+"\">Open secure PDF copy</a></p><p><a href=\""+dashboardUrl+"\">Open Biz3X client dashboard</a></p><hr><small>Biz3X · Business Growth. Simplified.</small>";
     const info=await transporter.sendMail({from:{name:settings.from_name||"Biz3X",address:settings.from_email},to:recipient,cc:ownerCopy&&ownerCopy.toLowerCase()!==recipient.toLowerCase()?ownerCopy:undefined,replyTo:settings.reply_to||settings.from_email,subject,text:textBody+signature,html,attachments:[{filename:docNo+".pdf",content:pdf,contentType:"application/pdf"}]});
+    const {data:finished,error:finishError}=await admin.rpc("finish_email_dispatch",{p_idempotency_key:idempotencyKey,p_lease_token:documentLease,p_state:"sent",p_provider_message_id:info.messageId||null});
+    if(finishError||finished!==true){await admin.from("email_delivery_logs").update({status:"failed",error_message:"Provider may have accepted document email; reconciliation required before retry."}).eq("id",logId);return reply({error:"Document delivery confirmation failed. Reconciliation required; do not resend.",log_id:logId},503);}
     await admin.from("email_delivery_logs").update({status:"sent",provider_message_id:info.messageId||null,sent_at:new Date().toISOString(),error_message:null}).eq("id",logId);
     if(kind==="agreement")await admin.from("service_agreements").update({email_sent_at:new Date().toISOString(),email_last_error:null}).eq("id",doc.id);
     else await admin.from("invoices").update({email_sent_at:new Date().toISOString(),email_last_error:null}).eq("id",doc.id);
     return reply({ok:true,recipient,owner_copy:ownerCopy,message_id:info.messageId||null,attachment:docNo+".pdf",document_url:signed.signedUrl});
   }catch(error){
     const message=error instanceof Error?error.message.slice(0,1000):"SMTP delivery failed";
-    await admin.from("email_delivery_logs").update({status:"failed",error_message:message}).eq("id",logId);
+    if(documentLease){await admin.rpc("finish_email_dispatch",{p_idempotency_key:idempotencyKey,p_lease_token:documentLease,p_state:"uncertain",p_error:message});await admin.from("email_delivery_logs").update({status:"failed",error_message:"Document delivery outcome uncertain; reconciliation required before retry. "+message}).eq("id",logId);}
+    else await admin.from("email_delivery_logs").update({status:"failed",error_message:message}).eq("id",logId);
     if(kind==="agreement")await admin.from("service_agreements").update({email_last_error:message}).eq("id",doc.id);
     else await admin.from("invoices").update({email_last_error:message}).eq("id",doc.id);
     return reply({error:message,log_id:logId},502);

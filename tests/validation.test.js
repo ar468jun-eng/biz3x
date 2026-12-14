@@ -38,3 +38,144 @@ test("service RFQ validation requires project requirements when the RFQ field is
   assert.match(validateEnquiry(base), /project requirements/);
   assert.equal(validateEnquiry({ ...base, projectDetails: "Build a customer portal for our team." }), "");
 });
+
+test("email provider registry migration keeps credentials out of public metadata", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const migration = await readFile(new URL("../supabase/migrations/20261214120000_email_provider_registry_and_template_versions.sql", import.meta.url), "utf8");
+  assert.match(migration, /create table if not exists public\.email_provider_accounts/i);
+  assert.match(migration, /provider_secret_id uuid/i);
+  assert.doesNotMatch(migration, /smtp_password|api_key\s+text|secret_value\s+text/i);
+  assert.match(migration, /enable row level security/i);
+  assert.match(migration, /private\.is_biz3x_staff\(\)/i);
+  assert.match(migration, /private\.is_biz3x_owner\(\)/i);
+});
+
+test("email template versions are immutable and approval-aware", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const migration = await readFile(new URL("../supabase/migrations/20261214120000_email_provider_registry_and_template_versions.sql", import.meta.url), "utf8");
+  assert.match(migration, /approval_status text not null default 'draft'/i);
+  assert.match(migration, /content_sha256 text not null/i);
+  assert.match(migration, /revoke update, delete on public\.email_template_versions from authenticated/i);
+  assert.match(migration, /unique\(template_id, version\)/i);
+});
+
+test("atomic email dispatch migration prevents concurrent duplicate claims", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const migration = await readFile(new URL("../supabase/migrations/20261214143000_atomic_email_dispatch_claims.sql", import.meta.url), "utf8");
+  assert.match(migration, /idempotency_key text not null unique/i);
+  assert.match(migration, /request_fingerprint text not null/i);
+  assert.match(migration, /for update/i);
+  assert.match(migration, /reconciliation_required/i);
+  assert.match(migration, /revoke all on function public\.claim_email_dispatch[\s\S]*from public, anon, authenticated/i);
+  assert.match(migration, /grant execute on function public\.claim_email_dispatch[\s\S]*to service_role/i);
+});
+
+test("manual SMTP send uses atomic claim and holds uncertain outcomes", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const edge = await readFile(new URL("../supabase/functions/biz3x-email/index.ts", import.meta.url), "utf8");
+  assert.match(edge, /claim_email_dispatch/);
+  assert.match(edge, /finish_email_dispatch/);
+  assert.match(edge, /p_state:"uncertain"/);
+  assert.match(edge, /Do not retry until reconciled/);
+});
+
+
+test("email provider connection checks use read-only MailerLite and Zoho endpoints", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const edge = await readFile(new URL("../supabase/functions/biz3x-email/index.ts", import.meta.url), "utf8");
+  assert.match(edge, /connect\.mailerlite\.com\/api\/groups\?limit=1/);
+  assert.match(edge, /api\.hubapi\.com\/crm\/v3\/objects\/contacts\?limit=1/);
+  assert.match(edge, /Bearer \"\+credentials\.api_token/);
+  assert.match(edge, /getmailinglists\?resfmt=JSON&fromindex=1&range=1/);
+  assert.match(edge, /Zoho-oauthtoken \"\+credentials\.access_token/);
+  assert.match(edge, /zohoHosts:Record<string,string>/);
+  assert.match(edge, /Sending remains disabled until you enable the account/);
+});
+
+test("Sender connection test is read-only and never sends a test email", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const edge = await readFile(new URL("../supabase/functions/biz3x-email/index.ts", import.meta.url), "utf8");
+  assert.match(edge, /api\.sender\.net\/v2\/subscribers\?page=1&limit=1/);
+  assert.match(edge, /endpoint="https:\/\/api\.sender\.net\/v2\/subscribers\?page=1&limit=1";headers=\{"Authorization":"Bearer "\+credentials\.api_key/);
+  assert.match(edge, /method:account\.provider_key==="mailchimp"\?"POST":"GET"/);
+  assert.doesNotMatch(edge, /Biz3X provider connection test/);
+});
+
+test("EmailOctopus connection test uses v2 read-only lists endpoint and is not a sender", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const edge = await readFile(new URL("../supabase/functions/biz3x-email/index.ts", import.meta.url), "utf8");
+  assert.match(edge, /api\.emailoctopus\.com\/lists/);
+  assert.match(edge, /Bearer "\+credentials\.api_key/);
+  assert.match(edge, /emailoctopus"&&\(!response\.headers\.get\("content-type"\)/);
+  assert.doesNotMatch(edge, /account\.provider_key==="emailoctopus"\)[\s\S]{0,250}sendMail/);
+});
+
+test("EmailOctopus is excluded from email sending adapters", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const edge = await readFile(new URL("../supabase/functions/biz3x-email/index.ts", import.meta.url), "utf8");
+  const routing = edge.match(/const supported=\[([^\]]+)\]/);
+  assert.ok(routing);
+  assert.doesNotMatch(routing[1], /emailoctopus/);
+});
+
+test("marketing dispatch loads only the approved pinned template and verifies its exact hash", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const edge = await readFile(new URL("../supabase/functions/biz3x-email/index.ts", import.meta.url), "utf8");
+  assert.ok(edge.includes("async function loadPinnedMarketingTemplate"));
+  assert.ok(edge.includes("template.pinned_version_id!==versionId"));
+  assert.ok(edge.includes("Client-supplied HTML is not accepted for marketing"));
+  assert.ok(edge.includes("unapproved template merge field"));
+  assert.ok(edge.includes("must use HTTP or HTTPS"));
+  assert.ok(edge.includes("template_version_id:approvedTemplate?.versionId"));
+});
+
+test("Design 02 restaurant master source preserves the emailed artwork and required content", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const html = await readFile(new URL("../email-templates/design-02-restaurant-master.html", import.meta.url), "utf8");
+  assert.match(html, /bgcolor="#E9EDE3"/);
+  assert.match(html, /#C8F169/);
+  assert.match(html, /#20251F/);
+  assert.match(html, /RESTAURANT SUPPORT/);
+  assert.match(html, /DoorDash and Uber Eats listing management/);
+  assert.match(html, /Invoice processing, data entry, inventory and product updates/);
+  assert.match(html, /LET&#39;S TALK ABOUT YOUR BUSINESS/);
+  assert.match(html, /biz3xofficial@gmail\.com/);
+  assert.match(html, /unsubscribe/);
+  assert.match(html, /\[Add one genuine, verified observation about this restaurant or its online presence\.\]/);
+});
+
+
+test("template approval and pinning is owner-only, hash-verified and immutable", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const migration = await readFile(new URL("../supabase/migrations/20261214180000_locked_email_template_approval_and_pinning.sql", import.meta.url), "utf8");
+  assert.match(migration, /pinned_version_id uuid/i);
+  assert.match(migration, /approval_status = 'draft'/i);
+  assert.match(migration, /p.role = 'owner'/i);
+  assert.match(migration, /extensions\.digest\([\s\S]*'sha256'/i);
+  assert.match(migration, /v_actual_sha256 <> v_version\.content_sha256/i);
+  assert.match(migration, /approval_status = 'approved'/i);
+  assert.match(migration, /approved_by = auth\.uid\(\)/i);
+  assert.match(migration, /is_locked = true/i);
+  assert.match(migration, /pinned_version_id = p_version_id/i);
+  assert.match(migration, /Template versions are immutable/i);
+  assert.match(migration, /Template lock and pin state can only be changed through the owner approval workflow/i);
+  assert.match(migration, /grant execute on function public\.approve_and_pin_email_template_version[\s\S]*to authenticated/i);
+});
+
+
+test("template approval guards are not bypassable by a client-set custom GUC", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const migration = await readFile(new URL("../supabase/migrations/20261214180000_locked_email_template_approval_and_pinning.sql", import.meta.url), "utf8");
+  assert.ok(migration.includes("if current_user = " + String.fromCharCode(39) + "postgres" + String.fromCharCode(39)));
+  assert.ok(migration.includes("before update or delete on public.email_templates"));
+  assert.ok(migration.includes("before update or delete on public.email_template_versions"));
+});
+
+test("Email Centre exposes draft creation and owner-only explicit template approval", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const ui = await readFile(new URL("../src/components/EmailCenter.jsx", import.meta.url), "utf8");
+  assert.ok(ui.includes("Templates & approvals"));
+  assert.ok(ui.includes("Create immutable draft version"));
+  assert.ok(ui.includes("approve_and_pin_email_template_version"));
+  assert.ok(ui.includes("template_version_id:chosenMarketingVersion?.id"));
+});

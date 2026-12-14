@@ -1,0 +1,20 @@
+
+.biz-template-studio{border:1px solid var(--border,#dedede);border-radius:14px;padding:18px;margin:16px 0;background:var(--surface,#fff);color:var(--text,#17191d)}
+.biz-template-studio-head,.biz-template-preview-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.biz-template-studio h3{margin:0 0 5px;font-size:17px}.biz-template-studio p{margin:0;color:var(--muted,#737780);font-size:13px}
+.biz-template-select{display:grid;gap:6px;font-size:12px;color:var(--muted,#737780);min-width:220px}
+.biz-template-select select{padding:10px 12px;border:1px solid var(--border,#ccc);border-radius:8px;background:var(--surface,#fff);color:inherit}
+.biz-template-preview-toolbar{margin:18px 0 12px}.biz-template-preview-toolbar>div:first-child{display:grid;gap:4px}.biz-template-preview-toolbar span{font-size:12px;color:var(--muted,#737780)}
+.biz-template-viewport{display:flex;gap:4px;padding:4px;border:1px solid var(--border,#ddd);border-radius:9px}
+.biz-template-viewport button{border:0;background:transparent;padding:8px 12px;border-radius:6px;cursor:pointer;color:inherit}
+.biz-template-viewport button.active{background:var(--text,#17191d);color:var(--surface,#fff)}
+.biz-template-envelope{border:1px solid var(--border,#ddd);border-radius:10px;overflow:hidden;background:#f1f2f4}
+.biz-template-envelope-meta{display:grid;gap:9px;padding:14px 16px;background:var(--surface,#fff);border-bottom:1px solid var(--border,#ddd)}
+.biz-template-envelope-meta div{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.biz-template-envelope-meta small{width:48px;color:#777}.biz-template-envelope-meta strong{font-size:13px;font-weight:600;color:#222}
+.biz-template-canvas-wrap{display:flex;justify-content:center;align-items:flex-start;padding:20px;max-height:650px;overflow:auto}
+.biz-template-canvas{background:#fff;box-shadow:0 3px 18px #00000012;transition:width .18s ease;width:100%;max-width:680px;min-height:420px}
+.biz-template-canvas.mobile{width:375px;max-width:100%}
+.biz-template-canvas iframe{display:block;width:100%;height:620px;border:0;background:#fff}
+.biz-template-preview-note{margin-top:10px!important;font-size:12px!important}
+.biz-template-preview-empty{padding:20px;border:1px dashed #aaa;border-radius:10px}
+@media(max-width:640px){.biz-template-studio{padding:12px}.biz-template-canvas-wrap{padding:10px}.biz-template-canvas iframe{height:560px}}
