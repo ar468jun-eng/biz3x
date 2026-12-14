@@ -39,6 +39,11 @@ export default function EmailCenter({ user, profile }) {
   const [emailType, setEmailType] = useState("manual");
   const [providerAccountId, setProviderAccountId] = useState("");
   const [selectedHtmlTemplate, setSelectedHtmlTemplate] = useState(null);
+  const [dbEmailTemplates, setDbEmailTemplates] = useState([]);
+  const [templateVersions, setTemplateVersions] = useState([]);
+  const [draftTemplate, setDraftTemplate] = useState({template_key:"",display_name:"",subject:"",html_content:"",text_content:"",source_reference:"",allowed_merge_fields:"",required_merge_fields:""});
+  const [templateBusy, setTemplateBusy] = useState(false);
+  const [marketingVersionId, setMarketingVersionId] = useState("");
   const [templateVariables, setTemplateVariables] = useState({});
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
@@ -114,6 +119,50 @@ export default function EmailCenter({ user, profile }) {
     finally { setProviderActionBusy(false); }
   };
 
+  const loadDbTemplates = useCallback(async () => {
+    const [{data:templatesData,error:templatesError},{data:versionsData,error:versionsError}] = await Promise.all([
+      supabase.from("email_templates").select("id,template_key,display_name,category,current_version,is_active,is_locked,pinned_version_id,source_reference,locked_at").order("display_name"),
+      supabase.from("email_template_versions").select("id,template_id,version,subject,html_content,text_content,content_sha256,approval_status,approved_by,approved_at,created_at,allowed_merge_fields,required_merge_fields").order("created_at",{ascending:false})
+    ]);
+    if(templatesError) throw templatesError; if(versionsError) throw versionsError;
+    setDbEmailTemplates(templatesData||[]); setTemplateVersions(versionsData||[]);
+  }, []);
+
+  const createTemplateDraft = async () => {
+    setTemplateBusy(true); setError(""); setNotice("");
+    try {
+      const key=draftTemplate.template_key.trim().toLowerCase().replace(/[^a-z0-9_-]/g,"-");
+      const name=draftTemplate.display_name.trim(),subjectValue=draftTemplate.subject.trim(),html=draftTemplate.html_content,textValue=draftTemplate.text_content;
+      if(!key||!name||!subjectValue||!html.trim()||!textValue.trim()) throw new Error("Template key, name, subject, HTML and plain-text alternative are required.");
+      const allowed=draftTemplate.allowed_merge_fields.split(",").map(v=>v.trim()).filter(Boolean);
+      const required=draftTemplate.required_merge_fields.split(",").map(v=>v.trim()).filter(Boolean);
+      if(required.some(v=>!allowed.includes(v))) throw new Error("Every required merge field must also appear in the allowed list.");
+      const {data:existing,error:lookupError}=await supabase.from("email_templates").select("id,current_version").eq("template_key",key).maybeSingle();
+      if(lookupError) throw lookupError;
+      let templateId=existing?.id,versionNumber=Number(existing?.current_version||0)+1;
+      if(!templateId){
+        const {data:created,error:createError}=await supabase.from("email_templates").insert({template_key:key,display_name:name,category:"marketing",current_version:1,is_active:false,is_locked:false,source_reference:draftTemplate.source_reference.trim()||null}).select("id").single();
+        if(createError) throw createError; templateId=created.id; versionNumber=1;
+      }
+      const digestInput=subjectValue+"\n"+html+"\n"+textValue;
+      const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(digestInput)))).map(b=>b.toString(16).padStart(2,"0")).join("");
+      const {error:versionError}=await supabase.from("email_template_versions").insert({template_id:templateId,version:versionNumber,subject:subjectValue,html_content:html,text_content:textValue,content_sha256:digest,approval_status:"draft",allowed_merge_fields:allowed,required_merge_fields:required});
+      if(versionError) throw versionError;
+      setDraftTemplate({template_key:"",display_name:"",subject:"",html_content:"",text_content:"",source_reference:"",allowed_merge_fields:"",required_merge_fields:""});
+      setNotice("Draft template version created. Review its exact preview and hash before owner approval."); await loadDbTemplates();
+    } catch(e) { setError(errorText(e)); } finally { setTemplateBusy(false); }
+  };
+
+  const approveTemplateVersion = async version => {
+    if(profile?.role!=="owner") { setError("Only the active Biz3X owner can approve a production template."); return; }
+    if(!window.confirm("Approve and pin this exact immutable template version for marketing dispatch?")) return;
+    setTemplateBusy(true); setError(""); setNotice("");
+    try {
+      const {data,error:e}=await supabase.rpc("approve_and_pin_email_template_version",{p_template_id:version.template_id,p_version_id:version.id,p_expected_sha256:version.content_sha256});
+      if(e) throw e; if(!data?.ok) throw new Error("Template approval did not complete.");
+      setNotice("Template version approved, hash-verified and pinned."); await loadDbTemplates();
+    } catch(e) { setError(errorText(e)); } finally { setTemplateBusy(false); }
+  };
   const loadLogs = useCallback(async () => {
     const { data, error: e } = await supabase.from("email_delivery_logs")
       .select("id,recipient_email,subject,email_type,status,error_message,provider_message_id,created_at,sent_at,body_text,related_invoice_id,related_agreement_id")
