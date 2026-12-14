@@ -14,13 +14,13 @@ export function validateEnquiry(form) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return "Please enter a valid email address.";
 
   const countryCode = String(form?.phoneCountryCode || "").trim();
-  const country = countries.find(item => item.code === countryCode || item.callingCode === countryCode);
+  const country = countries.find(item => item.code === countryCode);
   if (!country) return "Please select a valid country and calling code.";
 
   const phone = String(form?.phone || "").trim();
   if (!phone) return "Please enter your phone number.";
   const phoneDigits = phone.replace(/\D/g, "");
-  if (phoneDigits.length < 6 || phoneDigits.length > 15) return "Please enter a valid phone number (6–15 digits).";
+  if (phoneDigits.length !== 10) return "Please enter a 10-digit phone number (without the country calling code).";
 
   if (["quote", "consultation"].includes(form?.requestType) && !String(form.projectDetails || "").trim()) {
     return "Please describe your project requirements.";
@@ -30,11 +30,8 @@ export function validateEnquiry(form) {
 }
 
 export function buildEnquiryPayload(form, clientId = null) {
-  const selectedCountry = countries.find(country =>
-    country.code === String(form.phoneCountryCode || "") ||
-    country.callingCode === String(form.phoneCountryCode || "")
-  );
-  const callingCode = selectedCountry?.callingCode || String(form.phoneCountryCode || "+91").trim();
+  const selectedCountry = countries.find(country => country.code === String(form.phoneCountryCode || ""));
+  const callingCode = selectedCountry?.callingCode || "+91";
   const phoneDigits = String(form.phone || "").replace(/\D/g, "");
 
   return {
