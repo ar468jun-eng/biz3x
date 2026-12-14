@@ -4,7 +4,11 @@
 alter table public.email_templates
   add column if not exists pinned_version_id uuid,
   add column if not exists locked_at timestamptz,
-  add column if not exists source_reference text;\n\nalter table public.email_template_versions\n  add column if not exists allowed_merge_fields text[] not null default '{}'::text[],\n  add column if not exists required_merge_fields text[] not null default '{}'::text[];
+  add column if not exists source_reference text;
+
+alter table public.email_template_versions
+  add column if not exists allowed_merge_fields text[] not null default '{}'::text[],
+  add column if not exists required_merge_fields text[] not null default '{}'::text[];
 
 do $$
 begin
@@ -105,15 +109,17 @@ begin
 
   v_actual_sha256 := encode(
     extensions.digest(
-      convert_to(v_version.subject || E'
-' || v_version.html_content || E'
-' || coalesce(v_version.text_content, ''), 'UTF8'),
+      convert_to(v_version.subject || chr(10) || v_version.html_content || chr(10) || coalesce(v_version.text_content, ''), 'UTF8'),
       'sha256'
     ),
     'hex'
   );
 
-  if not (v_version.required_merge_fields <@ v_version.allowed_merge_fields) then\n    raise exception 'Required merge fields must be included in the allowed merge-field list';\n  end if;\n\n  if v_actual_sha256 <> lower(coalesce(p_expected_sha256, ''))
+  if not (v_version.required_merge_fields <@ v_version.allowed_merge_fields) then
+    raise exception 'Required merge fields must be included in the allowed merge-field list';
+  end if;
+
+  if v_actual_sha256 <> lower(coalesce(p_expected_sha256, ''))
      or v_actual_sha256 <> v_version.content_sha256 then
     raise exception 'Template SHA-256 verification failed';
   end if;
