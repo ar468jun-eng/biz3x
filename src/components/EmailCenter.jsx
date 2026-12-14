@@ -33,7 +33,7 @@ export default function EmailCenter({ user, profile }) {
   const [password, setPassword] = useState("");
   const [logs, setLogs] = useState([]);
   const [to, setTo] = useState("");
-  const [emailType, setEmailType] = useState("manual");
+  const [emailType, setEmailType] = useState("manual");\n  const [providerAccountId, setProviderAccountId] = useState("");
   const [selectedHtmlTemplate, setSelectedHtmlTemplate] = useState(null);
   const [templateVariables, setTemplateVariables] = useState({});
   const [subject, setSubject] = useState("");
@@ -186,13 +186,13 @@ export default function EmailCenter({ user, profile }) {
         idempotency_key: crypto.randomUUID()
       } : action === "test" ? { action: "test" } : {
         action: "send", to: to.trim(), subject: subject.trim(), message,
-        email_type: emailType, html_template_id: selectedHtmlTemplate?.id || null, html_content: selectedHtmlTemplate?.html || null, template_variables: templateVariables, idempotency_key: crypto.randomUUID()
+        email_type: emailType, provider_account_id: providerAccountId || null, html_template_id: selectedHtmlTemplate?.id || null, html_content: selectedHtmlTemplate?.html || null, template_variables: templateVariables, idempotency_key: crypto.randomUUID()
       };
       const { data, error: invokeError } = await supabase.functions.invoke("biz3x-email", { body: payload });
       if (invokeError) throw invokeError;
       if (data?.error) throw new Error(data.error);
       setNotice(action === "test" ? "Test email sent to your login email address." : "Email sent successfully.");
-      if (!retryLog && action !== "test") { setTo(""); setSubject(""); setMessage(""); setEmailType("manual"); }
+      if (!retryLog && action !== "test") { setTo(""); setSubject(""); setMessage(""); setEmailType("manual"); setProviderAccountId(""); }
       await loadLogs();
     } catch (e) { setError(errorText(e)); await loadLogs().catch(() => {}); }
     finally { setBusy(false); }
@@ -259,7 +259,7 @@ export default function EmailCenter({ user, profile }) {
 
     {section === "compose" && <div className="biz-panel">
       <div className="biz-panel-heading"><div><h2>Compose & send</h2><p>Emails are sent using the SMTP account belonging to the admin currently signed in.</p></div></div>
-      <EmailTemplatePreview onChange={template => { setSelectedHtmlTemplate(template); setTemplateVariables({}); if (template) { setSubject(template.subject || ""); setEmailType(template.id); } }} />
+      <label className="biz-field">Sending provider<select value={providerAccountId} onChange={e=>setProviderAccountId(e.target.value)}><option value="">Automatic routing (priority order)</option>{providerAccounts.filter(p=>p.is_enabled && ["brevo","mailjet"].includes(p.provider_key)).map(p=><option key={p.id} value={p.id}>{p.display_name} · {p.provider_key}</option>)}</select></label><p className="biz-email-hint">Manual selection uses only the chosen account. If it is unavailable or rejects the request, no alternate provider is silently substituted.</p><EmailTemplatePreview onChange={template => { setSelectedHtmlTemplate(template); setTemplateVariables({}); if (template) { setSubject(template.subject || ""); setEmailType(template.id); } }} />
       <p className="biz-email-hint">Selecting a built-in HTML template sets the outgoing subject and design. Complete its personalisation fields before sending. Database-approved, version-locked Design 02 integration remains in progress.</p>
       <div className="biz-form-grid">
         <label className="biz-field">Message template<select value={emailType} onChange={e => chooseTemplate(e.target.value)}>{Object.keys(templates).map(k => <option key={k} value={k}>{k.replaceAll("_"," ").replace(/^./,c=>c.toUpperCase())}</option>)}</select></label>
