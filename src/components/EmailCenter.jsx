@@ -31,6 +31,7 @@ export default function EmailCenter({ user, profile }) {
   const [logs, setLogs] = useState([]);
   const [to, setTo] = useState("");
   const [emailType, setEmailType] = useState("manual");
+  const [selectedHtmlTemplate, setSelectedHtmlTemplate] = useState(null);
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -127,7 +128,7 @@ export default function EmailCenter({ user, profile }) {
         idempotency_key: crypto.randomUUID()
       } : action === "test" ? { action: "test" } : {
         action: "send", to: to.trim(), subject: subject.trim(), message,
-        email_type: emailType, idempotency_key: crypto.randomUUID()
+        email_type: emailType, html_template_id: selectedHtmlTemplate?.id || null, html_content: selectedHtmlTemplate?.html || null, idempotency_key: crypto.randomUUID()
       };
       const { data, error: invokeError } = await supabase.functions.invoke("biz3x-email", { body: payload });
       if (invokeError) throw invokeError;
@@ -190,7 +191,7 @@ export default function EmailCenter({ user, profile }) {
 
     {section === "compose" && <div className="biz-panel">
       <div className="biz-panel-heading"><div><h2>Compose & send</h2><p>Emails are sent using the SMTP account belonging to the admin currently signed in.</p></div></div>
-      <EmailTemplatePreview />
+      <EmailTemplatePreview onChange={template => { setSelectedHtmlTemplate(template); if (template) { setSubject(template.subject || ""); setEmailType(template.id); } }} />
       <p className="biz-email-hint">The visual HTML library above is preview-only at this stage. The message-template selector below controls the subject and plain-text content that will actually be sent. The approved HTML template delivery pipeline is not yet connected.</p>
       <div className="biz-form-grid">
         <label className="biz-field">Message template<select value={emailType} onChange={e => chooseTemplate(e.target.value)}>{Object.keys(templates).map(k => <option key={k} value={k}>{k.replaceAll("_"," ").replace(/^./,c=>c.toUpperCase())}</option>)}</select></label>
