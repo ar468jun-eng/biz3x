@@ -280,19 +280,28 @@ Deno.serve(async(req)=>{
   if(logId){const {error}=await admin.from("email_delivery_logs").update(logPayload).eq("id",logId);if(error)return reply({error:"Could not update the email retry log."},500);}
   else {const {data:row,error}=await admin.from("email_delivery_logs").insert(logPayload).select("id").single();if(error)return reply({error:"Could not create the email delivery log."},500);logId=row.id;}
   let transporter:any=null;
+  let documentLease:string|null=null;
   try{
     transporter=nodemailer.createTransport({host:settings.smtp_host,port:Number(settings.smtp_port),secure:Boolean(settings.smtp_secure),requireTLS:!settings.smtp_secure&&Number(settings.smtp_port)===587,auth:{user:settings.smtp_username,pass:smtpPassword},connectionTimeout:15000,greetingTimeout:10000,socketTimeout:20000});
     await transporter.verify();
+    const fingerprint=await sha256(JSON.stringify({kind,documentId:doc.id,recipient,subject,textBody,updatedAt:doc.updated_at||null}));
+    const {data:claim,error:claimError}=await admin.rpc("claim_email_dispatch",{p_idempotency_key:idempotencyKey,p_request_fingerprint:fingerprint});
+    if(claimError||!claim)return reply({error:"Could not safely claim document email. No email was sent."},503);
+    if(claim.status!=="claimed")return reply({error:claim.status==="reconciliation_required"?"Previous document delivery may have been accepted; reconcile before retrying.":"Document email is already processing, already sent, or conflicts with previous content.",status:claim.status},409);
+    documentLease=claim.lease_token;
     const signature=typeof settings.signature==="string"&&settings.signature.trim()?"\n\n"+settings.signature.trim():"";
     const html="<div style=\"font-family:Arial,sans-serif;line-height:1.65;color:#17312c\">"+textBody.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>")+signature.replace(/\n/g,"<br>")+"</div><p><a href=\""+signed.signedUrl+"\">Open secure PDF copy</a></p><p><a href=\""+dashboardUrl+"\">Open Biz3X client dashboard</a></p><hr><small>Biz3X · Business Growth. Simplified.</small>";
     const info=await transporter.sendMail({from:{name:settings.from_name||"Biz3X",address:settings.from_email},to:recipient,cc:ownerCopy&&ownerCopy.toLowerCase()!==recipient.toLowerCase()?ownerCopy:undefined,replyTo:settings.reply_to||settings.from_email,subject,text:textBody+signature,html,attachments:[{filename:docNo+".pdf",content:pdf,contentType:"application/pdf"}]});
+    const {data:finished,error:finishError}=await admin.rpc("finish_email_dispatch",{p_idempotency_key:idempotencyKey,p_lease_token:documentLease,p_state:"sent",p_provider_message_id:info.messageId||null});
+    if(finishError||finished!==true){await admin.from("email_delivery_logs").update({status:"failed",error_message:"Provider may have accepted document email; reconciliation required before retry."}).eq("id",logId);return reply({error:"Document delivery confirmation failed. Reconciliation required; do not resend.",log_id:logId},503);}
     await admin.from("email_delivery_logs").update({status:"sent",provider_message_id:info.messageId||null,sent_at:new Date().toISOString(),error_message:null}).eq("id",logId);
     if(kind==="agreement")await admin.from("service_agreements").update({email_sent_at:new Date().toISOString(),email_last_error:null}).eq("id",doc.id);
     else await admin.from("invoices").update({email_sent_at:new Date().toISOString(),email_last_error:null}).eq("id",doc.id);
     return reply({ok:true,recipient,owner_copy:ownerCopy,message_id:info.messageId||null,attachment:docNo+".pdf",document_url:signed.signedUrl});
   }catch(error){
     const message=error instanceof Error?error.message.slice(0,1000):"SMTP delivery failed";
-    await admin.from("email_delivery_logs").update({status:"failed",error_message:message}).eq("id",logId);
+    if(documentLease){await admin.rpc("finish_email_dispatch",{p_idempotency_key:idempotencyKey,p_lease_token:documentLease,p_state:"uncertain",p_error:message});await admin.from("email_delivery_logs").update({status:"failed",error_message:"Document delivery outcome uncertain; reconciliation required before retry. "+message}).eq("id",logId);}
+    else await admin.from("email_delivery_logs").update({status:"failed",error_message:message}).eq("id",logId);
     if(kind==="agreement")await admin.from("service_agreements").update({email_last_error:message}).eq("id",doc.id);
     else await admin.from("invoices").update({email_last_error:message}).eq("id",doc.id);
     return reply({error:message,log_id:logId},502);
