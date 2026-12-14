@@ -4,13 +4,15 @@ import enquiryResponse from "../../email-templates/enquiry-response.html?raw";
 import consultationConfirmation from "../../email-templates/consultation-confirmation.html?raw";
 import invoiceNotice from "../../email-templates/invoice-notice.html?raw";
 import marketingNewsletter from "../../email-templates/marketing-newsletter.html?raw";
+import design02RestaurantMaster from "../../email-templates/design-02-restaurant-master.html?raw";
 
 const LIBRARY = [
   { id: "client-welcome", name: "Client welcome", subject: "Welcome to Biz3X", html: clientWelcome },
   { id: "enquiry-response", name: "Enquiry response", subject: "Thank you for contacting Biz3X", html: enquiryResponse },
   { id: "consultation-confirmation", name: "Consultation confirmation", subject: "Your Biz3X consultation", html: consultationConfirmation },
   { id: "invoice-notice", name: "Invoice notice", subject: "Your Biz3X invoice is ready", html: invoiceNotice },
-  { id: "marketing-newsletter", name: "Marketing newsletter", subject: "Updates from Biz3X", html: marketingNewsletter }
+  { id: "marketing-newsletter", name: "Marketing newsletter", subject: "Updates from Biz3X", html: marketingNewsletter },
+  { id: "design-02-restaurant-master", name: "Design 02 — Restaurant master (locked source)", subject: "Restaurant operations support from Biz3X", html: design02RestaurantMaster }
 ];
 
 const SAMPLE = {
