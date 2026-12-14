@@ -25,6 +25,12 @@ async function loadPinnedMarketingTemplate(admin:any,templateId:unknown,versionI
   const allowed=Array.isArray(version.allowed_merge_fields)?version.allowed_merge_fields:[];
   const required=Array.isArray(version.required_merge_fields)?version.required_merge_fields:[];
   if(Object.keys(vars).some(key=>!allowed.includes(key))) throw new Error("The request contains an unapproved template merge field.");
+  for(const [key,value] of Object.entries(vars)){
+    if(/(?:url|uri|href|website|link)$/i.test(key)){
+      let parsed:URL;try{parsed=new URL(String(value));}catch{throw new Error("Template URL field "+key+" is invalid.");}
+      if(!["https:","http:"].includes(parsed.protocol)) throw new Error("Template URL field "+key+" must use HTTP or HTTPS.");
+    }
+  }
   const missing=required.filter((key:string)=>!String(vars[key]??"").trim());
   if(missing.length) throw new Error("Required template fields are missing: "+missing.join(", "));
   const html=renderTemplate(version.html_content,vars),text=renderPlainTemplate(String(version.text_content||""),vars);
