@@ -300,6 +300,7 @@ Deno.serve(async(req)=>{
     let endpoint="",headers:Record<string,string>={};
     if(account.provider_key==="brevo"){endpoint="https://api.brevo.com/v3/account";headers={"api-key":credentials.api_key,"Accept":"application/json"};}
     else if(account.provider_key==="mailjet"){endpoint="https://api.mailjet.com/v3/REST/myprofile";headers={"Authorization":"Basic "+btoa(credentials.api_key+":"+credentials.api_secret),"Accept":"application/json"};}
+    else if(account.provider_key==="emailoctopus"){endpoint="https://api.emailoctopus.com/lists?limit=1";headers={"Authorization":"Bearer "+credentials.api_key,"Accept":"application/json"};}
     else if(account.provider_key==="sender"){endpoint="https://api.sender.net/v2/subscribers?page=1&limit=1";headers={"Authorization":"Bearer "+credentials.api_key,"Accept":"application/json","Content-Type":"application/json"};}
     else if(account.provider_key==="mailchimp"){endpoint="https://mandrillapp.com/api/1.0/users/ping";headers={"Content-Type":"application/json"};}
     else if(account.provider_key==="mailerlite"){endpoint="https://connect.mailerlite.com/api/groups?limit=1";headers={"Authorization":"Bearer "+credentials.api_token,"Accept":"application/json","Content-Type":"application/json"};}
@@ -320,9 +321,10 @@ Deno.serve(async(req)=>{
     const testBody=account.provider_key==="mailchimp"?{key:credentials.api_key}:undefined;
     const response=await fetch(endpoint,{method:account.provider_key==="mailchimp"?"POST":"GET",headers,...(testBody?{body:JSON.stringify(testBody)}:{}),signal:AbortSignal.timeout(15000)});
     if(!response.ok){const authFailure=response.status===401||response.status===403;await admin.from("email_provider_accounts").update({last_health_status:authFailure?"failed":"degraded",last_health_check_at:new Date().toISOString(),...(authFailure?{is_enabled:false}:{})}).eq("id",account.id);return reply({error:"Provider connection test failed ("+response.status+"). Account remains disabled."},502);}
-    if(["sender","zoho_campaigns","mailerlite"].includes(account.provider_key)){
+    if(["sender","zoho_campaigns","mailerlite","emailoctopus"].includes(account.provider_key)){
       const bodyText=await response.clone().text();let body:any={};try{body=JSON.parse(bodyText);}catch{}
       if(account.provider_key==="sender"&&(!response.headers.get("content-type")?.includes("application/json")||!Array.isArray(body?.data)))return reply({error:"Sender returned an unexpected response. Verify API access and permissions."},502);
+      if(account.provider_key==="emailoctopus"&&(!response.headers.get("content-type")?.includes("application/json")||!Array.isArray(body?.data)))return reply({error:"EmailOctopus returned an unexpected response. Verify that this is a v2 API key with list-read access."},502);
       if(account.provider_key==="zoho_campaigns"&&(String(body?.status||"").toLowerCase()==="error"||body?.code&&String(body.code)!=="200"))return reply({error:"Zoho Campaigns authenticated but returned an API-level error. Verify its region and required scopes."},502);
       if(account.provider_key==="mailerlite"&&(!response.headers.get("content-type")?.includes("application/json")||body?.message&& !body?.data))return reply({error:"MailerLite returned an unexpected response. Verify API permissions."},502);
     }
