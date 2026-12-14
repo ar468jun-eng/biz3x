@@ -10,6 +10,7 @@ const safe=(v:unknown)=>String(v??"—").replace(/[^\x20-\x7E]/g," ");
 const date=(v:unknown)=>v?new Date(String(v).slice(0,10)+"T00:00:00").toLocaleDateString("en-US"):"—";
 const escapeTemplateValue=(v:unknown)=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const renderTemplate=(html:string,vars:Record<string,unknown>)=>html.replace(/{{\s*([a-zA-Z0-9_]+)\s*}}/g,(_m,key)=>escapeTemplateValue(vars[key]??""));
+const sha256=async(value:string)=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)))).map(b=>b.toString(16).padStart(2,"0")).join("");
 const money=(v:unknown,c:string)=>{try{return new Intl.NumberFormat("en-US",{style:"currency",currency:c||"USD"}).format(Number(v||0));}catch{return (c||"USD")+" "+Number(v||0).toFixed(2);}};
 
 async function makePdf(kind:"agreement"|"invoice", doc:any, client:any, agreement:any|null) {
@@ -190,17 +191,26 @@ Deno.serve(async(req)=>{
     if(logId){await admin.from("email_delivery_logs").update(payload).eq("id",logId);}
     else{const {data:row,error}=await admin.from("email_delivery_logs").insert(payload).select("id").single();if(error)return reply({error:"Could not create email delivery log."},500);logId=row.id;}
     let transporter:any=null;
+    let dispatchLease:string|null=null;
     try{
       transporter=nodemailer.createTransport({host:settings.smtp_host,port:Number(settings.smtp_port),secure:Boolean(settings.smtp_secure),requireTLS:!settings.smtp_secure&&Number(settings.smtp_port)===587,auth:{user:settings.smtp_username,pass:smtpPassword},connectionTimeout:15000,greetingTimeout:10000,socketTimeout:20000});
       await transporter.verify();
+      const fingerprint=await sha256(JSON.stringify({recipient,subject:subject.trim(),message:String(message).trim(),html:htmlContent,emailType}));
+      const {data:claim,error:claimError}=await admin.rpc("claim_email_dispatch",{p_idempotency_key:key,p_request_fingerprint:fingerprint});
+      if(claimError||!claim)return reply({error:"Could not safely claim this email for dispatch. No email was sent."},503);
+      if(claim.status!=="claimed")return reply({error:claim.status==="reconciliation_required"?"Previous delivery may have been accepted; reconcile before retrying.":claim.status==="in_progress"?"This email is already being processed.":"This idempotency key was already used with different message content or was already sent.",status:claim.status},409);
+      dispatchLease=claim.lease_token;
       const signature=typeof settings.signature==="string"&&settings.signature.trim()?"\\n\\n"+settings.signature.trim():"";
       const textBody=String(message).trim()+signature;
       const html=htmlContent||`<div style="font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.6">${String(message).trim().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div><hr><small>Biz3X · Business Growth. Simplified.</small>`;
       const info=await transporter.sendMail({from:{name:settings.from_name||"Biz3X",address:settings.from_email},to:recipient,replyTo:settings.reply_to||settings.from_email,subject:subject.trim(),text:textBody,html});
+      const {data:finished,error:finishError}=await admin.rpc("finish_email_dispatch",{p_idempotency_key:key,p_lease_token:dispatchLease,p_state:"sent",p_provider_message_id:info.messageId||null});
+      if(finishError||finished!==true){await admin.from("email_delivery_logs").update({status:"failed",error_message:"Provider accepted the message, but dispatch confirmation failed. Reconciliation required; do not resend."}).eq("id",logId);return reply({error:"Provider may have accepted the message. Reconciliation is required before retrying.",log_id:logId},503);}
       await admin.from("email_delivery_logs").update({status:"sent",provider_message_id:info.messageId||null,sent_at:new Date().toISOString(),error_message:null}).eq("id",logId);
       return reply({ok:true,message_id:info.messageId||null,recipient});
     }catch(error){
       const detail=error instanceof Error?error.message.slice(0,1000):"SMTP delivery failed";
+      if(dispatchLease){await admin.rpc("finish_email_dispatch",{p_idempotency_key:key,p_lease_token:dispatchLease,p_state:"uncertain",p_error:detail});await admin.from("email_delivery_logs").update({status:"failed",error_message:"Delivery outcome uncertain; reconciliation required before retry. "+detail}).eq("id",logId);return reply({error:"Delivery outcome is uncertain. Do not retry until reconciled.",log_id:logId},503);}
       await admin.from("email_delivery_logs").update({status:"failed",error_message:detail}).eq("id",logId);
       return reply({error:detail,log_id:logId},502);
     }finally{try{transporter?.close();}catch{}}
