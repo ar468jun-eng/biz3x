@@ -44,19 +44,52 @@ Editable quota is an internal planning cap only. Provider-enforced limits, terms
 4. Honour admin priority and allow an admin to select a specific provider for a campaign.
 5. If automatic routing is enabled, choose the next eligible provider; do not rotate identities to evade provider limits, account restrictions, reputation controls, or anti-abuse rules.
 6. Use a stable idempotency key across retries and provider changes. Never create a second send merely because the first provider timed out; reconcile provider status first.
-7. Retry transient failures only. Authentication, sender-verification, policy, quota and suppression failures must pause that route and surface an actionable error.
+7. Retry transient provider failures with bounded exponential backoff and jitter. Authentication, sender-verification, policy and quota failures disable only the affected provider route until remediated; they must not corrupt or discard the queued message.
 8. Log provider, account, campaign/message ID, recipient, message category, quota snapshot, provider message ID, outcome and timestamps. Never log credentials or full sensitive message content unnecessarily.
+9. Run unsubscribe/suppression eligibility and idempotency through a highly available, server-side preflight backed by indexed database constraints and atomic operations. These controls must be engineered as core infrastructure, not optional best-effort checks.
 
 ## Global safeguards
 
-- Maintain one central suppression/unsubscribe registry and apply it before every marketing send, regardless of provider.
+- Maintain one central suppression/unsubscribe registry and apply it before every marketing send, regardless of provider. Propagate new opt-outs to every provider and reconcile provider-side suppression state.
 - Do not import or send unsolicited scraped lists through permission-based marketing services. Marketing lists require appropriate consent and provider-policy eligibility.
 - Keep marketing campaigns separate from transactional messages.
 - Respect each provider's own free-tier caps and terms; do not create accounts or rotate senders to bypass limits.
 - Authenticate sender domains and configure SPF, DKIM and DMARC before using custom-domain sending.
-- Keep the existing approved prospecting cap and campaign approval gates intact.
+- Apply provider-specific enforced quotas and campaign approval gates; do not introduce a separate manually configured Biz3X-wide send cap.
 - Preserve the locked Biz3X outreach email design; provider integration must not alter its HTML/template.
 - Record audit events for provider changes, quota edits, manual routing overrides and campaign dispatches.
+
+## Reliability contract: suppression, unsubscribe and duplicate prevention
+
+These three controls are mandatory platform capabilities. They are not ordinary campaign filters and must not be implemented as fragile one-off checks inside individual provider adapters.
+
+### Required behaviour
+
+- **Unsubscribe and suppression:** A confirmed opt-out or suppression is an absolute send prohibition for marketing. The same central decision applies across all providers and all campaign entry points. A provider switch must never clear or bypass it.
+- **Duplicate prevention:** A message already accepted by a provider, or already reserved for dispatch under the same idempotency key, must never be sent again as a second message. Retries and provider failover reuse the same logical message identity.
+- **Eligible message:** When the recipient is not suppressed, the message is not already sent/reserved, and an eligible provider exists, these safeguards must allow dispatch. A stale UI flag, missing optional activity log, or transient read timeout must not silently mark the prospect as skipped or permanently discard the send.
+- **Transient technical fault:** Retry the check using bounded backoff, refresh/reconcile authoritative state, and retain the message in a visible retryable state. Do not classify a temporary database/network/provider timeout as an unsubscribe, duplicate, or permanent suppression.
+- **Unresolved safety state:** Never fail open. If authoritative suppression state or dispatch/idempotency state cannot be established after retries, hold only that message in `preflight_pending` / `reconciliation_required`, alert operations, and resume automatically after recovery. Do not send blindly, and do not mark it as permanently skipped or count it as a completed send.
+- **Confirmed block:** Only a positively verified opt-out/suppression or a positively reconciled prior send may produce a terminal `suppressed` or `duplicate_prevented` result. Store the evidence, timestamp, source and decision reason.
+- **Atomic dispatch:** Use a server-side transaction/RPC or equivalent atomic claim to reserve the logical message and enforce a unique idempotency key before provider dispatch. A plain client-side check-then-send or check-then-insert sequence is insufficient under concurrent workers.
+- **Ambiguous provider response:** If a provider times out after a request may have been accepted, query/reconcile using its idempotency key or provider message ID before retrying or failing over. Never assume timeout means not sent.
+- **Recovery:** A scheduled reconciler must revisit pending/unknown outcomes, refresh provider status, release only demonstrably stale reservations under a safe lease protocol, and resume eligible queued sends. Every transition must be auditable.
+- **Observability:** Dashboard metrics must distinguish `sent`, `suppressed`, `duplicate_prevented`, `preflight_pending`, `reconciliation_required`, `provider_deferred`, and `failed_permanent`. Show the precise reason and next retry/recovery action. Do not collapse infrastructure failures into “not emailed” or silently drop work.
+
+### Reliability and adversarial test gates
+
+1. Concurrent workers attempt the same recipient/campaign/message: exactly one provider dispatch is accepted.
+2. Provider accepts a message but the response is lost: reconciliation finds the accepted send; no second send occurs.
+3. Database/network transient outage during preflight: message remains queued and is retried; it is not silently skipped and is never sent without a verified safety decision.
+4. New unsubscribe arrives during campaign processing: the atomic final preflight sees it and blocks that marketing send.
+5. Suppression added through any provider or entry point is visible to every provider route.
+6. Repeated unsubscribe requests are idempotent and cannot remove or weaken suppression.
+7. Provider failover keeps the same logical message ID, idempotency key, template snapshot and suppression decision; failover cannot bypass policy.
+8. A confirmed suppressed recipient is never sent marketing email, even if the CRM UI or provider cache is stale.
+9. A confirmed prior send is never resent, including after worker restart, timeout, retry, or provider switch.
+10. Recovery worker resumes eligible pending messages after the underlying dependency is healthy, without manual re-entry or duplicate delivery.
+
+**Engineering target:** no silent loss, no fail-open, no duplicate dispatch, and automatic recovery from transient faults. Absolute zero downtime cannot be promised; correctness and safe recovery take priority over sending through an unknown safety state.
 
 ## Suggested implementation sequence
 
