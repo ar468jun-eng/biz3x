@@ -174,7 +174,7 @@ export default function EmailCenter({ user, profile }) {
 
   useEffect(() => {
     Promise.all([loadSettings(), loadLogs(), loadProviders(), loadDbTemplates()]).catch(e => setError(errorText(e)));
-  }, [loadSettings, loadLogs, loadProviders]);
+  }, [loadSettings, loadLogs, loadProviders, loadDbTemplates]);
 
   const saveSettings = async () => {
     setBusy(true); setError(""); setNotice("");
