@@ -179,3 +179,12 @@ test("Email Centre exposes draft creation and owner-only explicit template appro
   assert.ok(ui.includes("approve_and_pin_email_template_version"));
   assert.ok(ui.includes("template_version_id:chosenMarketingVersion?.id"));
 });
+
+test("Email Centre previews the exact HTML and subject from immutable database versions", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const ui = await readFile(new URL("../src/components/EmailCenter.jsx", import.meta.url), "utf8");
+  assert.match(ui, /<EmailTemplatePreview templates=\{templateVersions\.map\(v => \(\{/);
+  assert.match(ui, /subject: v\.subject/);
+  assert.match(ui, /html: v\.html_content/);
+  assert.match(ui, /v\.id/);
+});
