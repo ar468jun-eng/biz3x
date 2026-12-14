@@ -8,6 +8,8 @@ const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status
 const validEmail=(v:unknown):v is string=>typeof v==="string"&&v.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const safe=(v:unknown)=>String(v??"—").replace(/[^\x20-\x7E]/g," ");
 const date=(v:unknown)=>v?new Date(String(v).slice(0,10)+"T00:00:00").toLocaleDateString("en-US"):"—";
+const escapeTemplateValue=(v:unknown)=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const renderTemplate=(html:string,vars:Record<string,unknown>)=>html.replace(/{{\s*([a-zA-Z0-9_]+)\s*}}/g,(_m,key)=>escapeTemplateValue(vars[key]??""));
 const money=(v:unknown,c:string)=>{try{return new Intl.NumberFormat("en-US",{style:"currency",currency:c||"USD"}).format(Number(v||0));}catch{return (c||"USD")+" "+Number(v||0).toFixed(2);}};
 
 async function makePdf(kind:"agreement"|"invoice", doc:any, client:any, agreement:any|null) {
@@ -177,7 +179,9 @@ Deno.serve(async(req)=>{
     const emailType=body.action==="test"?"smtp_test":(typeof body.email_type==="string"?body.email_type.slice(0,60):"manual");
     if(!validEmail(recipient))return reply({error:"Enter a valid recipient email address."},400);
     if(typeof subject!=="string"||!subject.trim()||subject.length>180)return reply({error:"Subject is required and must be under 180 characters."},400);
-    if(typeof message!=="string"||!message.trim()||message.length>20000)return reply({error:"Message is required and must be under 20,000 characters."},400);
+    if(typeof message!=="string"||!message.trim()||message.length>20000)return reply({error:"Plain-text alternative is required and must be under 20,000 characters."},400);
+    if(body.html_content!==undefined&&body.html_content!==null&&(typeof body.html_content!=="string"||body.html_content.length>200000))return reply({error:"HTML template is invalid or exceeds 200,000 characters."},400);
+    const htmlContent=typeof body.html_content==="string"&&body.html_content.trim()?renderTemplate(body.html_content,body.template_variables&&typeof body.template_variables==="object"?body.template_variables:{}):null;
     const key=typeof body.idempotency_key==="string"?body.idempotency_key.slice(0,120):crypto.randomUUID();
     const {data:existing}=await admin.from("email_delivery_logs").select("id,status,provider_message_id").eq("idempotency_key",key).maybeSingle();
     if(existing?.status==="sent")return reply({ok:true,duplicate:true,message_id:existing.provider_message_id});
@@ -191,7 +195,7 @@ Deno.serve(async(req)=>{
       await transporter.verify();
       const signature=typeof settings.signature==="string"&&settings.signature.trim()?"\\n\\n"+settings.signature.trim():"";
       const textBody=String(message).trim()+signature;
-      const html=`<div style="font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.6">${String(message).trim().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div><hr><small>Biz3X · Business Growth. Simplified.</small>`;
+      const html=htmlContent||`<div style="font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.6">${String(message).trim().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div><hr><small>Biz3X · Business Growth. Simplified.</small>`;
       const info=await transporter.sendMail({from:{name:settings.from_name||"Biz3X",address:settings.from_email},to:recipient,replyTo:settings.reply_to||settings.from_email,subject:subject.trim(),text:textBody,html});
       await admin.from("email_delivery_logs").update({status:"sent",provider_message_id:info.messageId||null,sent_at:new Date().toISOString(),error_message:null}).eq("id",logId);
       return reply({ok:true,message_id:info.messageId||null,recipient});
