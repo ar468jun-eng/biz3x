@@ -109,3 +109,11 @@ test("EmailOctopus connection test uses v2 read-only lists endpoint and is not a
   assert.match(edge, /emailoctopus"&&\(!response\.headers\.get\("content-type"\)/);
   assert.doesNotMatch(edge, /account\.provider_key==="emailoctopus"\)[\s\S]{0,250}sendMail/);
 });
+
+test("EmailOctopus is excluded from email sending adapters", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const edge = await readFile(new URL("../supabase/functions/biz3x-email/index.ts", import.meta.url), "utf8");
+  const routing = edge.match(/const supported=\[([^\]]+)\]/);
+  assert.ok(routing);
+  assert.doesNotMatch(routing[1], /emailoctopus/);
+});
