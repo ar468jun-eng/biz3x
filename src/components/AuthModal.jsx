@@ -73,8 +73,6 @@ export default function AuthModal({ mode = "login", recoveryAuthorized = false, 
         setPassword("");
       } else if (view === "forgot") {
         const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-          // The reset email template appends a one-time token_hash. Keeping this
-          // redirect at the site root makes the same link work on another device.
           redirectTo: `${window.location.origin}/`
         });
         if (error) throw error;
@@ -112,25 +110,6 @@ export default function AuthModal({ mode = "login", recoveryAuthorized = false, 
     } catch (error) {
       showError(error?.message || "Something went wrong. Please try again.");
     } finally {
-      setBusy(false);
-    }
-  };
-
-  const google = async () => {
-    if (!supabase) {
-      showError("Authentication is not configured. Please contact Biz3X support.");
-      return;
-    }
-    setBusy(true);
-    setMessage("");
-    try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: window.location.origin }
-      });
-      if (error) throw error;
-    } catch (error) {
-      showError(error?.message || "Google sign-in could not be started.");
       setBusy(false);
     }
   };
@@ -180,7 +159,6 @@ export default function AuthModal({ mode = "login", recoveryAuthorized = false, 
           </form>
         )}
 
-        {view === "login" && !recoveryComplete && <button className="biz-auth-google" type="button" onClick={google} disabled={busy}>Continue with Google</button>}
         {message && !recoveryComplete && <p className={`biz-auth-message ${messageType}`} role={messageType === "error" ? "alert" : "status"}>{message}</p>}
         {!recoveryComplete && <div className="biz-auth-links">
           {view === "login" && <><button type="button" onClick={() => { setView("forgot"); setMessage(""); }}>Forgot password?</button><span>New to Biz3X?</span><button type="button" onClick={() => { setView("register"); setMessage(""); }}>Create account</button></>}

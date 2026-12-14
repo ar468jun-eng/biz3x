@@ -20,7 +20,7 @@ export function validateEnquiry(form) {
   const phone = String(form?.phone || "").trim();
   if (!phone) return "Please enter your phone number.";
   const phoneDigits = phone.replace(/\D/g, "");
-  if (phoneDigits.length < 6 || phoneDigits.length > 15) return "Please enter a valid phone number (6–15 digits).";
+  if (phoneDigits.length !== 10) return "Please enter a valid phone number using exactly 10 local digits (without the country calling code).";
 
   if (["quote", "consultation"].includes(form?.requestType) && !String(form.projectDetails || "").trim()) {
     return "Please describe your project requirements.";
@@ -34,7 +34,7 @@ export function buildEnquiryPayload(form, clientId = null) {
     country.code === String(form.phoneCountryCode || "") ||
     country.callingCode === String(form.phoneCountryCode || "")
   );
-  const callingCode = selectedCountry?.callingCode || String(form.phoneCountryCode || "+91").trim();
+  const callingCode = selectedCountry?.callingCode || "+91";
   const phoneDigits = String(form.phone || "").replace(/\D/g, "");
 
   return {
