@@ -50,7 +50,7 @@ async function sendViaRegisteredProvider(admin:any, category:string, message:any
     }else if(account.provider_key==="mailchimp"){
       if(category!=="transactional"){await admin.rpc("finish_biz3x_provider_usage",{p_idempotency_key:reservationKey,p_state:"failed"});throw new Error("Mailchimp Transactional is restricted to transactional messages. Use a consent-based campaign workflow for marketing.");}
       endpoint="https://mandrillapp.com/api/1.0/messages/send";headers={"Content-Type":"application/json"};
-      payload={key:credentials.api_key,message:{from_email:account.sender_email,from_name:message.fromName||"Biz3X,to:[{email:message.to,type:"to"}],subject:message.subject,text:message.text,html,headers:account.reply_to?{"Reply-To":account.reply_to}:{}}};
+      payload={key:credentials.api_key,message:{from_email:account.sender_email,from_name:message.fromName||"Biz3X",to:[{email:message.to,type:"to"}],subject:message.subject,text:message.text,html,headers:account.reply_to?{"Reply-To":account.reply_to}:{}}};
     }else{
       const transporter=nodemailer.createTransport({host:credentials.host||"smtp.gmail.com",port:Number(credentials.port||465),secure:credentials.secure===undefined?true:Boolean(credentials.secure),auth:{user:credentials.username,pass:credentials.password},connectionTimeout:15000,greetingTimeout:10000,socketTimeout:20000});
       try{
@@ -294,14 +294,14 @@ Deno.serve(async(req)=>{
     let credentials:any;try{credentials=JSON.parse(secret);}catch{return reply({error:"Stored credential format is invalid."},409);}
     let endpoint="",headers:Record<string,string>={};
     if(account.provider_key==="brevo"){endpoint="https://api.brevo.com/v3/account";headers={"api-key":credentials.api_key,"Accept":"application/json"};}
-    else if(account.provider_key==="mailjet"){endpoint="https://api.mailjet.com/v3/REST/myprofile";headers={"Authorization":"Basic "+btoa(credentials.api_key+":"+credentials.api_secret),"Accept":"application/json"};}
+    else if(account.provider_key==="mailjet"){endpoint="https://api.mailjet.com/v3/REST/myprofile";headers={"Authorization":"Basic "+btoa(credentials.api_key+":"+credentials.api_secret),"Accept":"application/json"};}\n    else if(account.provider_key==="mailchimp"){endpoint="https://mandrillapp.com/api/1.0/users/ping";headers={"Content-Type":"application/json"};}
     else if(["google_smtp","custom_smtp"].includes(account.provider_key)){
       const transporter=nodemailer.createTransport({host:credentials.host,port:Number(credentials.port),secure:Boolean(credentials.secure),auth:{user:credentials.username,pass:credentials.password},connectionTimeout:12000,greetingTimeout:10000,socketTimeout:15000});
       try{await transporter.verify();}catch(error){const detail=error instanceof Error?error.message.slice(0,300):"SMTP verification failed";await admin.from("email_provider_accounts").update({last_health_status:"failed",last_health_check_at:new Date().toISOString(),is_enabled:false}).eq("id",account.id);return reply({error:detail},502);}finally{transporter.close();}
       await admin.from("email_provider_accounts").update({last_health_status:"healthy",last_health_check_at:new Date().toISOString()}).eq("id",account.id);
       return reply({ok:true,provider:account.provider_key,status:"healthy",message:"SMTP connection verified. Sending remains disabled until you enable the account."});
     }else return reply({error:"Connection test adapter is not yet implemented for "+account.provider_key+". Account remains disabled."},501);
-    const response=await fetch(endpoint,{headers,signal:AbortSignal.timeout(15000)});
+    const response=await fetch(endpoint,{method:account.provider_key==="mailchimp"?"POST":"GET",headers,...(account.provider_key==="mailchimp"?{body:JSON.stringify({key:credentials.api_key})}:{}),signal:AbortSignal.timeout(15000)});
     if(!response.ok){const authFailure=response.status===401||response.status===403;await admin.from("email_provider_accounts").update({last_health_status:authFailure?"failed":"degraded",last_health_check_at:new Date().toISOString(),...(authFailure?{is_enabled:false}:{})}).eq("id",account.id);return reply({error:"Provider connection test failed ("+response.status+"). Account remains disabled."},502);}
     await admin.from("email_provider_accounts").update({last_health_status:"healthy",last_health_check_at:new Date().toISOString()}).eq("id",account.id);
     return reply({ok:true,provider:account.provider_key,status:"healthy",message:"Provider API authentication verified. Sending remains disabled until you enable the account."});
