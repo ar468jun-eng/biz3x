@@ -303,6 +303,7 @@ Deno.serve(async(req)=>{
     else if(account.provider_key==="sender"){endpoint="https://api.sender.net/v2/message/send";headers={"Authorization":"Bearer "+credentials.api_key,"Accept":"application/json","Content-Type":"application/json","Idempotency-Key":"biz3x-provider-test-"+account.id};}
     else if(account.provider_key==="mailchimp"){endpoint="https://mandrillapp.com/api/1.0/users/ping";headers={"Content-Type":"application/json"};}
     else if(account.provider_key==="mailerlite"){endpoint="https://connect.mailerlite.com/api/groups?limit=1";headers={"Authorization":"Bearer "+credentials.api_token,"Accept":"application/json","Content-Type":"application/json"};}
+    else if(account.provider_key==="hubspot"){endpoint="https://api.hubapi.com/crm/v3/objects/contacts?limit=1";headers={"Authorization":"Bearer "+credentials.access_token,"Accept":"application/json"};}
     else if(account.provider_key==="zoho_campaigns"){
       const region=String((account.provider_config||{}).region||"com").toLowerCase();
       const zohoHosts:Record<string,string>={com:"https://campaigns.zoho.com/api/v1.1",eu:"https://campaigns.zoho.eu/api/v1.1",in:"https://campaigns.zoho.in/api/v1.1",com_au:"https://campaigns.zoho.com.au/api/v1.1",jp:"https://campaigns.zoho.jp/api/v1.1"};
