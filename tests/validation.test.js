@@ -126,3 +126,18 @@ test("HTML marketing dispatch fails closed until an approved locked version is p
   assert.match(edge, /approved, locked database template version is pinned and hash-verified/);
   assert.match(edge, /sendViaRegisteredProvider\(admin,isMarketingEmail\?"marketing":"transactional"/);
 });
+
+test("Design 02 restaurant master source preserves the emailed artwork and required content", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const html = await readFile(new URL("../email-templates/design-02-restaurant-master.html", import.meta.url), "utf8");
+  assert.match(html, /bgcolor="#E9EDE3"/);
+  assert.match(html, /#C8F169/);
+  assert.match(html, /#20251F/);
+  assert.match(html, /RESTAURANT SUPPORT/);
+  assert.match(html, /DoorDash and Uber Eats listing management/);
+  assert.match(html, /Invoice processing, data entry, inventory and product updates/);
+  assert.match(html, /LET&#39;S TALK ABOUT YOUR BUSINESS/);
+  assert.match(html, /biz3xofficial@gmail\.com/);
+  assert.match(html, /unsubscribe/);
+  assert.match(html, /\[Add one genuine, verified observation about this restaurant or its online presence\.\]/);
+});
