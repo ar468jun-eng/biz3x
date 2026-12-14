@@ -300,7 +300,7 @@ Deno.serve(async(req)=>{
     let endpoint="",headers:Record<string,string>={};
     if(account.provider_key==="brevo"){endpoint="https://api.brevo.com/v3/account";headers={"api-key":credentials.api_key,"Accept":"application/json"};}
     else if(account.provider_key==="mailjet"){endpoint="https://api.mailjet.com/v3/REST/myprofile";headers={"Authorization":"Basic "+btoa(credentials.api_key+":"+credentials.api_secret),"Accept":"application/json"};}
-    else if(account.provider_key==="emailoctopus"){endpoint="https://api.emailoctopus.com/lists?limit=1";headers={"Authorization":"Bearer "+credentials.api_key,"Accept":"application/json"};}
+    else if(account.provider_key==="emailoctopus"){endpoint="https://api.emailoctopus.com/lists";headers={"Authorization":"Bearer "+credentials.api_key,"Accept":"application/json"};}
     else if(account.provider_key==="sender"){endpoint="https://api.sender.net/v2/subscribers?page=1&limit=1";headers={"Authorization":"Bearer "+credentials.api_key,"Accept":"application/json","Content-Type":"application/json"};}
     else if(account.provider_key==="mailchimp"){endpoint="https://mandrillapp.com/api/1.0/users/ping";headers={"Content-Type":"application/json"};}
     else if(account.provider_key==="mailerlite"){endpoint="https://connect.mailerlite.com/api/groups?limit=1";headers={"Authorization":"Bearer "+credentials.api_token,"Accept":"application/json","Content-Type":"application/json"};}
