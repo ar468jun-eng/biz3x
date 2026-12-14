@@ -22,7 +22,7 @@ export default function EmailCenter({ user, profile }) {
   const [section, setSection] = useState("settings");
   const [providerAccounts, setProviderAccounts] = useState([]);
   const [providerLoadError, setProviderLoadError] = useState("");
-  const [providerSaving, setProviderSaving] = useState(false);
+  const [providerSaving, setProviderSaving] = useState(false);\n  const [credentialTarget, setCredentialTarget] = useState("");\n  const [credentialJson, setCredentialJson] = useState("");\n  const [providerActionBusy, setProviderActionBusy] = useState(false);
   const [providerForm, setProviderForm] = useState({provider_key:"google_smtp",account_key:"",display_name:"",sender_email:"",reply_to:"",priority:100,daily_quota:"",monthly_quota:"",safety_buffer_percent:10,allowed_categories:["transactional"]});
   const [settings, setSettings] = useState({
     smtp_host: "smtp.gmail.com", smtp_port: 465, smtp_secure: true,
@@ -70,6 +70,44 @@ export default function EmailCenter({ user, profile }) {
       await loadProviders();
     } catch(e) { setProviderLoadError(errorText(e)); }
     finally { setProviderSaving(false); }
+  };
+
+  const saveProviderCredentials = async () => {
+    setProviderActionBusy(true); setProviderLoadError(""); setNotice("");
+    try {
+      const credentials=JSON.parse(credentialJson);
+      const {data,error:e}=await supabase.functions.invoke("biz3x-email",{body:{action:"save_provider_credentials",provider_account_id:credentialTarget,credentials}});
+      if(e) throw e;
+      if(data?.error) throw new Error(data.error);
+      setCredentialJson(""); setCredentialTarget("");
+      setNotice("Credential saved in Supabase Vault. The account remains disabled until its connection test passes.");
+      await loadProviders();
+    } catch(e) { setProviderLoadError(errorText(e)); }
+    finally { setProviderActionBusy(false); }
+  };
+
+  const testProviderConnection = async id => {
+    setProviderActionBusy(true); setProviderLoadError(""); setNotice("");
+    try {
+      const {data,error:e}=await supabase.functions.invoke("biz3x-email",{body:{action:"test_provider_connection",provider_account_id:id}});
+      if(e) throw e;
+      if(data?.error) throw new Error(data.error);
+      setNotice(data?.message || "Connection verified.");
+      await loadProviders();
+    } catch(e) { setProviderLoadError(errorText(e)); await loadProviders(); }
+    finally { setProviderActionBusy(false); }
+  };
+
+  const setProviderEnabled = async (account, enabled) => {
+    if(enabled && account.last_health_status!=="healthy") { setProviderLoadError("Run a successful connection test before enabling this provider."); return; }
+    setProviderActionBusy(true); setProviderLoadError(""); setNotice("");
+    try {
+      const {error:e}=await supabase.from("email_provider_accounts").update({is_enabled:enabled}).eq("id",account.id);
+      if(e) throw e;
+      setNotice(enabled?"Provider enabled. It is now eligible only for its configured categories and operational quotas.":"Provider disabled.");
+      await loadProviders();
+    } catch(e) { setProviderLoadError(errorText(e)); }
+    finally { setProviderActionBusy(false); }
   };
 
   const loadLogs = useCallback(async () => {
@@ -206,7 +244,17 @@ export default function EmailCenter({ user, profile }) {
       {providerLoadError && <div className="biz-alert error"><AlertCircle size={17}/>{providerLoadError}. Apply the reviewed provider-registry migration in a non-production environment before using this section.</div>}
       <div className="biz-panel" style={{marginTop:16}}><h3>Register provider account</h3><p>Registration creates a disabled account record only. Configure credentials through the secured server-side credential workflow before enabling an account. Set optional internal daily/monthly ceilings below provider limits; the safety buffer reserves headroom.</p><div className="biz-form-grid"><label className="biz-field">Provider<select value={providerForm.provider_key} onChange={e=>setProviderForm(v=>({...v,provider_key:e.target.value}))}>{["sender","emailoctopus","brevo","zoho_campaigns","mailjet","mailerlite","mailchimp","hubspot","google_smtp","custom_smtp"].map(k=><option key={k} value={k}>{k.replaceAll("_"," ")}</option>)}</select></label><label className="biz-field">Account key<input value={providerForm.account_key} onChange={e=>setProviderForm(v=>({...v,account_key:e.target.value}))} placeholder="e.g. google-primary"/></label><label className="biz-field">Display name<input value={providerForm.display_name} onChange={e=>setProviderForm(v=>({...v,display_name:e.target.value}))} placeholder="Primary Google SMTP"/></label><label className="biz-field">Sender email<input type="email" value={providerForm.sender_email} onChange={e=>setProviderForm(v=>({...v,sender_email:e.target.value}))} placeholder="hello@biz3x.com"/></label><label className="biz-field">Reply-To email<input type="email" value={providerForm.reply_to} onChange={e=>setProviderForm(v=>({...v,reply_to:e.target.value}))} placeholder="support@biz3x.com"/></label><label className="biz-field">Routing priority<input type="number" min="1" max="10000" value={providerForm.priority} onChange={e=>setProviderForm(v=>({...v,priority:e.target.value}))}/></label><label className="biz-field">Daily operational quota<input type="number" min="0" value={providerForm.daily_quota} onChange={e=>setProviderForm(v=>({...v,daily_quota:e.target.value}))} placeholder="No internal ceiling"/></label><label className="biz-field">Monthly operational quota<input type="number" min="0" value={providerForm.monthly_quota} onChange={e=>setProviderForm(v=>({...v,monthly_quota:e.target.value}))} placeholder="No internal ceiling"/></label><label className="biz-field">Safety buffer (%)<input type="number" min="0" max="50" value={providerForm.safety_buffer_percent} onChange={e=>setProviderForm(v=>({...v,safety_buffer_percent:e.target.value}))}/></label><label className="biz-field">Allowed category<select value={providerForm.allowed_categories[0]} onChange={e=>setProviderForm(v=>({...v,allowed_categories:[e.target.value]}))}><option value="transactional">Transactional</option><option value="marketing">Marketing (permission-based only)</option><option value="internal">Internal</option></select></label></div><button className="biz-btn primary" disabled={providerSaving} onClick={saveProvider}>{providerSaving?"Registering…":"Register disabled provider"}</button></div>
       {!!providerAccounts.length && <div className="biz-table-wrap"><table><thead><tr><th>Provider</th><th>Account</th><th>Sender</th><th>Categories</th><th>Priority</th><th>Daily cap</th><th>Monthly cap</th><th>Enabled</th><th>Health</th></tr></thead><tbody>{providerAccounts.map(p => <tr key={p.id}><td><strong>{p.provider_key.replaceAll("_"," ")}</strong></td><td>{p.display_name}<small>{p.account_key}</small></td><td>{p.sender_email}</td><td>{(p.allowed_categories || []).join(", ")}</td><td>{p.priority}</td><td>{p.daily_quota ?? "Provider limit"}</td><td>{p.monthly_quota ?? "Provider limit"}</td><td>{p.is_enabled ? "Enabled" : "Disabled"}</td><td>{p.last_health_status || "Unknown"}</td></tr>)}</tbody></table></div>}
-      <p className="biz-email-hint">New accounts remain disabled. Server-side credential vaulting, provider-specific connection tests, quota reconciliation and safe routing are required before live dispatch. Do not register scraped prospect lists with permission-based marketing providers unless consent and provider terms permit it.</p>
+      <div className="biz-panel" style={{marginTop:16}}>
+        <h3>Secure credentials & connection test</h3>
+        <p>Choose an account and paste its credential fields as JSON. The browser sends them only to the authenticated Edge Function; secrets are written to Vault and never returned. Google SMTP accounts must each be registered separately with a unique account key.</p>
+        <div className="biz-form-grid">
+          <label className="biz-field">Provider account<select value={credentialTarget} onChange={e=>setCredentialTarget(e.target.value)}><option value="">Choose account…</option>{providerAccounts.map(p=><option key={p.id} value={p.id}>{p.display_name} · {p.provider_key} · {p.account_key}</option>)}</select></label>
+          <label className="biz-field">Credential JSON<textarea rows="4" value={credentialJson} onChange={e=>setCredentialJson(e.target.value)} placeholder={'{"api_key":"…"} or SMTP {"host":"smtp.gmail.com","port":"465","secure":"true","username":"…","password":"…"}'} autoComplete="off"/></label>
+        </div>
+        <button className="biz-btn primary" disabled={providerActionBusy || !credentialTarget || !credentialJson.trim()} onClick={saveProviderCredentials}>{providerActionBusy?"Saving…":"Save credentials securely"}</button>
+      </div>
+      {!!providerAccounts.length && <div className="biz-table-wrap"><table><thead><tr><th>Provider</th><th>Account</th><th>Sender</th><th>Categories</th><th>Priority</th><th>Daily cap</th><th>Monthly cap</th><th>Enabled</th><th>Health</th><th>Actions</th></tr></thead><tbody>{providerAccounts.map(p => <tr key={p.id}><td><strong>{p.provider_key.replaceAll("_"," ")}</strong></td><td>{p.display_name}<small>{p.account_key}</small></td><td>{p.sender_email}</td><td>{(p.allowed_categories || []).join(", ")}</td><td>{p.priority}</td><td>{p.daily_quota ?? "Provider limit"}</td><td>{p.monthly_quota ?? "Provider limit"}</td><td>{p.is_enabled ? "Enabled" : "Disabled"}</td><td>{p.last_health_status || "Unknown"}</td><td><button className="biz-btn secondary" disabled={providerActionBusy} onClick={()=>testProviderConnection(p.id)}>Test</button> <button className="biz-btn secondary" disabled={providerActionBusy || (!p.is_enabled && p.last_health_status!=="healthy")} onClick={()=>setProviderEnabled(p,!p.is_enabled)}>{p.is_enabled?"Disable":"Enable"}</button></td></tr>)}</tbody></table></div>}
+      <p className="biz-email-hint">Accounts without a completed adapter remain visible but cannot send. Do not use permission-based campaign platforms for scraped or non-consented prospects. Provider terms and actual provider limits always override internal quotas.</p>
     </div>}
 
     {section === "compose" && <div className="biz-panel">
