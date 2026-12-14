@@ -11,6 +11,27 @@ const date=(v:unknown)=>v?new Date(String(v).slice(0,10)+"T00:00:00").toLocaleDa
 const escapeTemplateValue=(v:unknown)=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const renderTemplate=(html:string,vars:Record<string,unknown>)=>html.replace(/{{\s*([a-zA-Z0-9_]+)\s*}}/g,(_m,key)=>escapeTemplateValue(vars[key]??""));
 const sha256=async(value:string)=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)))).map(b=>b.toString(16).padStart(2,"0")).join("");
+const renderPlainTemplate=(value:string,vars:Record<string,unknown>)=>value.replace(/{{\s*([a-zA-Z0-9_]+)\s*}}/g,(_m,key)=>String(vars[key]??""));
+async function loadPinnedMarketingTemplate(admin:any,templateId:unknown,versionId:unknown,variables:unknown){
+  if(typeof templateId!=="string"||typeof versionId!=="string") throw new Error("Select an approved, pinned marketing template version.");
+  const {data:template,error:templateError}=await admin.from("email_templates").select("id,category,is_active,is_locked,pinned_version_id").eq("id",templateId).maybeSingle();
+  if(templateError||!template) throw new Error("Marketing template was not found.");
+  if(template.category!=="marketing"||!template.is_active||!template.is_locked||template.pinned_version_id!==versionId) throw new Error("The selected template version is not the active, locked, pinned marketing version.");
+  const {data:version,error:versionError}=await admin.from("email_template_versions").select("id,template_id,version,subject,html_content,text_content,content_sha256,approval_status,approved_at,allowed_merge_fields,required_merge_fields").eq("id",versionId).eq("template_id",templateId).maybeSingle();
+  if(versionError||!version||version.approval_status!=="approved"||!version.approved_at) throw new Error("The selected template version is not approved.");
+  const actual=await sha256(version.subject+"\n"+version.html_content+"\n"+(version.text_content||""));
+  if(actual!==String(version.content_sha256||"").toLowerCase()) throw new Error("Approved template integrity check failed. Dispatch is blocked.");
+  const vars=variables&&typeof variables==="object"&&!Array.isArray(variables)?variables as Record<string,unknown>:{};
+  const allowed=Array.isArray(version.allowed_merge_fields)?version.allowed_merge_fields:[];
+  const required=Array.isArray(version.required_merge_fields)?version.required_merge_fields:[];
+  if(Object.keys(vars).some(key=>!allowed.includes(key))) throw new Error("The request contains an unapproved template merge field.");
+  const missing=required.filter((key:string)=>!String(vars[key]??"").trim());
+  if(missing.length) throw new Error("Required template fields are missing: "+missing.join(", "));
+  const html=renderTemplate(version.html_content,vars),text=renderPlainTemplate(String(version.text_content||""),vars);
+  if(/{{\s*[a-zA-Z0-9_]+\s*}}/.test(html)||/{{\s*[a-zA-Z0-9_]+\s*}}/.test(text)) throw new Error("The approved template contains unresolved merge fields.");
+  if(/\[(?:Restaurant Name|Add one genuine, verified observation[^\]]*)\]/i.test(html)) throw new Error("The Design 02 source contains unfinished personalisation placeholders. Create and approve a completed candidate version first.");
+  return {subject:version.subject,html,text,templateId:template.id,versionId:version.id,version:version.version,sha256:actual};
+}
 const money=(v:unknown,c:string)=>{try{return new Intl.NumberFormat("en-US",{style:"currency",currency:c||"USD"}).format(Number(v||0));}catch{return (c||"USD")+" "+Number(v||0).toFixed(2);}};
 
 
@@ -338,17 +359,22 @@ Deno.serve(async(req)=>{
     ]);
 
     const recipient=body.action==="test"?user.email:body.to;
-    const subject=body.action==="test"?"Biz3X SMTP connection test":body.subject;
-    const message=body.action==="test"?"Your Biz3X admin email account is configured correctly. This is a test message.":body.message;
+    let subject=body.action==="test"?"Biz3X SMTP connection test":body.subject;
+    let message=body.action==="test"?"Your Biz3X admin email account is configured correctly. This is a test message.":body.message;
     const emailType=body.action==="test"?"smtp_test":(typeof body.email_type==="string"?body.email_type.slice(0,60):"manual");
     if(!validEmail(recipient))return reply({error:"Enter a valid recipient email address."},400);
     if(typeof subject!=="string"||!subject.trim()||subject.length>180)return reply({error:"Subject is required and must be under 180 characters."},400);
     if(typeof message!=="string"||!message.trim()||message.length>20000)return reply({error:"Plain-text alternative is required and must be under 20,000 characters."},400);
     if(body.html_content!==undefined&&body.html_content!==null&&(typeof body.html_content!=="string"||body.html_content.length>200000))return reply({error:"HTML template is invalid or exceeds 200,000 characters."},400);
-    const htmlContent=typeof body.html_content==="string"&&body.html_content.trim()?renderTemplate(body.html_content,body.template_variables&&typeof body.template_variables==="object"?body.template_variables:{}):null;
     const normalizedEmailType=emailType.toLowerCase();
     const isMarketingEmail=["marketing","newsletter","campaign","outreach","marketing-newsletter"].includes(normalizedEmailType)||normalizedEmailType.includes("marketing");
-    if(isMarketingEmail&&htmlContent)return reply({error:"HTML marketing dispatch is paused until an approved, locked database template version is pinned and hash-verified. Client-supplied HTML cannot override the approved design."},409);
+    let htmlContent=typeof body.html_content==="string"&&body.html_content.trim()?renderTemplate(body.html_content,body.template_variables&&typeof body.template_variables==="object"?body.template_variables:{}):null;
+    let approvedTemplate:any=null;
+    if(isMarketingEmail){
+      if(body.html_content!==undefined&&body.html_content!==null)return reply({error:"Client-supplied HTML is not accepted for marketing. Select an approved pinned template version."},400);
+      try{approvedTemplate=await loadPinnedMarketingTemplate(admin,body.template_id,body.template_version_id,body.template_variables);subject=approvedTemplate.subject;message=approvedTemplate.text;htmlContent=approvedTemplate.html;if(!message.trim())return reply({error:"The approved template must include a plain-text alternative."},409);}
+      catch(error){return reply({error:error instanceof Error?error.message:"Approved template validation failed."},409);}
+    }
     const key=typeof body.idempotency_key==="string"?body.idempotency_key.slice(0,120):crypto.randomUUID();
     const {data:existing}=await admin.from("email_delivery_logs").select("id,status,provider_message_id").eq("idempotency_key",key).maybeSingle();
     if(existing?.status==="sent")return reply({ok:true,duplicate:true,message_id:existing.provider_message_id});
@@ -360,7 +386,7 @@ Deno.serve(async(req)=>{
     let dispatchLease:string|null=null;
     try{
       
-      const fingerprint=await sha256(JSON.stringify({recipient,subject:subject.trim(),message:String(message).trim(),html:htmlContent,emailType}));
+      const fingerprint=await sha256(JSON.stringify({recipient,subject:subject.trim(),message:String(message).trim(),html:htmlContent,emailType,template_id:approvedTemplate?.templateId||null,template_version_id:approvedTemplate?.versionId||null,template_sha256:approvedTemplate?.sha256||null}));
       const {data:claim,error:claimError}=await admin.rpc("claim_email_dispatch",{p_idempotency_key:key,p_request_fingerprint:fingerprint});
       if(claimError||!claim)return reply({error:"Could not safely claim this email for dispatch. No email was sent."},503);
       if(claim.status!=="claimed")return reply({error:claim.status==="reconciliation_required"?"Previous delivery may have been accepted; reconcile before retrying.":claim.status==="in_progress"?"This email is already being processed.":"This idempotency key was already used with different message content or was already sent.",status:claim.status},409);
