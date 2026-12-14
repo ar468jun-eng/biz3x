@@ -201,6 +201,7 @@ export default function EmailCenter({ user, profile }) {
         <label className="biz-field">Subject<input value={subject} onChange={e => setSubject(e.target.value)} placeholder="Email subject"/></label>
         <label className="biz-field">Plain-text alternative<textarea rows="10" value={message} onChange={e => setMessage(e.target.value)} placeholder="Write the accessible plain-text alternative…"/></label>
       </div>
+      {selectedHtmlTemplate && <div className="biz-form-grid"><div className="biz-field" style={{gridColumn:"1 / -1"}}><strong>Personalise selected template</strong><small>Complete every field so no placeholder text is sent.</small></div>{templateKeys(selectedHtmlTemplate.html).map(key => <label className="biz-field" key={key}>{key.replaceAll("_"," ")}<input value={templateVariables[key] || ""} onChange={e => setTemplateVariables(v => ({...v,[key]:e.target.value}))} placeholder={"Enter " + key.replaceAll("_"," ")}/></label>)}</div>}
       <p className="biz-email-hint">Template variables such as {"{{client_name}}"} and {"{{invoice_number}}"} are placeholders for now; replace them with the client's actual details before sending.</p>
       <div className="biz-modal-actions"><button className="biz-btn primary" disabled={busy || !settings.is_enabled || !to.trim() || !subject.trim() || !message.trim()} onClick={() => send("send")}><Send size={15}/>{busy ? "Sending…" : "Send email"}</button></div>
       {!settings.is_enabled && <p className="biz-empty">Configure and test your SMTP account before sending emails.</p>}
