@@ -333,6 +333,16 @@ export default function EmailCenter({ user, profile }) {
       <div className="biz-table-wrap" style={{marginTop:16}}><table><thead><tr><th>Template</th><th>Category</th><th>Current pin</th><th>Version</th><th>Status</th><th>SHA-256</th><th>Action</th></tr></thead><tbody>
         {dbEmailTemplates.flatMap(t => templateVersions.filter(v=>v.template_id===t.id).map(v => <tr key={v.id}><td><strong>{t.display_name}</strong><small>{t.template_key}</small></td><td>{t.category}</td><td>{t.pinned_version_id===v.id?"Pinned": "—"}</td><td>v{v.version}</td><td>{v.approval_status}</td><td><small>{v.content_sha256}</small></td><td>{v.approval_status==="draft" && profile?.role==="owner" ? <button className="biz-btn secondary" disabled={templateBusy} onClick={()=>approveTemplateVersion(v)}>Review & approve</button> : "—"}</td></tr>))}
       </tbody></table>{!templateVersions.length && <p className="biz-empty">No database template versions yet. Create a draft to begin the approval workflow.</p>}</div>
+      <div className="biz-panel" style={{marginTop:16}}>
+        <h3>Saved-version preview</h3>
+        <p>This preview is loaded from the exact HTML and subject stored in the selected immutable database version. Desktop and mobile views are isolated from the Email Centre and never send email.</p>
+        <EmailTemplatePreview templates={templateVersions.map(v => ({
+          id: v.id,
+          name: (dbEmailTemplates.find(t => t.id === v.template_id)?.display_name || "Email template") + " · v" + v.version + " · " + v.approval_status,
+          subject: v.subject,
+          html: v.html_content
+        }))} />
+      </div>
       <p className="biz-email-hint">Approval is an explicit owner action. The approval RPC recomputes the SHA-256 hash, checks the declared merge-field contract, records the approver and pins that exact version. It does not modify the original source file.</p>
     </div>}
     {section === "compose" && <div className="biz-panel">
