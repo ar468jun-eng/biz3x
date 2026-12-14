@@ -15,16 +15,16 @@ const money=(v:unknown,c:string)=>{try{return new Intl.NumberFormat("en-US",{sty
 
 
 type ProviderMessage = { messageId: string | null; provider: string; accountId: string };
-async function sendViaRegisteredProvider(admin:any, category:string, message:any, idempotencyKey:string):Promise<ProviderMessage|null>{
+async function sendViaRegisteredProvider(admin:any, category:string, message:any, idempotencyKey:string, selectedAccountId:string|null=null):Promise<ProviderMessage|null>{
   const {data:accounts,error}=await admin.from("email_provider_accounts")
     .select("id,provider_key,account_key,display_name,sender_email,reply_to,allowed_categories,provider_secret_id,provider_config")
-    .eq("is_enabled",true).order("priority",{ascending:true});
+    .eq("is_enabled",true).order("priority",{ascending:true});\n  if(selectedAccountId) accountsQuery = accountsQuery.eq("id",selectedAccountId);
   if(error) throw new Error("Could not load enabled email providers.");
   for(const account of accounts||[]){
     if(!(account.allowed_categories||[]).includes(category)) continue;
     // Only adapters with verified, implemented send contracts are dispatchable.
     // Other registered platforms remain visible but cannot be accidentally selected.
-    if(!["brevo","mailjet"].includes(account.provider_key)) continue;
+    if(!["brevo","mailjet"].includes(account.provider_key)){if(selectedAccountId) throw new Error("This provider is registered but its sending adapter is not available yet. Select Auto routing or a supported provider.");continue;}
     if(!account.provider_secret_id) continue;
     const {data:secret,error:secretError}=await admin.rpc("get_biz3x_provider_secret",{p_secret_id:account.provider_secret_id});
     if(secretError||typeof secret!=="string"||!secret) continue;
@@ -324,8 +324,8 @@ Deno.serve(async(req)=>{
       const signature=typeof settings.signature==="string"&&settings.signature.trim()?"\\n\\n"+settings.signature.trim():"";
       const textBody=String(message).trim()+signature;
       const html=htmlContent||`<div style="font-family:Arial,sans-serif;white-space:pre-wrap;line-height:1.6">${String(message).trim().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</div><hr><small>Biz3X · Business Growth. Simplified.</small>`;
-      const routed=await sendViaRegisteredProvider(admin,["marketing","newsletter","campaign","outreach"].includes(emailType.toLowerCase())?"marketing":"transactional",{to:recipient,subject:subject.trim(),text:textBody,html,fromName:settings?.from_name||"Biz3X",replyTo:settings?.reply_to||settings?.from_email},key);
-      if(!routed&&!transporter)return reply({error:"No eligible enabled provider is configured for this email category. Configure Brevo/Mailjet credentials in Supabase Vault or enable SMTP."},409);
+      const selectedProviderId=typeof body.provider_account_id==="string"&&body.provider_account_id?body.provider_account_id:null;\n      const routed=await sendViaRegisteredProvider(admin,["marketing","newsletter","campaign","outreach"].includes(emailType.toLowerCase())?"marketing":"transactional",{to:recipient,subject:subject.trim(),text:textBody,html,fromName:settings?.from_name||"Biz3X",replyTo:settings?.reply_to||settings?.from_email},key,selectedProviderId);
+      if(!routed&&selectedProviderId)return reply({error:"The selected provider is not eligible or does not have a supported adapter. No alternate provider was used."},409);\n      if(!routed&&!transporter)return reply({error:"No eligible enabled provider is configured for this email category. Configure a supported provider or enable SMTP."},409);
       const info=routed?{messageId:routed.messageId}:await transporter.sendMail({from:{name:settings.from_name||"Biz3X",address:settings.from_email},to:recipient,replyTo:settings.reply_to||settings.from_email,subject:subject.trim(),text:textBody,html});
       const {data:finished,error:finishError}=await admin.rpc("finish_email_dispatch",{p_idempotency_key:key,p_lease_token:dispatchLease,p_state:"sent",p_provider_message_id:info.messageId||null});
       if(finishError||finished!==true){await admin.from("email_delivery_logs").update({status:"failed",error_message:"Provider accepted the message, but dispatch confirmation failed. Reconciliation required; do not resend."}).eq("id",logId);return reply({error:"Provider may have accepted the message. Reconciliation is required before retrying.",log_id:logId},503);}
