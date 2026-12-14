@@ -47,8 +47,11 @@ begin
     return jsonb_build_object('status','sent','provider_message_id',v_row.provider_message_id);
   elsif v_row.state='uncertain' then
     return jsonb_build_object('status','reconciliation_required');
-  elsif v_row.state='claimed' and v_row.lease_expires_at > now() and v_row.lease_token <> v_token then
+  elsif v_row.state='claimed' and v_row.lease_expires_at > now() then
     return jsonb_build_object('status','in_progress');
+  elsif v_row.state='claimed' and v_row.lease_expires_at <= now() then
+    update public.email_dispatch_claims set state='uncertain', last_error='Dispatch lease expired; provider acceptance cannot be determined.', updated_at=now() where id=v_row.id;
+    return jsonb_build_object('status','reconciliation_required');
   end if;
 
   update public.email_dispatch_claims
