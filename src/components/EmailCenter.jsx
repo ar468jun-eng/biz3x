@@ -22,7 +22,10 @@ export default function EmailCenter({ user, profile }) {
   const [section, setSection] = useState("settings");
   const [providerAccounts, setProviderAccounts] = useState([]);
   const [providerLoadError, setProviderLoadError] = useState("");
-  const [providerSaving, setProviderSaving] = useState(false);\n  const [credentialTarget, setCredentialTarget] = useState("");\n  const [credentialJson, setCredentialJson] = useState("");\n  const [providerActionBusy, setProviderActionBusy] = useState(false);
+  const [providerSaving, setProviderSaving] = useState(false);
+  const [credentialTarget, setCredentialTarget] = useState("");
+  const [credentialJson, setCredentialJson] = useState("");
+  const [providerActionBusy, setProviderActionBusy] = useState(false);
   const [providerForm, setProviderForm] = useState({provider_key:"google_smtp",account_key:"",display_name:"",sender_email:"",reply_to:"",priority:100,daily_quota:"",monthly_quota:"",safety_buffer_percent:10,allowed_categories:["transactional"]});
   const [settings, setSettings] = useState({
     smtp_host: "smtp.gmail.com", smtp_port: 465, smtp_secure: true,
