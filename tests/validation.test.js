@@ -78,3 +78,15 @@ test("manual SMTP send uses atomic claim and holds uncertain outcomes", async ()
   assert.match(edge, /p_state:"uncertain"/);
   assert.match(edge, /Do not retry until reconciled/);
 });
+
+
+test("email provider connection checks use read-only MailerLite and Zoho endpoints", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const edge = await readFile(new URL("../supabase/functions/biz3x-email/index.ts", import.meta.url), "utf8");
+  assert.match(edge, /connect\.mailerlite\.com\/api\/groups\?limit=1/);
+  assert.match(edge, /Bearer \"\+credentials\.api_token/);
+  assert.match(edge, /getmailinglists\?resfmt=JSON&fromindex=1&range=1/);
+  assert.match(edge, /Zoho-oauthtoken \"\+credentials\.access_token/);
+  assert.match(edge, /zohoHosts:Record<string,string>/);
+  assert.match(edge, /Sending remains disabled until you enable the account/);
+});
