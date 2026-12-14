@@ -22,6 +22,8 @@ export default function EmailCenter({ user, profile }) {
   const [section, setSection] = useState("settings");
   const [providerAccounts, setProviderAccounts] = useState([]);
   const [providerLoadError, setProviderLoadError] = useState("");
+  const [providerSaving, setProviderSaving] = useState(false);
+  const [providerForm, setProviderForm] = useState({provider_key:"google_smtp",account_key:"",display_name:"",sender_email:"",reply_to:"",priority:100,allowed_categories:["transactional"]});
   const [settings, setSettings] = useState({
     smtp_host: "smtp.gmail.com", smtp_port: 465, smtp_secure: true,
     smtp_username: user?.email || "", from_email: user?.email || "",
@@ -54,6 +56,21 @@ export default function EmailCenter({ user, profile }) {
     if (e) { setProviderLoadError(e.message); setProviderAccounts([]); return; }
     setProviderLoadError(""); setProviderAccounts(data || []);
   }, []);
+
+  const saveProvider = async () => {
+    setProviderSaving(true); setProviderLoadError(""); setNotice("");
+    try {
+      const row={...providerForm,account_key:providerForm.account_key.trim(),display_name:providerForm.display_name.trim(),sender_email:providerForm.sender_email.trim().toLowerCase(),reply_to:providerForm.reply_to.trim()||null,priority:Number(providerForm.priority),is_enabled:false,provider_config:{}};
+      if(!row.account_key||!row.display_name||!row.sender_email) throw new Error("Account key, display name and valid sender email are required.");
+      if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(row.sender_email)) throw new Error("Enter a valid sender email address.");
+      const {error:e}=await supabase.from("email_provider_accounts").insert(row);
+      if(e) throw e;
+      setProviderForm({provider_key:"google_smtp",account_key:"",display_name:"",sender_email:"",reply_to:"",priority:100,allowed_categories:["transactional"]});
+      setNotice("Provider account registered in disabled state. Add and verify its server-side credential before enabling sending.");
+      await loadProviders();
+    } catch(e) { setProviderLoadError(errorText(e)); }
+    finally { setProviderSaving(false); }
+  };
 
   const loadLogs = useCallback(async () => {
     const { data, error: e } = await supabase.from("email_delivery_logs")
@@ -187,9 +204,9 @@ export default function EmailCenter({ user, profile }) {
     {section === "providers" && <div className="biz-panel">
       <div className="biz-panel-heading"><div><h2>Provider accounts</h2><p>Registered sending accounts and their routing metadata. Credentials are never displayed here.</p></div><button className="biz-btn secondary" onClick={() => loadProviders().catch(e => setProviderLoadError(errorText(e)))}><RefreshCw size={14}/> Refresh</button></div>
       {providerLoadError && <div className="biz-alert error"><AlertCircle size={17}/>{providerLoadError}. Apply the reviewed provider-registry migration in a non-production environment before using this section.</div>}
-      {!providerLoadError && !providerAccounts.length && <div className="biz-empty">No provider accounts are registered yet. The registry is ready on the development schema, but provider connection testing and sending integration are not yet enabled.</div>}
+      <div className="biz-panel" style={{marginTop:16}}><h3>Register provider account</h3><p>Registration creates a disabled account record only. Credentials are never entered into this form or stored in browser-accessible fields.</p><div className="biz-form-grid"><label className="biz-field">Provider<select value={providerForm.provider_key} onChange={e=>setProviderForm(v=>({...v,provider_key:e.target.value}))}>{["sender","emailoctopus","brevo","zoho_campaigns","mailjet","mailerlite","mailchimp","hubspot","google_smtp","custom_smtp"].map(k=><option key={k} value={k}>{k.replaceAll("_"," ")}</option>)}</select></label><label className="biz-field">Account key<input value={providerForm.account_key} onChange={e=>setProviderForm(v=>({...v,account_key:e.target.value}))} placeholder="e.g. google-primary"/></label><label className="biz-field">Display name<input value={providerForm.display_name} onChange={e=>setProviderForm(v=>({...v,display_name:e.target.value}))} placeholder="Primary Google SMTP"/></label><label className="biz-field">Sender email<input type="email" value={providerForm.sender_email} onChange={e=>setProviderForm(v=>({...v,sender_email:e.target.value}))} placeholder="hello@biz3x.com"/></label><label className="biz-field">Reply-To email<input type="email" value={providerForm.reply_to} onChange={e=>setProviderForm(v=>({...v,reply_to:e.target.value}))} placeholder="support@biz3x.com"/></label><label className="biz-field">Routing priority<input type="number" min="1" max="10000" value={providerForm.priority} onChange={e=>setProviderForm(v=>({...v,priority:e.target.value}))}/></label><label className="biz-field">Allowed category<select value={providerForm.allowed_categories[0]} onChange={e=>setProviderForm(v=>({...v,allowed_categories:[e.target.value]}))}><option value="transactional">Transactional</option><option value="marketing">Marketing (permission-based only)</option><option value="internal">Internal</option></select></label></div><button className="biz-btn primary" disabled={providerSaving} onClick={saveProvider}>{providerSaving?"Registering…":"Register disabled provider"}</button></div>
       {!!providerAccounts.length && <div className="biz-table-wrap"><table><thead><tr><th>Provider</th><th>Account</th><th>Sender</th><th>Categories</th><th>Priority</th><th>Enabled</th><th>Health</th></tr></thead><tbody>{providerAccounts.map(p => <tr key={p.id}><td><strong>{p.provider_key.replaceAll("_"," ")}</strong></td><td>{p.display_name}<small>{p.account_key}</small></td><td>{p.sender_email}</td><td>{(p.allowed_categories || []).join(", ")}</td><td>{p.priority}</td><td>{p.is_enabled ? "Enabled" : "Disabled"}</td><td>{p.last_health_status || "Unknown"}</td></tr>)}</tbody></table></div>}
-      <p className="biz-email-hint">Important: registry visibility does not mean a provider is connected or eligible to send. API/SMTP credential vaulting, provider-specific connection tests, quota reconciliation and safe routing must be completed before enabling live dispatch.</p>
+      <p className="biz-email-hint">New accounts remain disabled. Server-side credential vaulting, provider-specific connection tests, quota reconciliation and safe routing are required before live dispatch. Do not register scraped prospect lists with permission-based marketing providers unless consent and provider terms permit it.</p>
     </div>}
 
     {section === "compose" && <div className="biz-panel">
