@@ -32,6 +32,17 @@ export function SiteHeader({ currentPath = "/", contactHref = "#contact", onLogi
   );
 }
 
+// Official Biz3X social profiles (also listed as sameAs in index.html's Organization data).
+export const socialProfiles = [
+  ["LinkedIn", "https://www.linkedin.com/company/biz3x/"],
+  ["X", "https://x.com/Biz3Xofficial"],
+  ["Instagram", "https://www.instagram.com/biz3xofficial/"],
+  ["Facebook", "https://www.facebook.com/biz3xofficial/"],
+  ["Threads", "https://www.threads.com/@biz3xofficial"],
+  ["Pinterest", "https://in.pinterest.com/biz3xofficial/"],
+  ["Reddit", "https://www.reddit.com/user/biz3xofficial/"],
+];
+
 export function SiteFooter({ contactHref = "/#contact", onLogin, showAdmin = false }) {
   return (
     <footer className="rd-foot"><div className="rd-wrap">
@@ -43,6 +54,7 @@ export function SiteFooter({ contactHref = "/#contact", onLogin, showAdmin = fal
           <div><b>Information</b><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="/refund-policy">Refund policy</a><a href="/unsubscribe">Unsubscribe</a>{showAdmin && <a href="/insights/manage">Manage Insights</a>}</div>
         </div>
       </div>
+      <nav className="rd-foot-social" aria-label="Biz3X on social media"><b>Follow Biz3X</b>{socialProfiles.map(([name, url]) => <a key={name} href={url} target="_blank" rel="noopener noreferrer me">{name}</a>)}</nav>
       <div className="rd-foot-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Accounting administration is limited to structured record entry and organisation. It is not licensed accounting, auditing, legal or tax advice.</span></div>
     </div></footer>
   );
