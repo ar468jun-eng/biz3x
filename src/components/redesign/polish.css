@@ -184,3 +184,8 @@ iframe[title*="chat widget" i]{pointer-events:auto}
 .rd .rd-seo + .rd-sub{margin-top:56px}
 .rd .rd-sub + .rd-needs{margin-top:24px}
 .rd .rd-fine.rd-rv{margin-top:32px}
+.rd-shell .biz3x-faq-heading h1{font-family:"Space Grotesk",sans-serif;font-size:clamp(30px,3.6vw,46px)!important;line-height:1.1!important;letter-spacing:-.02em;margin:12px 0;color:#0B1D3A;max-width:760px}
+
+.rd-shell .biz3x-faq-categories button{border-color:#CBD5E1;background:#fff;color:#0B1D3A;transition:background .25s,border-color .25s}
+.rd-shell .biz3x-faq-categories button:hover{border-color:#00A3A3}
+.rd-shell .biz3x-faq-categories button[aria-pressed="true"]{background:#00A3A3;border-color:#00A3A3;color:#fff}

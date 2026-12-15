@@ -1,7 +1,59 @@
+# Biz3X: search engines and AI assistants are welcome to read the public pages.
+# Private or low-value pages are excluded below.
+
 User-agent: *
 Allow: /
 Disallow: /insights/manage
 Disallow: /unsubscribe
 Disallow: /get-started
+
+# AI search and answer engines (so Biz3X can be cited in AI answers)
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /insights/manage
+Disallow: /unsubscribe
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /insights/manage
+Disallow: /unsubscribe
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /insights/manage
+Disallow: /unsubscribe
+
+User-agent: Claude-User
+Allow: /
+Disallow: /insights/manage
+Disallow: /unsubscribe
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /insights/manage
+Disallow: /unsubscribe
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /insights/manage
+Disallow: /unsubscribe
+
+# AI model crawlers: allowed so Biz3X's own descriptions are what assistants learn.
+# To opt out of model training later, change Allow to Disallow for these three.
+User-agent: GPTBot
+Allow: /
+Disallow: /insights/manage
+Disallow: /unsubscribe
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /insights/manage
+Disallow: /unsubscribe
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
 
 Sitemap: https://biz3x.pages.dev/sitemap.xml

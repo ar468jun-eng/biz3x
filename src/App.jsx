@@ -6,6 +6,7 @@ import ServiceDetail from "./components/ServiceDetail.jsx";
 import RestaurantOperations from "./components/RestaurantOperations.jsx";
 import LiquorStoreOperations from "./components/LiquorStoreOperations.jsx";
 import AboutBiz3X from "./components/AboutBiz3X.jsx";
+import applySeo from "./seo/applySeo.js";
 import IndustryPage, { industryPages } from "./components/redesign/IndustryPage.jsx";
 import RedesignHome from "./components/redesign/RedesignHome.jsx";
 import PricingPage from "./components/redesign/PricingPage.jsx";
@@ -603,6 +604,9 @@ function App() {
   }
 ];
 
+  // Keep page title, description and canonical link correct as visitors move between pages.
+  useEffect(() => { applySeo(window.location.pathname); });
+
   if (authLoading) return <div className="biz-dashboard-loading"><div className="biz-dashboard-spinner" /><p>Restoring your secure Biz3X session…</p></div>;
 
   // A verified password-recovery session must show the password form before the normal workspace.
@@ -687,7 +691,7 @@ function App() {
             <section className="section section-wrap biz3x-industry-faq" id="faq">
 <style>{`
 .biz3x-industry-faq{scroll-margin-top:100px}.biz3x-faq-heading{max-width:760px;margin-bottom:26px}.biz3x-faq-heading h2{margin:12px 0}.biz3x-faq-heading p{max-width:680px;line-height:1.75}.biz3x-faq-search{display:block;position:relative;margin:24px 0 16px}.biz3x-faq-search input{width:100%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.045);color:inherit;border-radius:12px;padding:14px 16px 14px 42px;font:inherit;outline:none}.biz3x-faq-search input:focus{border-color:#8d7aff}.biz3x-faq-search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.65}.biz3x-faq-categories{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}.biz3x-faq-categories button{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.035);color:inherit;border-radius:999px;padding:9px 13px;font:inherit;font-size:14px;cursor:pointer}.biz3x-faq-categories button[aria-pressed="true"]{background:#b9f36b;color:#101326;border-color:#b9f36b;font-weight:700}.biz3x-faq-count{font-size:14px;opacity:.62;margin:0 0 14px}.biz3x-faq-list{display:grid;gap:10px}.biz3x-faq-item{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.025);border-radius:14px;overflow:hidden}.biz3x-faq-item>button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:18px;text-align:left;padding:19px 20px;border:0;background:transparent;color:inherit;font:inherit;font-weight:650;cursor:pointer}.biz3x-faq-item>button svg{flex:0 0 auto;transition:transform .2s}.biz3x-faq-item.biz3x-faq-open>button svg{transform:rotate(180deg)}.biz3x-faq-answer{padding:0 20px 20px;max-width:940px;line-height:1.8;opacity:.82;margin:0}.biz3x-faq-empty{padding:24px;border:1px dashed rgba(255,255,255,.2);border-radius:14px;opacity:.8}@media(max-width:640px){.biz3x-faq-item>button{padding:16px}.biz3x-faq-answer{padding:0 16px 18px}}`}</style>
-<div className="biz3x-faq-heading"><div className="eyebrow"><span className="eyebrow-line" /> INDUSTRY-SPECIFIC SUPPORT</div><h2>Real business challenges.<br /><span>Practical Biz3X solutions.</span></h2><p>Every industry has its own day-to-day pressures. Explore how Biz3X can help reduce admin overload, organize customer operations, improve digital visibility and give your team more time to focus on the work that matters.</p><a className="text-link" href="/#contact">Discuss your business with us <ArrowUpRight size={17} /></a></div>
+<div className="biz3x-faq-heading"><div className="eyebrow"><span className="eyebrow-line" /> INDUSTRY-SPECIFIC SUPPORT</div><h1>Real business challenges.<br /><span>Practical Biz3X solutions.</span></h1><p>Every industry has its own day-to-day pressures. Explore how Biz3X can help reduce admin overload, organize customer operations, improve digital visibility and give your team more time to focus on the work that matters.</p><a className="text-link" href="/#contact">Discuss your business with us <ArrowUpRight size={17} /></a></div>
 <label className="biz3x-faq-search"><Search size={17}/><input type="search" value={faqQuery} onChange={(event)=>{setFaqQuery(event.target.value);setFaqOpen("");}} placeholder="Search an industry or business challenge…" aria-label="Search industry FAQs"/></label>
 <div className="biz3x-faq-categories" aria-label="Filter FAQs by industry"><button type="button" aria-pressed={faqCategory==="All industries"} onClick={()=>{setFaqCategory("All industries");setFaqOpen("");}}>All industries</button>{["Restaurants & Food","Hospitality & Travel","Retail & E-commerce","Healthcare & Wellness","Professional Services","Real Estate & Property","Construction & Home Services","Manufacturing & Distribution","Automotive & Mobility","Education & Training","Logistics & Transportation","Fitness & Personal Care","Non-profits & Community","Technology & SaaS","Finance & Insurance","Agriculture & Food Production","Events & Entertainment","Pet Care & Veterinary","General & Getting Started"].map((category)=><button type="button" key={category} aria-pressed={faqCategory===category} onClick={()=>{setFaqCategory(category);setFaqOpen("");}}>{category}</button>)}</div>
 <p className="biz3x-faq-count">Showing {visibleFaqs.length} of {faqs.length} answers</p>

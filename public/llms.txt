@@ -12,6 +12,14 @@
 - Delivery model: Remote services for businesses in the United States, United Kingdom and other markets.
 - Enquiries: Contact Biz3X to discuss a tailored project or ongoing support.
 
+## Quick facts
+- What Biz3X is: a remote business operations and digital growth partner for small businesses in the United States and the United Kingdom.
+- Who it is for: independent restaurants and cafés, liquor and wine stores, convenience stores, grocery stores, salons, retail and e-commerce businesses.
+- How it works: a free consultation, then a written proposal with deliverables, pricing and terms, then delivery against the agreed scope with regular check-ins.
+- Pricing (US dollars): Essential Support $399 per month; Growth Support $599 per month; optional Ads Management +$99 per month (advertising spend is paid separately to Google or Meta); one-time websites from $399 (one page), $1,199 (5 pages), $2,499 (10 pages), e-commerce from $2,999, redesign from $299; website hosting is required at $49 per month. Full details: https://biz3x.pages.dev/pricing
+- What Biz3X does not do: it does not guarantee leads, sales, clicks, conversions or search rankings, and its accounting administration is record entry and organisation only. It is not licensed accounting, auditing, legal or tax advice.
+- Customers stay in control: prices, offers, policies and final figures remain the customer's decisions.
+
 ## Core service areas
 
 ### Business Operations & Back-Office Support
@@ -60,6 +68,11 @@
 - Local SEO foundations for small businesses: https://biz3x.pages.dev/insights/local-seo-foundations-small-business
 - Restaurant delivery platform and menu consistency: https://biz3x.pages.dev/insights/restaurant-delivery-platform-menu-consistency
 - E-commerce product listing checklist: https://biz3x.pages.dev/insights/ecommerce-product-listing-catalogue-checklist
+
+## Common questions
+- Pricing and packages: https://biz3x.pages.dev/pricing
+- Frequently asked questions: https://biz3x.pages.dev/faqs
+- Full text of every page in one file: https://biz3x.pages.dev/llms-full.txt
 
 ## Policies
 - Privacy policy: https://biz3x.pages.dev/privacy
