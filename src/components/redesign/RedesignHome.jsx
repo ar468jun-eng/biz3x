@@ -20,9 +20,15 @@ const steps = [
 const industries = [
   ["Restaurants & cafés", "/industries/restaurants"],
   ["Liquor & wine stores", "/industries/liquor-stores"],
-  ["Convenience stores", null],
-  ["Grocery", null],
-  ["Salons", null],
+  ["Convenience stores", "/industries/convenience-stores"],
+  ["Grocery", "/industries/grocery"],
+  ["Salons", "/industries/salons"],
+];
+
+const ways = [
+  ["Monthly", "Support package", "Ongoing social media, local search and website upkeep, with published monthly prices.", "/pricing", "See packages"],
+  ["One-time", "Website project", "A new website or a redesign, with monthly hosting. Prices are listed on the pricing page.", "/pricing", "See website pricing"],
+  ["Custom", "Tell us what you need", "Something else on your plate? We'll agree the scope and price with you before any work begins.", "#contact", "Schedule a consultation"],
 ];
 
 const work = [
@@ -134,6 +140,8 @@ export default function RedesignHome({ contactForm }) {
 
       <section className="rd-sec rd-dark" id="bundle">
         <div className="rd-wrap">
+        <div className="rd-bundle">
+          <div>
           <div className="rd-headcard rd-rv">
             <h2>One partner for your business operations, digital presence and growth.</h2>
           <p className="rd-lede">Choose a monthly package, or tell us what you need and we'll build a custom plan. We work with independent businesses such as:</p>
@@ -142,6 +150,11 @@ export default function RedesignHome({ contactForm }) {
             {industries.map(([name, href]) => href ? <a key={name} href={href}>{name}</a> : <span key={name}>{name}</span>)}
           </div>
           <a className="rd-btn rd-rv" href="#contact">Get a custom plan</a>
+        </div>
+          <div className="rd-ways">
+            {ways.map(([tag, title, text, href, cta]) => <a className="rd-way rd-rv" href={href} key={title}><small>{tag}</small><h3>{title}</h3><p>{text}</p><span>{cta} <ArrowRight size={16} /></span></a>)}
+          </div>
+        </div>
         </div>
       </section>
 

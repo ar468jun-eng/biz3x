@@ -6,6 +6,7 @@ import ServiceDetail from "./components/ServiceDetail.jsx";
 import RestaurantOperations from "./components/RestaurantOperations.jsx";
 import LiquorStoreOperations from "./components/LiquorStoreOperations.jsx";
 import AboutBiz3X from "./components/AboutBiz3X.jsx";
+import IndustryPage, { industryPages } from "./components/redesign/IndustryPage.jsx";
 import RedesignHome from "./components/redesign/RedesignHome.jsx";
 import PricingPage from "./components/redesign/PricingPage.jsx";
 import ConsultationSection from "./components/redesign/ConsultationSection.jsx";
@@ -653,6 +654,10 @@ function App() {
   const page = (node, contactHref = "#contact") => <SiteChrome currentPath={currentPath} contactHref={contactHref} onLogin={openLogin} showAdmin={isAdmin}>{node}{loginModal}</SiteChrome>;
   if (currentPath === "/about") return page(<AboutBiz3X contactForm={contactForm} />);
   if (currentPath === "/industries/restaurants") return page(<RestaurantOperations form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />, "#restaurant-enquiry");
+  {
+    const industrySlug = currentPath.replace(/\/+$/, "").startsWith("/industries/") ? currentPath.replace(/\/+$/, "").slice("/industries/".length) : "";
+    if (industryPages[industrySlug]) return page(<IndustryPage slug={industrySlug} contactForm={contactForm} />);
+  }
   if (currentPath === "/industries/liquor-stores") return page(<LiquorStoreOperations form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />, "#liquor-enquiry");
   if (currentPath === "/insights/manage") return page(<InsightsAdmin />, "/#contact");
   if (currentPath === "/privacy") return page(<LegalPage type="privacy" />, "/#contact");
