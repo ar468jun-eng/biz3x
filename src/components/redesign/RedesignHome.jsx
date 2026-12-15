@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { ArrowRight, Check, Clock3 } from "lucide-react";
+import { ArrowRight, Check, Clock3, Globe2, Mail } from "lucide-react";
 import ConsultationSection from "./ConsultationSection.jsx";
 import ServicesFan from "./ServicesFan.jsx";
 import useReveal from "./useReveal.js";
@@ -265,6 +265,11 @@ export default function RedesignHome({ contactForm }) {
         </div>
       </section>
     </div>
+    <section className="rd-facts" aria-label="Service details"><div className="rd-wrap rd-facts-grid">
+      <div className="rd-fact"><Globe2 size={26}/><span><b>Service location</b><small>Remote services · Worldwide</small></span></div>
+      <div className="rd-fact"><Clock3 size={26}/><span><b>Online availability</b><small>Open 24 hours · 7 days a week</small></span></div>
+      <div className="rd-fact"><Mail size={26}/><span><b>Email</b><small>biz3xofficial@gmail.com</small></span></div>
+    </div></section>
     <ConsultationSection form={contactForm} />
     </>
   );
