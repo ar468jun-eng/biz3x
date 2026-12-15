@@ -81,8 +81,8 @@ const hostingIncludes = [
 ];
 
 const hostingNotes = [
-  "Hosting is optional and charged only to customers who purchase a website and choose Biz3X hosting.",
-  "Hosting is not included in the Essential or Growth packages.",
+  "Website hosting at $49/month is required for every website Biz3X builds.",
+  "Hosting is billed separately from the Essential and Growth packages.",
   "Domain registration and renewal are charged separately unless expressly included.",
   "Hosting does not include unlimited development, content changes or advanced technical work.",
 ];
@@ -111,7 +111,7 @@ export default function PricingSection() {
     <section className="pricing-section" id="pricing" aria-labelledby="pricing-title">
       <div className="rd-wrap">
         <h1 className="rd-rv pricing-title" id="pricing-title">Clear pricing. No surprises.</h1>
-        <p className="rd-lede rd-rv">Every package starts with a conversation about your business, so the work fits what you actually need. Monthly support packages, one-time website projects and optional add-ons. All prices are in US dollars.</p>
+        <p className="rd-lede rd-rv">Every package starts with a conversation about your business, so the work fits what you actually need. Monthly support packages, website projects with monthly hosting, and optional add-ons. All prices are in US dollars.</p>
 
         {/* Monthly packages */}
         <div className="pricing-group-head">
@@ -158,39 +158,35 @@ export default function PricingSection() {
           </div>
         </div>
 
-        {/* Website development */}
+        {/* Website development, with required monthly hosting */}
         <div className="pricing-onetime">
           <div className="pricing-group-head">
             <h3>Website development</h3>
-            <span className="pricing-tag pricing-tag-onetime">One-time fee</span>
+            <span className="pricing-tag pricing-tag-onetime">One-time build fee</span>
+            <span className="pricing-tag pricing-tag-addon">+ $49/month hosting</span>
           </div>
-          <p className="pricing-group-lede">These are one-time development fees, not monthly charges.</p>
+          <p className="pricing-group-lede">Every website has a one-time build fee plus required website hosting at $49/month.</p>
           <div className="pricing-onetime-layout">
             <ul className="pricing-price-list">
               {websitePrices.map(([label, price]) => (
                 <li key={label}><span>{label}</span><b>{price}</b><small>one-time</small></li>
               ))}
+              <li className="pricing-host-row"><span>Website hosting (required)</span><b>$49</b><small>per month</small></li>
             </ul>
             <div className="pricing-includes-box">
               <h4>Basic one-page website includes</h4>
               <CheckList items={basicWebsiteIncludes} />
             </div>
           </div>
-        </div>
-
-        {/* Hosting */}
-        <div className="pricing-hosting">
-          <div className="pricing-hosting-main">
-            <div className="pricing-group-head">
-              <h3>Website hosting</h3>
-              <span className="pricing-tag pricing-tag-addon">Optional</span>
+          <div className="pricing-hosting">
+            <div className="pricing-hosting-main">
+              <h4>Website hosting includes</h4>
+              <CheckList items={hostingIncludes} />
             </div>
-            <p className="pricing-price"><strong>$49</strong><span>/month</span></p>
-            <CheckList items={hostingIncludes} />
-          </div>
-          <div className="pricing-hosting-notes">
-            <h4>Please note</h4>
-            <ul>{hostingNotes.map((n) => <li key={n}>{n}</li>)}</ul>
+            <div className="pricing-hosting-notes">
+              <h4>Please note</h4>
+              <ul>{hostingNotes.map((n) => <li key={n}>{n}</li>)}</ul>
+            </div>
           </div>
         </div>
 
