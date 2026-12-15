@@ -129,7 +129,7 @@ export default function RedesignHome({ contactForm }) {
           </div>
         </div>
       </section>
-      <div className="rd-strip"><div className="rd-wrap"><span>Remote support for small businesses in the US &amp; UK</span><span>Websites</span><span>Marketing</span><span>Online stores</span><span>Back office</span></div></div>
+      <div className="rd-strip"><div className="rd-wrap"><span>Remote support for small businesses, worldwide</span><span>Websites</span><span>Marketing</span><span>Online stores</span><span>Back office</span></div></div>
 
       <section className="rd-sec" id="what-we-do">
         <div className="rd-wrap">
