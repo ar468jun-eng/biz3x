@@ -2485,3 +2485,10 @@ img, video, canvas { max-width: 100%; }
   .biz-client-nav { grid-template-columns: minmax(0, 1fr); }
   .biz-btn { white-space: normal; text-align: center; }
 }
+.contact-book-card{margin-top:26px;display:flex;align-items:center;gap:14px;max-width:430px;padding:16px 18px;border:1px solid #34375a;border-radius:12px;background:#15183a;color:#f2f1fc;transition:.2s}
+.contact-book-card:hover{border-color:#8f7aff;background:#1b1f48;transform:translateY(-2px)}
+.contact-book-card>svg:first-child{flex:none;color:#8f7aff}
+.contact-book-card span{display:flex;flex-direction:column;gap:4px;flex:1}
+.contact-book-card b{font-size:13px}
+.contact-book-card small{font-size:11px;color:#a4a7bb;line-height:1.5}
+.contact-book-card>svg:last-child{flex:none;color:#42d3dc}
