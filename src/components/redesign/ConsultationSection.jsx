@@ -12,11 +12,11 @@ export default function ConsultationSection({ form }) {
     <div className="rd">
       <section className="rd-sec rd-contact" id="contact">
         <div className="rd-wrap rd-ct">
-          <div>
-            <h2 className="rd-rv">Tell us what takes up your time.</h2>
-            <p className="rd-lede rd-rv">We'll listen, learn how your business works and suggest a practical next step. The first consultation is free.</p>
-            <p className="rd-rv rd-mail"><Mail size={18} /> <a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a></p>
-            <p className="rd-rv rd-muted">Remote, working with businesses in the US and UK.</p>
+          <div className="rd-headcard rd-rv">
+            <h2>Tell us what takes up your time.</h2>
+            <p className="rd-lede">We'll listen, learn how your business works and suggest a practical next step. The first consultation is free.</p>
+            <p className="rd-mail"><Mail size={18} /> <a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a></p>
+            <p className="rd-muted">Remote, working with businesses in the US and UK.</p>
           </div>
           <div className="rd-formwrap rd-rv">{form}</div>
         </div>

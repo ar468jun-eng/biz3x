@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Menu, X } from "lucide-react";
+import SiteEffects from "./SiteEffects.jsx";
 
 // One header and one footer for every public page, so the whole site looks like one company.
 // contactHref points "Schedule a consultation" at the form on the current page.
@@ -51,6 +52,7 @@ export function SiteFooter({ contactHref = "/#contact", onLogin, showAdmin = fal
 export default function SiteChrome({ children, currentPath, contactHref, onLogin, showAdmin }) {
   return (
     <div className="site-shell rd-shell">
+      <SiteEffects path={currentPath} />
       <SiteHeader currentPath={currentPath} contactHref={contactHref} onLogin={onLogin} />
       {children}
       <SiteFooter contactHref={contactHref?.startsWith("#") ? contactHref : "/#contact"} onLogin={onLogin} showAdmin={showAdmin} />

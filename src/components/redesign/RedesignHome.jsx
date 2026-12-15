@@ -78,7 +78,7 @@ export default function RedesignHome({ contactForm }) {
             <span className="rd-ln"><span className="rd-teal">A partner in your business growth.</span></span>
           </h1>
           <div className="rd-hero-row">
-            <p className="rd-hero-copy rd-rv">
+            <p className="rd-hero-copy rd-panel rd-rv">
               We take time to understand your business, your challenges and your goals, then give you the right support to move forward: website design and development, digital marketing, online store management and back-office support, under one roof.
               <b>You focus on running your business. We'll help you manage, strengthen and grow it.</b>
             </p>
@@ -93,8 +93,10 @@ export default function RedesignHome({ contactForm }) {
 
       <section className="rd-sec" id="services">
         <div className="rd-wrap">
-          <h2 className="rd-rv">Beyond marketing. Real support for real business needs.</h2>
-          <p className="rd-lede rd-rv">Most agencies stop at marketing. We look at the whole picture: the work behind the scenes, how customers find you, the website they land on and the online stores and platforms you sell through. Pick the support you need today and add more as your business grows.</p>
+          <div className="rd-headcard rd-rv">
+            <h2>Beyond marketing. Real support for real business needs.</h2>
+          <p className="rd-lede">Most agencies stop at marketing. We look at the whole picture: the work behind the scenes, how customers find you, the website they land on and the online stores and platforms you sell through. Pick the support you need today and add more as your business grows.</p>
+          </div>
           <ServicesFan />
           <div className="rd-areas">
             {areas.map(([title, text]) => <div className="rd-rv" key={title}><h4>{title}</h4><p>{text}</p></div>)}
@@ -105,8 +107,10 @@ export default function RedesignHome({ contactForm }) {
 
       <section className="rd-sec rd-soft" id="how">
         <div className="rd-wrap">
-          <h2 className="rd-rv">We understand your business. We help you move it forward.</h2>
-          <p className="rd-lede rd-rv">Every engagement starts with listening. We agree the scope and price with you before any work begins.</p>
+          <div className="rd-headcard rd-rv">
+            <h2>We understand your business. We help you move it forward.</h2>
+          <p className="rd-lede">Every engagement starts with listening. We agree the scope and price with you before any work begins.</p>
+          </div>
           <div className="rd-steps">
             {steps.map(([n, title, text]) => <div className="rd-step rd-rv rd-lift" key={title}><span>{n}</span><h3>{title}</h3><p>{text}</p></div>)}
           </div>
@@ -115,8 +119,10 @@ export default function RedesignHome({ contactForm }) {
 
       <section className="rd-sec" id="compare">
         <div className="rd-wrap">
-          <h2 className="rd-rv">How Biz3X compares.</h2>
-          <p className="rd-lede rd-rv">Most small businesses choose between hiring someone, paying an agency or doing it themselves with apps. Here's how those options compare with working with Biz3X.</p>
+          <div className="rd-headcard rd-rv">
+            <h2>How Biz3X compares.</h2>
+          <p className="rd-lede">Most small businesses choose between hiring someone, paying an agency or doing it themselves with apps. Here's how those options compare with working with Biz3X.</p>
+          </div>
           <div className="rd-cmp-scroll rd-rv">
             <table className="rd-cmp">
               <thead><tr><th scope="col"><span className="rd-sr">What you get</span></th>{compareCols.map((c) => <th scope="col" key={c} className={c === "Biz3X" ? "rd-cmp-us" : undefined}>{c}</th>)}</tr></thead>
@@ -128,8 +134,10 @@ export default function RedesignHome({ contactForm }) {
 
       <section className="rd-sec rd-dark" id="bundle">
         <div className="rd-wrap">
-          <h2 className="rd-rv">One partner for your business operations, digital presence and growth.</h2>
-          <p className="rd-lede rd-rv">Choose a monthly package, or tell us what you need and we'll build a custom plan. We work with independent businesses such as:</p>
+          <div className="rd-headcard rd-rv">
+            <h2>One partner for your business operations, digital presence and growth.</h2>
+          <p className="rd-lede">Choose a monthly package, or tell us what you need and we'll build a custom plan. We work with independent businesses such as:</p>
+          </div>
           <div className="rd-chips rd-rv">
             {industries.map(([name, href]) => href ? <a key={name} href={href}>{name}</a> : <span key={name}>{name}</span>)}
           </div>
@@ -139,7 +147,7 @@ export default function RedesignHome({ contactForm }) {
 
       <section className="rd-sec" id="our-work">
         <div className="rd-wrap">
-          <h2 className="rd-rv">Real businesses. Practical help.</h2>
+          <div className="rd-headcard rd-rv"><h2>Real businesses. Practical help.</h2></div>
           <div className="rd-works">
             {work.map(([tag, name, text]) => <div className="rd-wk rd-rv rd-lift" key={name}><small>{tag}</small><h3>{name}</h3><p>{text}</p></div>)}
           </div>
@@ -149,9 +157,11 @@ export default function RedesignHome({ contactForm }) {
       <section className="rd-sec rd-soft" id="about">
         <div className="rd-wrap rd-ab">
           <div>
-            <h2 className="rd-rv">Practical help from people who listen first.</h2>
-            <p className="rd-lede rd-rv">Running a small business means wearing every hat. Biz3X works remotely with small businesses in the US and the UK to take some of that weight off: your website, your marketing, your online stores and listings, and the admin behind the scenes. One partner who knows your business, instead of several providers who each see one piece of it.</p>
-            <p className="rd-rv" style={{ marginTop: 22 }}><a className="rd-ul rd-tealtx" href="/about/">Read more about Biz3X →</a></p>
+            <div className="rd-headcard rd-rv">
+              <h2>Practical help from people who listen first.</h2>
+            <p className="rd-lede">Running a small business means wearing every hat. Biz3X works remotely with small businesses in the US and the UK to take some of that weight off: your website, your marketing, your online stores and listings, and the admin behind the scenes. One partner who knows your business, instead of several providers who each see one piece of it.</p>
+            <p style={{ marginTop: 22 }}><a className="rd-ul rd-tealtx" href="/about/">Read more about Biz3X →</a></p>
+            </div>
           </div>
           <div className="rd-vals">
             {values.map(([title, text]) => <div className="rd-rv" key={title}><b>{title}</b><p>{text}</p></div>)}
@@ -162,8 +172,10 @@ export default function RedesignHome({ contactForm }) {
       <section className="rd-sec" id="home-faq">
         <div className="rd-wrap rd-faqwrap">
           <div>
-            <h2 className="rd-rv">Questions owners ask us first.</h2>
-            <p className="rd-lede rd-rv">Straight answers before you book a call. <a className="rd-ul rd-tealtx" href="/faqs">See all FAQs →</a></p>
+            <div className="rd-headcard rd-rv">
+              <h2>Questions owners ask us first.</h2>
+            <p className="rd-lede">Straight answers before you book a call. <a className="rd-ul rd-tealtx" href="/faqs">See all FAQs →</a></p>
+            </div>
           </div>
           <div className="rd-faq rd-rv">
             {homeFaqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}

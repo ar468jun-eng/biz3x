@@ -110,8 +110,8 @@ export default function PricingSection() {
   return (
     <section className="pricing-section" id="pricing" aria-labelledby="pricing-title">
       <div className="rd-wrap">
-        <h1 className="rd-rv pricing-title" id="pricing-title">Clear pricing. No surprises.</h1>
-        <p className="rd-lede rd-rv">Every package starts with a conversation about your business, so the work fits what you actually need. Monthly support packages, website projects with monthly hosting, and optional add-ons. All prices are in US dollars.</p>
+        <div className="rd-headcard rd-rv"><h1 className="pricing-title" id="pricing-title">Clear pricing. No surprises.</h1>
+        <p className="rd-lede">Every package starts with a conversation about your business, so the work fits what you actually need. Monthly support packages, website projects with monthly hosting, and optional add-ons. All prices are in US dollars.</p></div>
 
         {/* Monthly packages */}
         <div className="pricing-group-head">

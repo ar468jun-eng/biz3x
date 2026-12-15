@@ -9,8 +9,10 @@ import AboutBiz3X from "./components/AboutBiz3X.jsx";
 import RedesignHome from "./components/redesign/RedesignHome.jsx";
 import PricingPage from "./components/redesign/PricingPage.jsx";
 import ConsultationSection from "./components/redesign/ConsultationSection.jsx";
+import SiteEffects from "./components/redesign/SiteEffects.jsx";
 import SiteChrome, { SiteHeader, SiteFooter } from "./components/redesign/SiteChrome.jsx";
 import "./components/redesign/redesign.css";
+import "./components/redesign/polish.css";
 import FirstVisitPage from "./components/FirstVisitPage.jsx";
 import { InsightsHome, InsightsArticle, InsightsAdmin, LegalPage } from "./components/InsightsBlog.jsx";
 import { supabase } from "./lib/supabase";
@@ -668,6 +670,7 @@ function App() {
 
   return (
     <div className="site-shell rd-shell">
+      <SiteEffects path={currentPath} />
       <SiteHeader currentPath={currentPath} contactHref="#contact" onLogin={openLogin} />
 
       {profileError && <div role="alert" style={{maxWidth:1000,margin:"12px auto",padding:"14px 18px",border:"1px solid #e7a5a5",borderRadius:12,color:"#8b1e1e",background:"#fff5f5"}}><strong>Sign-in could not be completed.</strong> {profileError} Please click Log in and try again.</div>}
