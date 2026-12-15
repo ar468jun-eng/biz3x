@@ -9,6 +9,7 @@ import AboutBiz3X from "./components/AboutBiz3X.jsx";
 import RedesignHome from "./components/redesign/RedesignHome.jsx";
 import PricingPage from "./components/redesign/PricingPage.jsx";
 import ConsultationSection from "./components/redesign/ConsultationSection.jsx";
+import SiteChrome, { SiteHeader, SiteFooter } from "./components/redesign/SiteChrome.jsx";
 import "./components/redesign/redesign.css";
 import FirstVisitPage from "./components/FirstVisitPage.jsx";
 import { InsightsHome, InsightsArticle, InsightsAdmin, LegalPage } from "./components/InsightsBlog.jsx";
@@ -644,42 +645,30 @@ function App() {
 </select></label><label>Anything else we should know?<textarea rows="4" value={form.message} onChange={update("message")} placeholder="Tell us about your goals, challenges or project..." /></label><button className="button button-primary form-submit" type="submit" disabled={submitBusy}>{submitBusy ? "Sending…" : "Schedule my consultation"} <ArrowRight size={18}/></button>{submitError&&<p className="form-feedback form-feedback-error" role="alert">{submitError}</p>}{submitted&&<p className="form-feedback" role="status">Thank you. Your enquiry has been received by Biz3X. Our team will review it and get back to you.</p>}<small className="form-privacy">By submitting, you agree that Biz3X may use these details to respond to your enquiry.</small></form>);
 
   const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
-  if (currentPath === "/about") return <AboutBiz3X contactForm={contactForm} />;
-  if (currentPath === "/industries/restaurants") return <RestaurantOperations form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />;
-  if (currentPath === "/industries/liquor-stores") return <LiquorStoreOperations form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />;
-  if (currentPath === "/insights/manage") return <InsightsAdmin />;
-  if (currentPath === "/privacy") return <LegalPage type="privacy" />;
-  if (currentPath === "/terms") return <LegalPage type="terms" />;
-  if (currentPath === "/insights") return <InsightsHome contactForm={contactForm} />;
-  if (currentPath.startsWith("/insights/")) return <InsightsArticle slug={decodeURIComponent(currentPath.slice("/insights/".length))} contactForm={contactForm} />;
+  const openLogin = () => setAuthMode("login");
+  const isAdmin = profile?.role === "owner" || profile?.role === "admin";
+  const loginModal = authMode && <AuthModal mode={authMode} recoveryAuthorized={recoveryAuthorized} onClose={() => setAuthMode(null)} />;
+  const page = (node, contactHref = "#contact") => <SiteChrome currentPath={currentPath} contactHref={contactHref} onLogin={openLogin} showAdmin={isAdmin}>{node}{loginModal}</SiteChrome>;
+  if (currentPath === "/about") return page(<AboutBiz3X contactForm={contactForm} />);
+  if (currentPath === "/industries/restaurants") return page(<RestaurantOperations form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />, "#restaurant-enquiry");
+  if (currentPath === "/industries/liquor-stores") return page(<LiquorStoreOperations form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />, "#liquor-enquiry");
+  if (currentPath === "/insights/manage") return page(<InsightsAdmin />, "/#contact");
+  if (currentPath === "/privacy") return page(<LegalPage type="privacy" />, "/#contact");
+  if (currentPath === "/terms") return page(<LegalPage type="terms" />, "/#contact");
+  if (currentPath === "/insights") return page(<InsightsHome contactForm={contactForm} />);
+  if (currentPath.startsWith("/insights/")) return page(<InsightsArticle slug={decodeURIComponent(currentPath.slice("/insights/".length))} contactForm={contactForm} />);
 
   if (activeService) {
-    return <ServiceDetail service={activeService} services={services} onSelectService={navigateToService} onBack={returnToServices} form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />;
+    return page(<ServiceDetail service={activeService} services={services} onSelectService={navigateToService} onBack={returnToServices} form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />, "#service-request");
   }
 
-  if (window.location.pathname === "/get-started" || window.location.pathname === "/get-started/") return <FirstVisitPage />;
+  if (window.location.pathname === "/get-started" || window.location.pathname === "/get-started/") return page(<FirstVisitPage />, "#tell-us");
 
-  if (window.location.pathname === "/unsubscribe" || window.location.pathname === "/unsubscribe/") return <UnsubscribePage />;
+  if (window.location.pathname === "/unsubscribe" || window.location.pathname === "/unsubscribe/") return page(<UnsubscribePage />, "/#contact");
 
   return (
     <div className="site-shell rd-shell">
-      <header className={menuOpen ? "rd-head rd-open" : "rd-head"}>
-        <div className="rd-wrap">
-          <a href="/" onClick={closeMenu} aria-label="Biz3X home"><img src="/b3x-logo.png" alt="Biz3X" width="48" height="48" /></a>
-          <div className="rd-right">
-            <nav className="rd-links" id="rd-links" aria-label="Main">
-              <a className="rd-ul" href="/#services" onClick={closeMenu}>Services</a>
-              <a className="rd-ul" href="/pricing" onClick={closeMenu} aria-current={currentPath === "/pricing" ? "page" : undefined}>Pricing</a>
-              <a className="rd-ul" href="/#how" onClick={closeMenu}>How we work</a>
-              <a className="rd-ul" href="/about/" onClick={closeMenu}>About</a>
-              <button className="rd-login rd-ul" type="button" onClick={() => { closeMenu(); setAuthMode("login"); }}>Log in</button>
-              <a className="rd-btn" href="#contact" onClick={closeMenu}>Schedule a consultation</a>
-            </nav>
-            <a className="rd-btn rd-cta" href="#contact" onClick={closeMenu}>Schedule a consultation</a>
-            <button className="rd-menu" type="button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="rd-links">{menuOpen ? <X size={18} /> : <Menu size={18} />}Menu</button>
-          </div>
-        </div>
-      </header>
+      <SiteHeader currentPath={currentPath} contactHref="#contact" onLogin={openLogin} />
 
       {profileError && <div role="alert" style={{maxWidth:1000,margin:"12px auto",padding:"14px 18px",border:"1px solid #e7a5a5",borderRadius:12,color:"#8b1e1e",background:"#fff5f5"}}><strong>Sign-in could not be completed.</strong> {profileError} Please click Log in and try again.</div>}
       <main>
@@ -707,18 +696,8 @@ function App() {
         )}
       </main>
 
-      <footer className="rd-foot"><div className="rd-wrap">
-        <div className="rd-foot-main">
-          <div className="rd-foot-brand"><img src="/b3x-logo.png" alt="Biz3X" width="52" height="52" /><strong>SIMPLIFY. STRENGTHEN. SCALE.</strong><p>Your business operations and digital growth partner, working remotely with small businesses in the US and UK.</p></div>
-          <div className="rd-foot-links">
-            <div><b>Explore</b><a href="/#services">Services</a><a href="/pricing">Pricing</a><a href="/#our-work">Our work</a><a href="/insights">Insights &amp; Blog</a><a href="/about/">About Biz3X</a><a href="/faqs">FAQs</a></div>
-            <div><b>Get started</b><a href="#contact">Schedule a consultation</a><a href="#contact">Request a quote</a><a href="/get-started">Create account</a><button type="button" onClick={() => setAuthMode("login")}>Log in</button></div>
-            <div><b>Information</b><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="/unsubscribe">Unsubscribe</a>{(profile?.role === "owner" || profile?.role === "admin") && <a href="/insights/manage">Manage Insights</a>}</div>
-          </div>
-        </div>
-        <div className="rd-foot-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Accounting administration is limited to structured record entry and organisation. It is not licensed accounting, auditing, legal or tax advice.</span></div>
-      </div></footer>
-      {authMode && <AuthModal mode={authMode} recoveryAuthorized={recoveryAuthorized} onClose={() => setAuthMode(null)} />}
+      <SiteFooter contactHref="#contact" onLogin={openLogin} showAdmin={isAdmin} />
+      {loginModal}
     </div>
   );
 }

@@ -58,20 +58,7 @@ export default function FirstVisitPage() {
   return (
     <main className="first-visit">
       <div className="fv-topline"><span className="fv-live-dot" /> REMOTE BUSINESS SUPPORT · DIGITAL SOLUTIONS · WORLDWIDE</div>
-      <header className="fv-header">
-        <a href="/" className="fv-brand" aria-label="Biz3X home">
-          <span className="fv-brand-mark">B<span>3</span>X</span>
-          <span className="fv-brand-name">Biz3X<small>BUSINESS OPERATIONS. DIGITAL SOLUTIONS. GROWTH.</small></span>
-        </a>
-        <nav className={menuOpen ? "fv-nav is-open" : "fv-nav"} aria-label="Main navigation">
-          <a href="/#services" onClick={() => setMenuOpen(false)}>Services</a>
-          <a href="/#how-we-work" onClick={() => setMenuOpen(false)}>How it works</a>
-          <a href="#tell-us" onClick={() => setMenuOpen(false)}>Contact</a>
-          <button className="fv-login" onClick={startLogin}>Log in</button>
-          <a className="fv-nav-cta" href="#tell-us" onClick={() => setMenuOpen(false)}>Send enquiry <ArrowUpRight size={16}/></a>
-        </nav>
-        <button className="fv-menu-toggle" onClick={() => setMenuOpen(v => !v)} aria-label={menuOpen ? "Close menu" : "Open menu"}>{menuOpen ? <X/> : <Menu/>}</button>
-      </header>
+      
 
       <section className="fv-hero">
         <div className="fv-hero-copy">
@@ -216,7 +203,7 @@ export default function FirstVisitPage() {
         <button className="fv-primary fv-final-button" onClick={startRegistration}>Get started with Biz3X <ArrowRight size={18}/></button>
       </section>
 
-      <footer className="fv-footer"><a href="/" className="fv-footer-brand">Biz<span>3X</span></a><span>Business Operations. Digital Solutions. Growth.</span><div><a href="/#contact">Contact</a><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a><a href="/unsubscribe">Email preferences</a></div><small>© {new Date().getFullYear()} Biz3X. Remote worldwide.</small></footer>
+      
 
       {authMode && <AuthModal mode={authMode} onClose={() => setAuthMode(null)}/>}
     </main>

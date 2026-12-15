@@ -35,14 +35,12 @@ function setPageMeta(title, description, path, schema = null) {
   }
 }
 
-function SiteHeader({ contactHref = "/#contact" }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const close = () => setMenuOpen(false);
-  return <><div className="announcement"><span className="announcement-dot" /> Website available 24/7 · Remote worldwide <span className="announcement-arrow">↗</span></div><header className="header"><a className="brand" href="/" onClick={close} aria-label="Biz3X home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><button className="mobile-menu" type="button" onClick={()=>setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen?"×":"☰"}</button><nav className={menuOpen?"nav nav-open":"nav"}><a href="/#services" onClick={close}>Services</a><a href="/insights" aria-current="page" onClick={close}>Insights &amp; Blog</a><a href="/about/" onClick={close}>About</a><a href={contactHref} onClick={close}>Contact</a><a className="nav-cta" href={contactHref} onClick={close}>Schedule a consultation <ArrowUpRight size={16}/></a></nav></header></>;
+function SiteHeader() {
+  return null; // shared header comes from SiteChrome in App.jsx
 }
 
-function SiteFooter({ contactHref = "/#contact" }) {
-  return <footer className="footer"><div className="section-wrap"><div className="footer-main"><div className="footer-brand"><a className="brand" href="/"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><p>Business operations and digital solutions for companies ready to work smarter and grow with confidence.</p></div><div className="footer-links"><div><b>Explore</b><a href="/#services">Services</a><a href="/insights">Insights &amp; Blog</a><a href="/about/">About Biz3X</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a></div><div><b>Get in touch</b><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a><a href={contactHref}>Schedule a consultation</a><span>Website available 24/7 · Remote worldwide</span></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Business Operations. Digital Solutions. Growth.</span><a href="#">Back to top ↑</a></div></div></footer>;
+function SiteFooter() {
+  return null; // shared footer comes from SiteChrome in App.jsx
 }
 
 function serviceHref(name) {

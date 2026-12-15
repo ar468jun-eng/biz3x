@@ -2,10 +2,10 @@ import React, { useEffect } from "react";
 import { ArrowRight, ArrowUpRight, Check, ClipboardList, Clock3, Utensils, Store, Smartphone, MessageSquareText, BarChart3, ShieldCheck, CalendarDays, Mail } from "lucide-react";
 import CountrySearchSelect from "./CountrySearchSelect.jsx";
 
-const ink = "#20251f";
-const muted = "#687066";
-const lime = "#c8f169";
-const purple = "#7159d9";
+const ink = "#0B1D3A";
+const muted = "#4A5568";
+const lime = "#F5821F";
+const purple = "#007A7A";
 
 export default function RestaurantOperations({ form, update, onSubmit, submitBusy, submitError, submitted }) {
   useEffect(() => {
@@ -35,61 +35,58 @@ export default function RestaurantOperations({ form, update, onSubmit, submitBus
   ];
 
   return (
-    <div className="site-shell" style={{background:"#f7f7f1",color:ink}}>
+    <div className="site-shell" style={{background:"#F5F7FA",color:ink}}>
       <style>{`
-        @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap");
-        .rest-page{font-family:"DM Sans",Arial,sans-serif}.rest-wrap{width:min(1220px,calc(100% - 48px));margin:auto}
-        .rest-top{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e2e5dc}
+        @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap");
+        .rest-page{font-family:Inter,system-ui,sans-serif}.rest-wrap{width:min(1220px,calc(100% - 48px));margin:auto}
+        .rest-top{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #E2E8F0}
         .rest-brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:${ink};font-weight:800;font-size:22px}
         .rest-mark{display:grid;place-items:center;width:40px;height:40px;background:${ink};color:${lime};border-radius:50%;font-size:18px}
         .rest-top a:last-child{background:${lime};color:${ink};padding:13px 18px;text-decoration:none;font-size:12px;font-weight:800}
         .rest-hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.88fr);gap:54px;align-items:center;padding:86px 0 92px}.rest-hero>div:first-child{min-width:0;position:relative;z-index:2}.rest-photo{min-width:0;z-index:1}
         .rest-kicker{font-size:10px;letter-spacing:.18em;font-weight:800;color:${purple};text-transform:uppercase}
-        .rest-hero h1{font-family:"Playfair Display",Georgia,serif!important;font-size:clamp(42px,4.2vw,58px)!important;line-height:1.12!important;letter-spacing:-.035em!important;font-weight:600!important;margin:22px 0!important;max-width:590px!important;overflow-wrap:normal;position:relative;z-index:2}.rest-heading h2,.rest-split h2,.rest-form-layout h2,.rest-visual-strip h3{font-family:"Playfair Display",Georgia,serif!important}
+        .rest-hero h1{font-family:'Space Grotesk',sans-serif!important;font-size:clamp(42px,4.2vw,58px)!important;line-height:1.12!important;letter-spacing:-.035em!important;font-weight:600!important;margin:22px 0!important;max-width:590px!important;overflow-wrap:normal;position:relative;z-index:2}.rest-heading h2,.rest-split h2,.rest-form-layout h2,.rest-visual-strip h3{font-family:'Space Grotesk',sans-serif!important}
         .rest-hero h1 em{font-style:normal;color:${purple}}
         .rest-lede{font-size:17px;line-height:1.85;color:#555f53;max-width:570px}
         .rest-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
         .rest-btn{display:inline-flex;align-items:center;gap:10px;padding:17px 21px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700}
-        .rest-btn.primary{background:${lime};color:${ink}}.rest-btn.secondary{border:1px solid #cfd4c8;color:${ink};background:transparent}
-        .rest-photo{min-height:590px;position:relative;background:linear-gradient(180deg,#20251f00,#20251f45),url("https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1600&q=90") center/cover}.rest-photo:after{content:"";position:absolute;right:-22px;top:34px;width:170px;height:210px;background:url("https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=600&q=90") center/cover;border:8px solid #f7f7f1;box-shadow:0 16px 40px #0002}.rest-photo:before{content:"";position:absolute;left:-26px;bottom:92px;width:150px;height:170px;background:url("https://images.unsplash.com/photo-1551218808-94e220e084d2?auto=format&fit=crop&w=600&q=90") center/cover;border:8px solid #f7f7f1;z-index:1;box-shadow:0 16px 40px #0002}
-        .rest-photo-note{position:absolute;bottom:20px;left:20px;right:20px;background:#f7f7f1;padding:18px 20px;font-size:12px;line-height:1.6}
+        .rest-btn.primary{background:${lime};color:${ink}}.rest-btn.secondary{border:1px solid #CBD5E1;color:${ink};background:transparent}
+        .rest-photo{min-height:590px;position:relative;background:linear-gradient(180deg,#0B1D3A00,#0B1D3A45),url("https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1600&q=90") center/cover}.rest-photo:after{content:"";position:absolute;right:-22px;top:34px;width:170px;height:210px;background:url("https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=600&q=90") center/cover;border:8px solid #F5F7FA;box-shadow:0 16px 40px #0002}.rest-photo:before{content:"";position:absolute;left:-26px;bottom:92px;width:150px;height:170px;background:url("https://images.unsplash.com/photo-1551218808-94e220e084d2?auto=format&fit=crop&w=600&q=90") center/cover;border:8px solid #F5F7FA;z-index:1;box-shadow:0 16px 40px #0002}
+        .rest-photo-note{position:absolute;bottom:20px;left:20px;right:20px;background:#F5F7FA;padding:18px 20px;font-size:12px;line-height:1.6}
         .rest-photo-note b{display:block;font-size:14px;margin-bottom:3px}
-        .rest-band{background:${ink};color:#f7f7f1;padding:24px 0}
+        .rest-band{background:${ink};color:#F5F7FA;padding:24px 0}
         .rest-band-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:10px;letter-spacing:.13em;font-weight:800}
         .rest-band-inner span:before{content:"";display:inline-block;width:7px;height:7px;background:${lime};border-radius:50%;margin-right:10px}
         .rest-section{padding:88px 0}.rest-heading{max-width:720px;margin-bottom:42px}
-        .rest-heading h2{font-family:"Playfair Display",Georgia,serif;font-size:clamp(36px,4vw,54px);line-height:1.05;letter-spacing:-.055em;margin:15px 0}
-        .rest-heading p{color:#596256;line-height:1.85;font-size:16px;max-width:680px}
+        .rest-heading h2{font-family:'Space Grotesk',sans-serif;font-size:clamp(36px,4vw,54px);line-height:1.05;letter-spacing:-.055em;margin:15px 0}
+        .rest-heading p{color:#4A5568;line-height:1.85;font-size:16px;max-width:680px}
         .rest-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-        .rest-card{background:#fff;border:1px solid #e7e9e1;padding:0 0 24px;min-height:310px;overflow:hidden}.rest-card img{width:100%;height:168px;object-fit:cover;display:block;margin-bottom:22px}.rest-card-copy{padding:0 24px}
-        .rest-card-icon{width:38px;height:38px;display:grid;place-items:center;background:#edf2e3;color:${purple};margin-bottom:14px}
-        .rest-card h3{font-size:18px;line-height:1.3;margin:0 0 9px;letter-spacing:-.025em}.rest-card p{font-size:14px;line-height:1.75;color:#596256;margin:0}
-        .rest-split{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;align-items:start;background:#ecefe5;padding:56px}
-        .rest-split h2{font-family:"Playfair Display",Georgia,serif;font-size:clamp(36px,4vw,52px);line-height:1.05;letter-spacing:-.055em;margin:15px 0}
+        .rest-card{background:#fff;border:1px solid #F5F7FA;padding:0 0 24px;min-height:310px;overflow:hidden}.rest-card img{width:100%;height:168px;object-fit:cover;display:block;margin-bottom:22px}.rest-card-copy{padding:0 24px}
+        .rest-card-icon{width:38px;height:38px;display:grid;place-items:center;background:#F5F7FA;color:${purple};margin-bottom:14px}
+        .rest-card h3{font-size:18px;line-height:1.3;margin:0 0 9px;letter-spacing:-.025em}.rest-card p{font-size:14px;line-height:1.75;color:#4A5568;margin:0}
+        .rest-split{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;align-items:start;background:#F5F7FA;padding:56px}
+        .rest-split h2{font-family:'Space Grotesk',sans-serif;font-size:clamp(36px,4vw,52px);line-height:1.05;letter-spacing:-.055em;margin:15px 0}
         .rest-split p{color:${muted};line-height:1.8}
         .rest-list{display:grid;gap:18px}.rest-list-item{display:flex;gap:14px;align-items:flex-start}.rest-list-item svg{color:${purple};flex:0 0 auto;margin-top:3px}
-        .rest-list-item b{display:block;font-size:14px;margin-bottom:4px}.rest-list-item small{font-size:13px;line-height:1.75;color:#596256}
-        .rest-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.rest-steps-photo{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}.rest-steps-photo figure{margin:0;background:#fff}.rest-steps-photo img{width:100%;height:210px;object-fit:cover;display:block}.rest-steps-photo figcaption{padding:14px 16px;font-size:12px;color:#596256;line-height:1.6}.rest-steps-photo b{display:block;color:#20251f;font-size:14px;margin-bottom:3px}.rest-visual-strip{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:46px}.rest-visual-strip img{width:100%;height:330px;object-fit:cover;display:block}.rest-visual-strip div{background:#20251f;color:#f7f7f1;padding:34px;display:flex;flex-direction:column;justify-content:center}.rest-visual-strip h3{font-family:"Playfair Display",Georgia,serif;font-size:30px;line-height:1.1;letter-spacing:-.04em;margin:12px 0}.rest-visual-strip p{color:#d0d5cc;line-height:1.8;font-size:14px}.rest-step{border-top:1px solid #cfd4c8;padding-top:20px}
-        .rest-step strong{font-size:11px;color:${purple};letter-spacing:.12em}.rest-step h3{font-size:20px;margin:13px 0 8px}.rest-step p{font-size:14px;color:#596256;line-height:1.8}
-        .rest-why{background:#20251f;color:#f7f7f1}.rest-why .rest-heading p{color:#c2c8bc}
-        .rest-why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.rest-why-grid h3{font-size:17px;margin:12px 0 8px}.rest-why-grid p{font-size:14px;line-height:1.8;color:#d0d5cc}
-        .rest-enquiry{background:#ecefe5;padding:80px 0}.rest-form-layout{display:grid;grid-template-columns:.8fr 1.2fr;gap:50px;align-items:start}
-        .rest-form-layout h2{font-family:"Playfair Display",Georgia,serif;font-size:clamp(36px,4vw,52px);line-height:1.05;letter-spacing:-.055em;margin:15px 0}
-        .rest-form-layout p{color:#596256;line-height:1.85;font-size:15px}
-        .rest-form{background:#fff;padding:30px;border:1px solid #dfe3d8;display:grid;gap:15px}
+        .rest-list-item b{display:block;font-size:14px;margin-bottom:4px}.rest-list-item small{font-size:13px;line-height:1.75;color:#4A5568}
+        .rest-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.rest-steps-photo{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}.rest-steps-photo figure{margin:0;background:#fff}.rest-steps-photo img{width:100%;height:210px;object-fit:cover;display:block}.rest-steps-photo figcaption{padding:14px 16px;font-size:12px;color:#4A5568;line-height:1.6}.rest-steps-photo b{display:block;color:#0B1D3A;font-size:14px;margin-bottom:3px}.rest-visual-strip{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:46px}.rest-visual-strip img{width:100%;height:330px;object-fit:cover;display:block}.rest-visual-strip div{background:#0B1D3A;color:#F5F7FA;padding:34px;display:flex;flex-direction:column;justify-content:center}.rest-visual-strip h3{font-family:'Space Grotesk',sans-serif;font-size:30px;line-height:1.1;letter-spacing:-.04em;margin:12px 0}.rest-visual-strip p{color:#CBD5E1;line-height:1.8;font-size:14px}.rest-step{border-top:1px solid #CBD5E1;padding-top:20px}
+        .rest-step strong{font-size:11px;color:${purple};letter-spacing:.12em}.rest-step h3{font-size:20px;margin:13px 0 8px}.rest-step p{font-size:14px;color:#4A5568;line-height:1.8}
+        .rest-why{background:#0B1D3A;color:#F5F7FA}.rest-why .rest-heading p{color:#CBD5E1}
+        .rest-why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.rest-why-grid h3{font-size:17px;margin:12px 0 8px}.rest-why-grid p{font-size:14px;line-height:1.8;color:#CBD5E1}
+        .rest-enquiry{background:#F5F7FA;padding:80px 0}.rest-form-layout{display:grid;grid-template-columns:.8fr 1.2fr;gap:50px;align-items:start}
+        .rest-form-layout h2{font-family:'Space Grotesk',sans-serif;font-size:clamp(36px,4vw,52px);line-height:1.05;letter-spacing:-.055em;margin:15px 0}
+        .rest-form-layout p{color:#4A5568;line-height:1.85;font-size:15px}
+        .rest-form{background:#fff;padding:30px;border:1px solid #E2E8F0;display:grid;gap:15px}
         .rest-form label{display:grid;gap:8px;font-size:12px;font-weight:800;color:#424a40}
-        .rest-form input,.rest-form select,.rest-form textarea{width:100%;box-sizing:border-box;border:1px solid #dfe2d8;background:#fff;padding:14px;font-family:inherit;font-size:14px;color:${ink};min-width:0;border-radius:2px}
+        .rest-form input,.rest-form select,.rest-form textarea{width:100%;box-sizing:border-box;border:1px solid #E2E8F0;background:#fff;padding:14px;font-family:inherit;font-size:14px;color:${ink};min-width:0;border-radius:2px}
         .rest-form .rest-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
         .rest-form button{background:${ink};color:#fff;border:0;padding:17px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
         .rest-foot{padding:26px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11px;color:${muted}}
-        .rest-gallery{display:grid;grid-template-columns:1.2fr .8fr .8fr;gap:14px;margin-top:38px}.rest-gallery figure{margin:0;position:relative;min-height:230px;overflow:hidden}.rest-gallery img{width:100%;height:100%;min-height:230px;object-fit:cover;display:block}.rest-gallery figcaption{position:absolute;bottom:0;left:0;right:0;padding:30px 16px 15px;color:white;font-size:12px;font-weight:700;background:linear-gradient(transparent,#0009)}.rest-image-break{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;margin-top:45px}.rest-image-break img{width:100%;height:300px;object-fit:cover}.rest-image-break p{color:#596256;font-size:15px;line-height:1.85}.rest-image-break h3{font-size:27px;line-height:1.15;letter-spacing:-.04em;margin:8px 0 12px}.rest-card img{height:180px}@media(max-width:800px){.rest-steps-photo{grid-template-columns:1fr 1fr}.rest-visual-strip{grid-template-columns:1fr}.rest-gallery{grid-template-columns:1fr 1fr}.rest-gallery figure:first-child{grid-column:span 2}.rest-image-break{grid-template-columns:1fr}.rest-hero,.rest-split,.rest-form-layout{grid-template-columns:1fr}.rest-hero{padding:55px 0}.rest-photo{min-height:340px}.rest-grid,.rest-steps,.rest-why-grid{grid-template-columns:1fr 1fr}.rest-split{padding:30px}.rest-section{padding:65px 0}}
+        .rest-gallery{display:grid;grid-template-columns:1.2fr .8fr .8fr;gap:14px;margin-top:38px}.rest-gallery figure{margin:0;position:relative;min-height:230px;overflow:hidden}.rest-gallery img{width:100%;height:100%;min-height:230px;object-fit:cover;display:block}.rest-gallery figcaption{position:absolute;bottom:0;left:0;right:0;padding:30px 16px 15px;color:white;font-size:12px;font-weight:700;background:linear-gradient(transparent,#0009)}.rest-image-break{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;margin-top:45px}.rest-image-break img{width:100%;height:300px;object-fit:cover}.rest-image-break p{color:#4A5568;font-size:15px;line-height:1.85}.rest-image-break h3{font-size:27px;line-height:1.15;letter-spacing:-.04em;margin:8px 0 12px}.rest-card img{height:180px}@media(max-width:800px){.rest-steps-photo{grid-template-columns:1fr 1fr}.rest-visual-strip{grid-template-columns:1fr}.rest-gallery{grid-template-columns:1fr 1fr}.rest-gallery figure:first-child{grid-column:span 2}.rest-image-break{grid-template-columns:1fr}.rest-hero,.rest-split,.rest-form-layout{grid-template-columns:1fr}.rest-hero{padding:55px 0}.rest-photo{min-height:340px}.rest-grid,.rest-steps,.rest-why-grid{grid-template-columns:1fr 1fr}.rest-split{padding:30px}.rest-section{padding:65px 0}}
         @media(max-width:520px){.rest-steps-photo{grid-template-columns:1fr}.rest-photo:after,.rest-photo:before{display:none}.rest-visual-strip img{height:240px}.rest-gallery{grid-template-columns:1fr}.rest-gallery figure:first-child{grid-column:auto}.rest-gallery figure{min-height:210px}.rest-grid,.rest-steps,.rest-why-grid{grid-template-columns:1fr}.rest-wrap{width:calc(100% - 36px)}.rest-top{height:68px}.rest-top a:last-child{padding:11px 12px}.rest-form{padding:20px}.rest-form .rest-row{grid-template-columns:1fr}}
       `}</style>
       <div className="rest-page">
-        <header className="rest-top rest-wrap">
-          <a className="rest-brand" href="/"><span className="rest-mark">B3X</span> Biz3X</a>
-          <a href="#restaurant-enquiry">LET'S TALK <ArrowUpRight size={14}/></a>
-        </header>
+        
         <main>
           <section className="rest-hero rest-wrap">
             <div>
@@ -118,7 +115,7 @@ export default function RestaurantOperations({ form, update, onSubmit, submitBus
                 ["Simple operations reporting","Bring together agreed activity and update records so your team has a clearer view of routine digital work.",BarChart3,"https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=900&q=85","Team coordination"]
               ].map(([title,desc,Icon,src,alt])=><article className="rest-card" key={title}><img src={src} alt={alt} loading="lazy"/><div className="rest-card-copy"><div className="rest-card-icon"><Icon size={19}/></div><h3>{title}</h3><p>{desc}</p></div></article>)}
             </div>
-            <div className="rest-visual-strip"><img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=90" alt="Restaurant manager reviewing online orders on a tablet" loading="lazy"/><div><div className="rest-kicker" style={{color:"#c8f169"}}>THE DETAILS MATTER</div><h3>Keep the online experience as thoughtful as the in-person one.</h3><p>From accurate menus to clear ordering information, we help maintain the digital details guests rely on before they visit or place an order.</p></div></div><div className="rest-gallery" aria-label="Restaurant operations in action">
+            <div className="rest-visual-strip"><img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=90" alt="Restaurant manager reviewing online orders on a tablet" loading="lazy"/><div><div className="rest-kicker" style={{color:"#F5821F"}}>THE DETAILS MATTER</div><h3>Keep the online experience as thoughtful as the in-person one.</h3><p>From accurate menus to clear ordering information, we help maintain the digital details guests rely on before they visit or place an order.</p></div></div><div className="rest-gallery" aria-label="Restaurant operations in action">
               <figure><img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1200&q=85" alt="Restaurant team serving guests" loading="lazy"/><figcaption>Guest experience comes first</figcaption></figure>
               <figure><img src="https://images.unsplash.com/photo-1551218808-94e220e084d2?auto=format&fit=crop&w=900&q=85" alt="Chef preparing a dish" loading="lazy"/><figcaption>Keep the kitchen moving</figcaption></figure>
               <figure><img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=900&q=85" alt="Welcoming restaurant interior" loading="lazy"/><figcaption>Make every touchpoint count</figcaption></figure>
@@ -147,11 +144,11 @@ export default function RestaurantOperations({ form, update, onSubmit, submitBus
           </section>
           <section className="rest-section rest-why">
             <div className="rest-wrap">
-              <div className="rest-heading"><div className="rest-kicker" style={{color:"#c8f169"}}>BUILT AROUND YOUR BUSINESS</div><h2>Why independent restaurants choose a support partner.</h2><p>Keep your team in control while getting help with the recurring digital tasks that compete for their attention.</p></div>
+              <div className="rest-heading"><div className="rest-kicker" style={{color:"#F5821F"}}>BUILT AROUND YOUR BUSINESS</div><h2>Why independent restaurants choose a support partner.</h2><p>Keep your team in control while getting help with the recurring digital tasks that compete for their attention.</p></div>
               <div className="rest-why-grid">
-                <article><ShieldCheck size={22} color="#c8f169"/><h3>Careful, approved updates</h3><p>We work from your instructions and approval process. We do not independently change pricing, policies or offers.</p></article>
-                <article><Clock3 size={22} color="#c8f169"/><h3>More room for service</h3><p>Delegate suitable routine administration so owners and managers can spend more time on guests and teams.</p></article>
-                <article><CalendarDays size={22} color="#c8f169"/><h3>Ongoing, flexible support</h3><p>Agree a recurring scope that fits your workload, with priorities and communication reviewed together.</p></article>
+                <article><ShieldCheck size={22} color="#F5821F"/><h3>Careful, approved updates</h3><p>We work from your instructions and approval process. We do not independently change pricing, policies or offers.</p></article>
+                <article><Clock3 size={22} color="#F5821F"/><h3>More room for service</h3><p>Delegate suitable routine administration so owners and managers can spend more time on guests and teams.</p></article>
+                <article><CalendarDays size={22} color="#F5821F"/><h3>Ongoing, flexible support</h3><p>Agree a recurring scope that fits your workload, with priorities and communication reviewed together.</p></article>
               </div>
             </div>
           </section>
@@ -172,7 +169,7 @@ export default function RestaurantOperations({ form, update, onSubmit, submitBus
             </div>
           </section>
         </main>
-        <footer className="rest-wrap rest-foot"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Business Operations. Digital Solutions. Growth.</span><a href="/" style={{color:ink}}>Back to Biz3X</a></footer>
+        
       </div>
     </div>
   );

@@ -1,0 +1,59 @@
+import React, { useState } from "react";
+import { Menu, X } from "lucide-react";
+
+// One header and one footer for every public page, so the whole site looks like one company.
+// contactHref points "Schedule a consultation" at the form on the current page.
+export function SiteHeader({ currentPath = "/", contactHref = "#contact", onLogin }) {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  const links = [
+    ["Services", "/#services", false],
+    ["Pricing", "/pricing", currentPath === "/pricing"],
+    ["How we work", "/#how", false],
+    ["Insights", "/insights", currentPath.startsWith("/insights")],
+    ["About", "/about/", currentPath === "/about"],
+  ];
+  return (
+    <header className={open ? "rd-head rd-open" : "rd-head"}>
+      <div className="rd-wrap">
+        <a href="/" onClick={close} aria-label="Biz3X home" className="rd-logo"><img src="/biz3x-logo-600.png" alt="Biz3X" width="138" height="48" /></a>
+        <div className="rd-right">
+          <nav className="rd-links" id="rd-links" aria-label="Main">
+            {links.map(([label, href, current]) => <a key={label} className="rd-ul" href={href} onClick={close} aria-current={current ? "page" : undefined}>{label}</a>)}
+            {onLogin && <button className="rd-login rd-ul" type="button" onClick={() => { close(); onLogin(); }}>Log in</button>}
+            <a className="rd-btn" href={contactHref} onClick={close}>Schedule a consultation</a>
+          </nav>
+          <a className="rd-btn rd-cta" href={contactHref} onClick={close}>Schedule a consultation</a>
+          <button className="rd-menu" type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="rd-links">{open ? <X size={18} /> : <Menu size={18} />}Menu</button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export function SiteFooter({ contactHref = "/#contact", onLogin, showAdmin = false }) {
+  return (
+    <footer className="rd-foot"><div className="rd-wrap">
+      <div className="rd-foot-main">
+        <div className="rd-foot-brand"><img src="/b3x-logo.png" alt="Biz3X" width="52" height="52" /><strong>SIMPLIFY. STRENGTHEN. SCALE.</strong><p>Your business operations and digital growth partner, working remotely with small businesses in the US and UK.</p></div>
+        <div className="rd-foot-links">
+          <div><b>Explore</b><a href="/#services">Services</a><a href="/pricing">Pricing</a><a href="/#our-work">Our work</a><a href="/insights">Insights &amp; Blog</a><a href="/about/">About Biz3X</a><a href="/faqs">FAQs</a></div>
+          <div><b>Get started</b><a href={contactHref}>Schedule a consultation</a><a href={contactHref}>Request a quote</a><a href="/get-started">Create account</a>{onLogin && <button type="button" onClick={onLogin}>Log in</button>}</div>
+          <div><b>Information</b><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="/unsubscribe">Unsubscribe</a>{showAdmin && <a href="/insights/manage">Manage Insights</a>}</div>
+        </div>
+      </div>
+      <div className="rd-foot-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Accounting administration is limited to structured record entry and organisation. It is not licensed accounting, auditing, legal or tax advice.</span></div>
+    </div></footer>
+  );
+}
+
+// Wraps any page in the shared header and footer.
+export default function SiteChrome({ children, currentPath, contactHref, onLogin, showAdmin }) {
+  return (
+    <div className="site-shell rd-shell">
+      <SiteHeader currentPath={currentPath} contactHref={contactHref} onLogin={onLogin} />
+      {children}
+      <SiteFooter contactHref={contactHref?.startsWith("#") ? contactHref : "/#contact"} onLogin={onLogin} showAdmin={showAdmin} />
+    </div>
+  );
+}

@@ -16,19 +16,19 @@
 .rd-lede{font-size:18px;color:#4A5568;max-width:640px;margin-top:16px}
 .rd-fine{font-size:13px;color:#4A5568;margin-top:28px;max-width:860px}
 
-/* header */
-.rd-head{position:sticky;top:0;z-index:30;background:#0B1D3A;color:#fff;font-family:Inter,system-ui,sans-serif}
+/* header: white, for the Biz3X wordmark made for light backgrounds */
+.rd-head{position:sticky;top:0;z-index:30;background:#fff;color:#0B1D3A;font-family:Inter,system-ui,sans-serif;border-bottom:1px solid #E2E8F0}
 .rd-head .rd-wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:76px}
-.rd-head img{width:48px;height:48px;display:block}
+.rd-logo img{height:44px;width:auto;display:block}
 .rd-right{display:flex;align-items:center;gap:12px}
-.rd-links{display:flex;align-items:center;gap:26px;font-size:15px}
-.rd-links a,.rd-links button.rd-login{color:#E6ECF5}
-.rd-links a[aria-current=page]{color:#fff;background-size:100% 2px}
+.rd-links{display:flex;align-items:center;gap:24px;font-size:15px}
+.rd-links a,.rd-links button.rd-login{color:#0B1D3A}
+.rd-links a[aria-current=page]{color:#007A7A;background-size:100% 2px}
 .rd-login{background:none;border:0;font:inherit;font-weight:600;cursor:pointer;padding:0}
-.rd-menu{display:none;align-items:center;gap:8px;background:none;border:1px solid #33476B;color:#fff;font:600 15px Inter,sans-serif;border-radius:10px;padding:0 14px;min-height:44px;cursor:pointer}
-@media(max-width:1020px){.rd-menu{display:inline-flex}.rd-links{display:none;position:absolute;left:0;right:0;top:100%;background:#0B1D3A;flex-direction:column;align-items:stretch;gap:0;padding:8px 20px 20px;border-top:1px solid #22395F}.rd-head.rd-open .rd-links{display:flex}.rd-links a.rd-ul,.rd-links .rd-login{padding:14px 0;border-bottom:1px solid #22395F;background:none;text-align:left}.rd-links .rd-btn{display:none}.rd-head .rd-cta{padding:12px 16px;font-size:15px}}
-@media(min-width:1021px){.rd-head .rd-cta{display:none}}
-@media(max-width:420px){.rd-head .rd-cta{display:none}.rd-links .rd-btn{display:inline-flex;justify-content:center;margin-top:16px}}
+.rd-menu{display:none;align-items:center;gap:8px;background:#fff;border:1px solid #CBD5E1;color:#0B1D3A;font:600 15px Inter,sans-serif;border-radius:10px;padding:0 14px;min-height:44px;cursor:pointer}
+@media(max-width:1080px){.rd-menu{display:inline-flex}.rd-links{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;flex-direction:column;align-items:stretch;gap:0;padding:8px 20px 20px;border-bottom:1px solid #E2E8F0;box-shadow:0 18px 30px rgba(11,29,58,.08)}.rd-head.rd-open .rd-links{display:flex}.rd-links a.rd-ul,.rd-links .rd-login{padding:14px 0;border-bottom:1px solid #E2E8F0;background:none;text-align:left}.rd-links .rd-btn{display:none}.rd-head .rd-cta{padding:12px 16px;font-size:15px}}
+@media(min-width:1081px){.rd-head .rd-cta{display:none}}
+@media(max-width:460px){.rd-head .rd-cta{display:none}.rd-links .rd-btn{display:inline-flex;justify-content:center;margin-top:16px}.rd-logo img{height:38px}}
 
 /* hero */
 .rd-hero{background:#0B1D3A;color:#fff;padding:88px 0 104px}
@@ -92,6 +92,28 @@
 .rd .contact-form .form-feedback,.rd .contact-form .form-privacy{font-size:13px}
 @media(max-width:860px){.rd-ct{grid-template-columns:minmax(0,1fr)}.rd .contact-form{padding:22px}}
 
+/* compare table */
+.rd-cmp-scroll{overflow-x:auto;margin-top:40px;border:1px solid #E2E8F0;border-radius:18px}
+.rd-cmp{width:100%;min-width:760px;border-collapse:collapse;font-size:15px}
+.rd-cmp th,.rd-cmp td{padding:16px 18px;text-align:left;border-bottom:1px solid #E2E8F0;vertical-align:top}
+.rd-cmp thead th{font-family:'Space Grotesk',sans-serif;font-size:16px;background:#F5F7FA}
+.rd-cmp tbody th{font-weight:600;color:#0B1D3A;width:28%}
+.rd-cmp td{color:#4A5568}
+.rd-cmp tr:last-child th,.rd-cmp tr:last-child td{border-bottom:0}
+.rd-cmp .rd-cmp-us{background:#0B1D3A;color:#fff;font-weight:600}
+.rd-cmp thead .rd-cmp-us{background:#0B1D3A;color:#3CC9C9}
+.rd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* homepage faq */
+.rd-faqwrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px;align-items:start}
+.rd-faq details{border-bottom:1px solid #E2E8F0}
+.rd-faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;padding:20px 0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;color:#0B1D3A}
+.rd-faq summary::-webkit-details-marker{display:none}
+.rd-faq summary::after{content:"+";font-size:24px;line-height:1;color:#007A7A;transition:transform .3s}
+.rd-faq details[open] summary::after{transform:rotate(45deg)}
+.rd-faq p{padding:0 0 20px;color:#4A5568;font-size:16px;max-width:680px}
+.rd-faq a{color:#007A7A;font-weight:600}
+@media(max-width:860px){.rd-faqwrap{grid-template-columns:minmax(0,1fr);gap:20px}}
+
 /* pricing page closing band */
 .rd-pcta{background:#0B1D3A;color:#fff;padding:72px 0}
 .rd-pcta .rd-wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
@@ -108,3 +130,12 @@
 @media(max-width:760px){.rd-foot-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}}
 
 @media (prefers-reduced-motion:reduce){.rd *,.rd-head *{animation:none!important;transition:none!important}.rd-rv{opacity:1;transform:none}.rd-ln>span{transform:none}}
+
+/* Brand consistency for pages built before the redesign (service, industry, about, insights, legal, get-started) */
+.rd-shell .button-primary,.rd-shell .fv-nav-cta,.rd-shell .nav-cta{background:#F5821F!important;background-image:none!important;color:#0B1D3A!important;box-shadow:none!important}
+.rd-shell .button-primary:hover{background:#FF9A45!important;transform:none}
+.rd-shell .hero h1 span,.rd-shell h1 span,.rd-shell h2 span,.rd-shell .about-art-core span{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#007A7A;-webkit-text-fill-color:currentColor}
+.rd-shell .light-heading h2 span,.rd-shell .contact-copy h2 span,.rd-shell .b3x-insights-cta h2 span,.rd-shell .rd-dark h2 span{color:#3CC9C9}
+.rd-shell h1,.rd-shell h2,.rd-shell h3{letter-spacing:-.02em}
+.rd-shell .eyebrow-line{background:#00A3A3}
+.rd-backbar{padding-top:24px}.rd-backbar .service-back-link{background:none;border:0;font:600 15px Inter,sans-serif;color:#007A7A;display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:8px 0}

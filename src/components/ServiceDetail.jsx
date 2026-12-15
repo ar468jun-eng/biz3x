@@ -287,11 +287,7 @@ export default function ServiceDetail({ service, services = [], onSelectService,
 
   return (
     <div className="site-shell service-detail-shell">
-      <div className="announcement"><span className="announcement-dot" /> A smarter way to move your business forward <span className="announcement-arrow">↗</span></div>
-      <header className="header service-detail-header">
-        <a className="brand" href="/" aria-label="Biz3X home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a>
-        <button className="service-back-link" type="button" onClick={onBack}><ArrowLeft size={16}/> All services</button>
-      </header>
+      <div className="rd-wrap rd-backbar"><button className="service-back-link" type="button" onClick={onBack}><ArrowLeft size={16}/> All services</button></div>
 
       <nav className="service-explorer" aria-label="Explore Biz3X services">
         <div className="service-explorer-inner">
@@ -376,7 +372,7 @@ export default function ServiceDetail({ service, services = [], onSelectService,
           </form>
         </div></section>
       </main>
-      <footer className="footer"><div className="section-wrap footer-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Business Growth. Simplified.</span><button type="button" onClick={onBack}>Back to all services</button></div></footer>
+      
     </div>
   );
 }

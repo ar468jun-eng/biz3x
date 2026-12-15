@@ -37,6 +37,25 @@ const values = [
   ["Connected thinking", "Your operations and your online presence handled together."],
 ];
 
+
+const compareCols = ["Hiring someone", "Marketing agency", "Do-it-yourself apps", "Biz3X"];
+const compareRows = [
+  ["Does the work for you", "Yes, once you train and manage them", "Marketing only", "No, you do it", "Yes"],
+  ["Back-office admin (invoices, product data, listings)", "Depends on the person", "Usually not", "No", "Yes"],
+  ["Social media, Google profile and website", "Depends on the person", "Yes", "Tools only", "Yes"],
+  ["One point of contact for all of it", "Yes", "For marketing", "No", "Yes"],
+  ["Cost to you", "Salary, taxes and training", "Monthly retainer", "Subscriptions plus your time", "Published monthly packages"],
+];
+
+const homeFaqs = [
+  ["How much does it cost?", <>Our monthly support packages, website prices and add-ons are all listed upfront on our <a href="/pricing">pricing page</a>. Every proposal confirms the exact scope and price before you commit.</>],
+  ["How long do I need to commit for?", "For ongoing monthly services we recommend an initial six-month engagement, so the work has time to show progress. Your exact duration and terms are confirmed in your proposal and agreement. Project-based work follows its own agreed terms."],
+  ["Who pays for advertising?", "Ads Management is an optional add-on. Advertising spend is not included: you pay Google, Meta or the advertising platform directly, and you approve the budget before any campaign launches or a budget increases."],
+  ["Do you provide accounting or tax services?", "No. Our accounting administration is limited to structured record entry and organisation. It is not licensed public accounting, auditing, legal advice or tax advice."],
+  ["Do you guarantee results?", "No. We don't promise guaranteed leads, sales or search rankings. We commit to the agreed work, delivered carefully, with regular reporting so you can see what was done."],
+  ["What happens after I schedule a consultation?", "We listen and learn how your business works. Then we send a proposal with deliverables, pricing and terms. Once you approve, we send an invoice and secure payment link, confirm access and responsibilities, and start work."],
+];
+
 export default function RedesignHome({ contactForm }) {
   useReveal();
 
@@ -94,6 +113,19 @@ export default function RedesignHome({ contactForm }) {
         </div>
       </section>
 
+      <section className="rd-sec" id="compare">
+        <div className="rd-wrap">
+          <h2 className="rd-rv">How Biz3X compares.</h2>
+          <p className="rd-lede rd-rv">Most small businesses choose between hiring someone, paying an agency or doing it themselves with apps. Here's how those options compare with working with Biz3X.</p>
+          <div className="rd-cmp-scroll rd-rv">
+            <table className="rd-cmp">
+              <thead><tr><th scope="col"><span className="rd-sr">What you get</span></th>{compareCols.map((c) => <th scope="col" key={c} className={c === "Biz3X" ? "rd-cmp-us" : undefined}>{c}</th>)}</tr></thead>
+              <tbody>{compareRows.map(([label, ...cells]) => <tr key={label}><th scope="row">{label}</th>{cells.map((c, i) => <td key={i} className={i === 3 ? "rd-cmp-us" : undefined}>{c}</td>)}</tr>)}</tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <section className="rd-sec rd-dark" id="bundle">
         <div className="rd-wrap">
           <h2 className="rd-rv">One partner for your business operations, digital presence and growth.</h2>
@@ -127,6 +159,17 @@ export default function RedesignHome({ contactForm }) {
         </div>
       </section>
 
+      <section className="rd-sec" id="home-faq">
+        <div className="rd-wrap rd-faqwrap">
+          <div>
+            <h2 className="rd-rv">Questions owners ask us first.</h2>
+            <p className="rd-lede rd-rv">Straight answers before you book a call. <a className="rd-ul rd-tealtx" href="/faqs">See all FAQs →</a></p>
+          </div>
+          <div className="rd-faq rd-rv">
+            {homeFaqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+          </div>
+        </div>
+      </section>
     </div>
     <ConsultationSection form={contactForm} />
     </>
