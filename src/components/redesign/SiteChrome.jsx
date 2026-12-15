@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Linkedin } from "lucide-react";
+import { socialIconPaths } from "./socialIcons.js";
 import SiteEffects from "./SiteEffects.jsx";
 
 // One header and one footer for every public page, so the whole site looks like one company.
@@ -54,7 +55,7 @@ export function SiteFooter({ contactHref = "/#contact", onLogin, showAdmin = fal
           <div><b>Information</b><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="/refund-policy">Refund policy</a><a href="/unsubscribe">Unsubscribe</a>{showAdmin && <a href="/insights/manage">Manage Insights</a>}</div>
         </div>
       </div>
-      <nav className="rd-foot-social" aria-label="Biz3X on social media"><b>Follow Biz3X</b>{socialProfiles.map(([name, url]) => <a key={name} href={url} target="_blank" rel="noopener noreferrer me">{name}</a>)}</nav>
+      <nav className="rd-foot-social" aria-label="Biz3X on social media"><b>Follow Biz3X</b>{socialProfiles.map(([name, url]) => <a key={name} href={url} target="_blank" rel="noopener noreferrer me" aria-label={`Biz3X on ${name}`} title={name}>{socialIconPaths[name] ? <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d={socialIconPaths[name]} /></svg> : <Linkedin size={18} aria-hidden="true" />}<span>{name}</span></a>)}</nav>
       <div className="rd-foot-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Accounting administration is limited to structured record entry and organisation. It is not licensed accounting, auditing, legal or tax advice.</span></div>
     </div></footer>
   );
