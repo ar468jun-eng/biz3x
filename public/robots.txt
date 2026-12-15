@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /insights/manage
+Disallow: /unsubscribe
+Disallow: /get-started
 
 Sitemap: https://biz3x.pages.dev/sitemap.xml
