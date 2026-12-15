@@ -176,7 +176,6 @@ export default function RedesignHome({ contactForm }) {
           <div className="rd-areas">
             {areas.map(([title, text]) => <div className="rd-rv" key={title}><h4>{title}</h4><p>{text}</p></div>)}
           </div>
-          <p className="rd-fine">Accounting administration is limited to structured record entry and organisation. It is not licensed public accounting, statutory auditing, legal advice or tax advisory work.</p>
         </div>
       </section>
 

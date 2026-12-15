@@ -731,7 +731,7 @@ function App() {
         )}
       </main>
 
-      <SiteFooter contactHref="#contact" onLogin={openLogin} showAdmin={isAdmin} />
+      <SiteFooter contactHref="#contact" onLogin={openLogin} showAdmin={isAdmin} hideDisclaimer={currentPath === "/"} />
       {loginModal}
     </div>
   );

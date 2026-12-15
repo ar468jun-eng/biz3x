@@ -44,7 +44,7 @@ export const socialProfiles = [
   ["Reddit", "https://www.reddit.com/user/biz3xofficial/"],
 ];
 
-export function SiteFooter({ contactHref = "/#contact", onLogin, showAdmin = false }) {
+export function SiteFooter({ contactHref = "/#contact", onLogin, showAdmin = false, hideDisclaimer = false }) {
   return (
     <footer className="rd-foot"><div className="rd-wrap">
       <div className="rd-foot-main">
@@ -56,7 +56,7 @@ export function SiteFooter({ contactHref = "/#contact", onLogin, showAdmin = fal
         </div>
       </div>
       <nav className="rd-foot-social" aria-label="Biz3X on social media"><b>Follow Biz3X</b>{socialProfiles.map(([name, url]) => <a key={name} href={url} target="_blank" rel="noopener noreferrer me" aria-label={`Biz3X on ${name}`} title={name}><i className="rd-soc-ic" style={{ color: socialIconColors[name] }}>{socialIconPaths[name] ? <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d={socialIconPaths[name]} /></svg> : <Linkedin size={16} strokeWidth={2.4} aria-hidden="true" />}</i><span>{name}</span></a>)}</nav>
-      <div className="rd-foot-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Accounting administration is limited to structured record entry and organisation. It is not licensed accounting, auditing, legal or tax advice.</span></div>
+      <div className="rd-foot-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span>{!hideDisclaimer && <span>Accounting administration is limited to structured record entry and organisation. It is not licensed accounting, auditing, legal or tax advice.</span>}</div>
     </div></footer>
   );
 }
