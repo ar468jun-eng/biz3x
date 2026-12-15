@@ -68,6 +68,15 @@
 .rd-shell .b3x-article-body{background:#fff;border:1px solid #E2E8F0;border-radius:22px;padding:36px;box-shadow:0 14px 40px rgba(11,29,58,.06)}
 .rd-shell .b3x-legal-page{background:#fff;border:1px solid #E2E8F0;border-radius:22px;padding:36px;box-shadow:0 14px 40px rgba(11,29,58,.06);margin-block:40px}
 .rd-shell .b3x-insights-hero,.rd-shell .b3x-article-hero{background:radial-gradient(ellipse 50% 70% at 90% 0,rgba(0,163,163,.18),transparent 65%),#F5F7FA;border-bottom:1px solid #E2E8F0}
+/* Light hero background: text needs dark colours (the original styles assumed a dark navy hero). */
+.rd-shell .b3x-insights-hero,.rd-shell .b3x-article-hero{color:#0B1D3A}
+.rd-shell .b3x-insights-hero h1,.rd-shell .b3x-article-hero h1{color:#0B1D3A}
+.rd-shell .b3x-insights-hero h1 span,.rd-shell .b3x-article-hero h1 span{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#007A7A}
+.rd-shell .b3x-insights-hero .eyebrow,.rd-shell .b3x-article-hero .eyebrow{color:#007A7A}
+.rd-shell .b3x-insights-hero>div>p,.rd-shell .b3x-article-deck{color:#475569}
+.rd-shell .b3x-insights-hero-meta,.rd-shell .b3x-article-meta,.rd-shell .b3x-article-back{color:#475569}
+.rd-shell .b3x-insights-hero-meta svg{color:#007A7A}
+.rd-shell .b3x-insights-hero:after{color:rgba(11,29,58,.04)}
 .rd-shell .about-hero,.rd-shell .rest-hero,.rd-shell .liq-hero,.rd-shell .service-detail-hero,.rd-shell .fv-hero{position:relative}
 .rd-shell .about-page,.rd-shell .rest-page,.rd-shell .liq-page,.rd-shell .first-visit{background-image:radial-gradient(ellipse 40% 30% at 100% 0,rgba(0,163,163,.08),transparent 70%),radial-gradient(ellipse 35% 25% at 0 60%,rgba(245,130,31,.05),transparent 70%)}
 .rd-shell .about-cta,.rd-shell .service-detail-cta,.rd-shell .b3x-insights-cta,.rd-shell .fv-final-cta,.rd-shell .rest-band,.rd-shell .liq-band{background-image:radial-gradient(ellipse 45% 90% at 90% 50%,rgba(245,130,31,.18),transparent 70%),radial-gradient(ellipse 50% 90% at 0 50%,rgba(0,163,163,.2),transparent 70%)}
