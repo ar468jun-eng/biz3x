@@ -50,20 +50,20 @@ export default function LiquorStoreOperations({ form, update, onSubmit, submitBu
         .liq-top{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #E2E8F0}
         .liq-brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:${ink};font-weight:800;font-size:22px}
         .liq-mark{display:grid;place-items:center;width:40px;height:40px;background:${ink};color:${lime};border-radius:50%;font-size:18px}
-        .liq-top-cta{background:${lime};color:${ink};padding:13px 18px;text-decoration:none;font-size:12px;font-weight:800}
+        .liq-top-cta{background:${lime};color:${ink};padding:13px 18px;text-decoration:none;font-size:14px;font-weight:800}
         .liq-hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.88fr);gap:54px;align-items:center;padding:82px 0 88px}
-        .liq-kicker{font-size:10px;letter-spacing:.18em;font-weight:800;color:${purple};text-transform:uppercase}
+        .liq-kicker{font-size:13px;letter-spacing:.18em;font-weight:800;color:${purple};text-transform:uppercase}
         .liq-hero h1,.liq-heading h2,.liq-split h2,.liq-form-layout h2{font-family:'Space Grotesk',sans-serif!important}
-        .liq-hero h1{font-size:clamp(42px,4.4vw,62px)!important;line-height:1.08!important;letter-spacing:-.04em!important;font-weight:600!important;margin:20px 0!important;max-width:620px}
+        .liq-hero h1{font-size:var(--type-hero)!important;line-height:1.08!important;letter-spacing:-.04em!important;font-weight:600!important;margin:20px 0!important;max-width:620px}
         .liq-hero h1 em{font-style:normal;color:${purple}}
         .liq-lede{font-size:17px;line-height:1.85;color:#555f53;max-width:590px}
         .liq-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-        .liq-btn{display:inline-flex;align-items:center;gap:10px;padding:16px 20px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;font-size:12px;font-weight:800}
+        .liq-btn{display:inline-flex;align-items:center;gap:10px;padding:16px 20px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;font-size:14px;font-weight:800}
         .liq-btn.primary{background:${lime};color:${ink}}.liq-btn.secondary{border:1px solid #CBD5E1;color:${ink};background:transparent}
         .liq-hero-photo{min-height:530px;position:relative;background:linear-gradient(180deg,#101c3520 5%,#101c35b8 100%),url("https://images.unsplash.com/photo-1690248387895-2db2a8072ecc?auto=format&fit=crop&w=1600&q=90") center/cover}
-        .liq-photo-note{position:absolute;bottom:20px;left:20px;right:20px;background:#F5F7FA;padding:18px 20px;font-size:12px;line-height:1.65}
+        .liq-photo-note{position:absolute;bottom:20px;left:20px;right:20px;background:#F5F7FA;padding:18px 20px;font-size:14px;line-height:1.65}
         .liq-photo-note b{display:block;font-size:14px;margin-bottom:3px}
-        .liq-band{background:${ink};color:#F5F7FA;padding:23px 0}.liq-band-inner{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-size:10px;letter-spacing:.13em;font-weight:800}
+        .liq-band{background:${ink};color:#F5F7FA;padding:23px 0}.liq-band-inner{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-size:13px;letter-spacing:.13em;font-weight:800}
         .liq-band-inner span:before{content:"";display:inline-block;width:7px;height:7px;background:${lime};border-radius:50%;margin-right:10px}
         .liq-section{padding:82px 0}.liq-heading{max-width:740px;margin-bottom:38px}
         .liq-heading h2,.liq-split h2,.liq-form-layout h2{font-size:clamp(35px,4vw,52px);line-height:1.07;letter-spacing:-.05em;margin:14px 0}
@@ -81,12 +81,12 @@ export default function LiquorStoreOperations({ form, update, onSubmit, submitBu
         .liq-why{background:${ink};color:#F5F7FA}.liq-why .liq-heading p{color:#CBD5E1}.liq-why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.liq-why-grid h3{font-size:17px;margin:12px 0 8px}.liq-why-grid p{font-size:13px;line-height:1.8;color:#CBD5E1}
         .liq-form-section{background:#F5F7FA;padding:78px 0}.liq-form-layout{display:grid;grid-template-columns:.8fr 1.2fr;gap:48px;align-items:start}
         .liq-form-layout h2{font-size:clamp(35px,4vw,50px)}.liq-form{background:#fff;padding:28px;border:1px solid #E2E8F0;display:grid;gap:14px}
-        .liq-form label{display:grid;gap:7px;font-size:12px;font-weight:800;color:#424a40}
+        .liq-form label{display:grid;gap:7px;font-size:14px;font-weight:800;color:#424a40}
         .liq-form input,.liq-form select,.liq-form textarea{width:100%;box-sizing:border-box;border:1px solid #E2E8F0;background:#fff;padding:13px;font-family:inherit;font-size:14px;color:${ink};min-width:0;border-radius:2px}
         .liq-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.liq-form button{background:${ink};color:#fff;border:0;padding:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
-        .liq-form button:disabled{opacity:.6;cursor:wait}.liq-foot{padding:24px 0;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:11px;color:${muted}}
+        .liq-form button:disabled{opacity:.6;cursor:wait}.liq-foot{padding:24px 0;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:14px;color:${muted}}
         @media(max-width:820px){.liq-hero,.liq-split,.liq-form-layout{grid-template-columns:1fr}.liq-hero{padding:54px 0}.liq-hero-photo{min-height:360px}.liq-grid,.liq-why-grid{grid-template-columns:1fr 1fr}.liq-split{padding:30px}.liq-section{padding:62px 0}}
-        @media(max-width:540px){.liq-wrap{width:calc(100% - 36px)}.liq-top{height:68px}.liq-top-cta{padding:11px 12px}.liq-grid,.liq-why-grid,.liq-note{grid-template-columns:1fr}.liq-form{padding:20px}.liq-row{grid-template-columns:1fr}.liq-hero h1{font-size:42px!important}}
+        @media(max-width:540px){.liq-wrap{width:calc(100% - 36px)}.liq-top{height:68px}.liq-top-cta{padding:11px 12px}.liq-grid,.liq-why-grid,.liq-note{grid-template-columns:1fr}.liq-form{padding:20px}.liq-row{grid-template-columns:1fr}.liq-hero h1{font-size:var(--type-hero)!important}}
       `}</style>
       <div className="liq-page">
         
@@ -132,9 +132,9 @@ export default function LiquorStoreOperations({ form, update, onSubmit, submitBu
                 <label>Tell us what your store needs *<textarea required rows="4" value={form.projectDetails || ""} onChange={update("projectDetails")} placeholder="For example: supplier invoices, entering new deliveries in POS, price updates, Facebook and Instagram posts..."/></label>
                 <label>Anything else? (optional)<textarea rows="3" value={form.message || ""} onChange={update("message")} placeholder="Your POS system, current process or other details..."/></label>
                 <button type="submit" disabled={submitBusy}>{submitBusy ? "Sending enquiry…" : "Send enquiry"} <ArrowRight size={16}/></button>
-                {submitError && <p role="alert" style={{color:"#a33232",fontSize:12}}>{submitError}</p>}
+                {submitError && <p role="alert" style={{color:"#a33232",fontSize:14}}>{submitError}</p>}
                 {submitted && <p role="status" style={{color:"#28734a",fontSize:13}}>Thank you. Your enquiry has been received. Our team will be in touch.</p>}
-                <small style={{fontSize:10,color:"#72796d",lineHeight:1.6}}>By submitting, you agree Biz3X may use these details to respond to your enquiry. Please do not include passwords or payment information.</small>
+                <small style={{fontSize:13,color:"#72796d",lineHeight:1.6}}>By submitting, you agree Biz3X may use these details to respond to your enquiry. Please do not include passwords or payment information.</small>
               </form>
             </div>
           </section>

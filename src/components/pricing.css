@@ -5,7 +5,7 @@
 .pricing-group-head{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:22px}
 .pricing-group-head h3{font:800 24px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.04em;color:#0B1D3A;margin:0}
 .pricing-group-lede{font-size:13px;color:#4A5568;margin:-10px 0 22px}
-.pricing-tag{display:inline-flex;align-items:center;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:6px 11px;border-radius:999px}
+.pricing-tag{display:inline-flex;align-items:center;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:6px 11px;border-radius:999px}
 .pricing-tag-monthly{background:#E5F6F6;color:#007A7A}
 .pricing-tag-onetime{background:#0B1D3A;color:#fff}
 .pricing-tag-addon{background:#FEF0E4;color:#B4560C}
@@ -35,22 +35,22 @@
 .pricing-addon-strip svg{flex:none;margin-top:2px;color:#B4560C}
 .pricing-addon-strip div{display:flex;flex-direction:column;gap:4px}
 .pricing-addon-strip b{font-size:13px;color:#0B1D3A}
-.pricing-addon-strip small{font-size:12px;color:#4A5568;line-height:1.5}
+.pricing-addon-strip small{font-size:14px;color:#4A5568;line-height:1.5}
 .pricing-addon-strip strong{color:#0B1D3A}
-.pricing-note{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.6;color:#4A5568;margin:18px 0 0;max-width:820px}
+.pricing-note{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.6;color:#4A5568;margin:18px 0 0;max-width:820px}
 .pricing-note svg{flex:none;margin-top:2px;color:#007A7A}
 
 .pricing-ads{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;margin-top:56px;border:1px solid #E2E8F0;border-radius:16px;padding:36px;background:#F5F7FA}
 .pricing-ads h3{font:800 24px 'Space Grotesk',sans-serif;letter-spacing:-.04em;margin:14px 0 0;color:#0B1D3A}
 .pricing-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:26px}
 .pricing-totals div{display:flex;flex-direction:column;gap:3px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:16px}
-.pricing-totals span{font-size:12px;color:#4A5568}
+.pricing-totals span{font-size:14px;color:#4A5568}
 .pricing-totals b{font:800 22px 'Space Grotesk',sans-serif;color:#0B1D3A;letter-spacing:-.03em}
-.pricing-totals small{font-size:11px;color:#4A5568}
+.pricing-totals small{font-size:14px;color:#4A5568}
 .pricing-ads-terms,.pricing-hosting-notes{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:24px}
 .pricing-ads-terms h4,.pricing-hosting-notes h4,.pricing-includes-box h4{font:700 15px 'Space Grotesk',sans-serif;margin:0 0 12px;color:#0B1D3A}
 .pricing-ads-terms ul,.pricing-hosting-notes ul{margin:0;padding-left:18px;display:grid;gap:8px}
-.pricing-ads-terms li,.pricing-hosting-notes li{font-size:12px;line-height:1.6;color:#2D3748}
+.pricing-ads-terms li,.pricing-hosting-notes li{font-size:14px;line-height:1.6;color:#2D3748}
 
 .pricing-onetime{margin-top:72px;background:#F5F7FA;border-radius:18px;padding:40px}
 .pricing-onetime-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:start}
@@ -59,7 +59,7 @@
 .pricing-price-list li:last-child{border-bottom:0}
 .pricing-price-list span{font-size:14px;font-weight:600;color:#2D3748}
 .pricing-price-list b{font:800 20px 'Space Grotesk',sans-serif;color:#0B1D3A;letter-spacing:-.03em;text-align:right}
-.pricing-price-list small{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#4A5568}
+.pricing-price-list small{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#4A5568}
 .pricing-includes-box{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:24px}
 .pricing-includes-box .pricing-checklist{margin-top:0}
 

@@ -139,3 +139,11 @@
 .rd-shell h1,.rd-shell h2,.rd-shell h3{letter-spacing:-.02em}
 .rd-shell .eyebrow-line{background:#00A3A3}
 .rd-backbar{padding-top:24px}.rd-backbar .service-back-link{background:none;border:0;font:600 15px Inter,sans-serif;color:#007A7A;display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:8px 0}
+
+/* readable minimum for form hints on every page */
+.rd-shell form small,.rd-shell form .form-privacy{font-size:13px!important;line-height:1.5}
+
+/* homepage hero keeps white + teal headline */
+.rd-shell .rd-hero h1 span{color:#fff!important}
+.rd-shell .rd-hero h1 span.rd-teal{color:#00A3A3!important}
+.rd-shell .rd-hubtx h3{font-size:30px!important;color:#fff}
