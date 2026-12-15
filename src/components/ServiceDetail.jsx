@@ -75,6 +75,22 @@ const details = {
     fit: "Local service providers, independent retailers, professional firms and growing brands that want a more consistent online presence and a structured approach to customer discovery.",
     boundary: "Advertising budgets, platform subscriptions, premium tools, photography, video and specialist creative production are quoted separately where applicable. Search rankings, reach, leads, sales and advertising performance depend on factors outside Biz3X's control and are not guaranteed. Client approval is required for campaign spend and published claims."
   },
+  "09": {
+    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=76",
+    imageAlt: "Business visibility analytics on a laptop dashboard",
+    intro: "Find out whether AI assistants such as ChatGPT, Gemini, Perplexity and Google AI Mode mention your business when customers ask for recommendations, and improve the information they rely on.",
+    overview: "More customers now ask AI assistants where to eat, shop or book. Biz3X checks what these tools say about your business and your competitors, reviews the listings, reviews and website details they draw on, and helps correct what is missing or wrong. Every check is repeated several times, because AI answers vary, and results are reported as mention rates rather than rankings.",
+    deliverables: [
+      "AI Visibility Audit: customer-style questions asked in ChatGPT, Gemini, Perplexity and Google AI Mode, with mention rates and accuracy notes",
+      "AI Competitor Analysis: the same questions scored for up to three competitors, with the sources each AI cites",
+      "Website AI Readiness Audit: schema markup, sitemap, technical SEO, content structure and trust signals",
+      "Generative Engine Optimisation (GEO): approved fixes to listings, schema markup, FAQ and About content",
+      "AI Visibility Monitoring: a monthly re-check of the same questions with a short report",
+      "A prioritised fix list and a before-and-after comparison after approved changes"
+    ],
+    fit: "Restaurants, liquor and wine stores, salons, grocery and convenience stores and other local businesses that want to know how AI assistants describe them to nearby customers.",
+    boundary: "AI answers are produced by third-party companies and change often. Biz3X does not guarantee that any AI assistant will mention or recommend your business, or any ranking, lead or sale. Changes to your listings or website are made only with your approval and the access you authorise. Paid tools or platform fees, if any are needed, are agreed in advance."
+  },
   "07": {
     image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=76",
     imageAlt: "E-commerce checkout and online order payment",
@@ -150,6 +166,10 @@ const serviceSeo = {
     title: "E-Commerce & Online Order Processing Support | Biz3X",
     description: "Manage product listings, catalogue updates, order queues, fulfilment coordination, returns administration and customer enquiries with Biz3X e-commerce support."
   },
+  "09": {
+    title: "AI Visibility & Generative Engine Optimisation (GEO) | Biz3X",
+    description: "See whether ChatGPT, Gemini, Perplexity and Google AI mention your business, and fix the listings and website details they rely on. No guaranteed rankings."
+  },
   "08": {
     title: "Online Platform & Marketplace Management | Biz3X",
     description: "Maintain restaurant delivery menus, marketplace listings, online store catalogues, grocery delivery details and booking profiles across supported platforms."
@@ -215,7 +235,8 @@ const relatedScenarios = {
   "05": [caseStudies.ecommerce, caseStudies.professional],
   "06": [caseStudies.salon, caseStudies.professional],
   "07": [caseStudies.ecommerce],
-  "08": [caseStudies.restaurant]
+  "08": [caseStudies.restaurant],
+  "09": [caseStudies.retail, caseStudies.salon]
 };
 
 export default function ServiceDetail({ service, services = [], onSelectService, onBack, form, update, onSubmit, submitBusy, submitError, submitted }) {
@@ -339,7 +360,7 @@ export default function ServiceDetail({ service, services = [], onSelectService,
           <div className="eyebrow"><span className="eyebrow-line"/> FURTHER READING</div>
           <div className="service-related-inner">
             <div><h2 id="service-related-heading">More practical business insights</h2><p>Explore guidance related to this service and the day-to-day work behind it.</p></div>
-            <a className="button button-secondary" href={({"01":{"title":"Outsourcing Back-Office Work for Small Businesses","url":"/insights/outsourcing-back-office-work-small-business"},"02":{"title":"E-Commerce Product Listing & Catalogue Checklist","url":"/insights/ecommerce-product-listing-catalogue-checklist"},"03":{"title":"Outsourcing Back-Office Work for Small Businesses","url":"/insights/outsourcing-back-office-work-small-business"},"04":{"title":"Outsourcing Back-Office Work for Small Businesses","url":"/insights/outsourcing-back-office-work-small-business"},"05":{"title":"Local SEO Foundations for Small Businesses","url":"/insights/local-seo-foundations-small-business"},"06":{"title":"Local SEO Foundations for Small Businesses","url":"/insights/local-seo-foundations-small-business"},"07":{"title":"E-Commerce Product Listing & Catalogue Checklist","url":"/insights/ecommerce-product-listing-catalogue-checklist"},"08":{"title":"Keeping Restaurant Delivery Menus Consistent","url":"/insights/restaurant-delivery-platform-menu-consistency"}})[service.number].url}>Read related insight <ArrowUpRight size={16}/></a>
+            <a className="button button-secondary" href={({"01":{"title":"Outsourcing Back-Office Work for Small Businesses","url":"/insights/outsourcing-back-office-work-small-business"},"02":{"title":"E-Commerce Product Listing & Catalogue Checklist","url":"/insights/ecommerce-product-listing-catalogue-checklist"},"03":{"title":"Outsourcing Back-Office Work for Small Businesses","url":"/insights/outsourcing-back-office-work-small-business"},"04":{"title":"Outsourcing Back-Office Work for Small Businesses","url":"/insights/outsourcing-back-office-work-small-business"},"05":{"title":"Local SEO Foundations for Small Businesses","url":"/insights/local-seo-foundations-small-business"},"06":{"title":"Local SEO Foundations for Small Businesses","url":"/insights/local-seo-foundations-small-business"},"09":{"title":"Local SEO Foundations for Small Businesses","url":"/insights/local-seo-foundations-small-business"},"07":{"title":"E-Commerce Product Listing & Catalogue Checklist","url":"/insights/ecommerce-product-listing-catalogue-checklist"},"08":{"title":"Keeping Restaurant Delivery Menus Consistent","url":"/insights/restaurant-delivery-platform-menu-consistency"}})[service.number].url}>Read related insight <ArrowUpRight size={16}/></a>
           </div>
         </section>
 

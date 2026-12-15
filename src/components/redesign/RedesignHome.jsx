@@ -161,7 +161,7 @@ export default function RedesignHome({ contactForm }) {
           </div>
           <div className="rd-ctas rd-rv" style={{ marginTop: 36 }}>
             <a className="rd-btn" href="#contact">Schedule a consultation <ArrowRight size={18} /></a>
-            <a className="rd-ul rd-tealtx" href="#services">See all eight services</a>
+            <a className="rd-ul rd-tealtx" href="#services">See all nine services</a>
           </div>
         </div>
       </section>
