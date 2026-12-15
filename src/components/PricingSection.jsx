@@ -134,6 +134,17 @@ export default function PricingSection() {
                   </div>
                 </div>
                 <a className="rd-btn pricing-cta" href="#contact">Schedule a consultation <ArrowRight size={16} /></a>
+                {(
+                  <div className={`pricing-fill${pkg.featured ? " pricing-fill-dark" : ""}`} aria-hidden="true">
+                    <div className="pricing-fill-in">
+                      <div className="pricing-fill-top"><b>A monthly content plan</b><span>Illustration</span></div>
+                      <div className="pricing-fill-grid">
+                        {Array.from({ length: 28 }, (_, i) => <i key={i} className={i % 3 === 0 ? "reel" : i % 5 === 0 ? "gbp" : "post"} style={{ animationDelay: `${(i % 14) * 0.18}s` }} />)}
+                      </div>
+                      <div className="pricing-fill-key"><em className="post">Posts</em><em className="reel">Reels</em><em className="gbp">Google profile</em></div>
+                    </div>
+                  </div>
+                )}
               </article>
             </div>
           ))}
