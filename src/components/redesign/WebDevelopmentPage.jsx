@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { ArrowRight, Check, Globe, LayoutDashboard, Palette, ShoppingCart, Smartphone, Search, Plug, Rocket, Wrench } from "lucide-react";
 import ConsultationSection from "./ConsultationSection.jsx";
 import useReveal from "./useReveal.js";
@@ -40,6 +40,66 @@ const process = [
   ["Test", "We check the site across devices before it goes live."],
   ["Launch & handover", "Deployment, documentation and support so you can run it with confidence."],
 ];
+
+
+const siteTypes = {
+  restaurant: { label: "Restaurant or café", tag: "Fresh food, friendly service.", sub: (n) => `See the menu, check our hours and plan your visit to ${n}.`, cta: "View menu", cards: ["Our menu", "Opening hours", "Order or reserve"] },
+  salon: { label: "Salon or studio", tag: "Look good. Feel good.", sub: (n) => `Meet the team and book your next appointment at ${n}.`, cta: "Book now", cards: ["Services", "Our team", "Book online"] },
+  store: { label: "Store or shop", tag: "Everything you need, close to home.", sub: (n) => `Browse what ${n} has in store and find out when we're open.`, cta: "See what's in store", cards: ["Products", "Today's hours", "Find us"] },
+  service: { label: "Service business", tag: "Reliable help, when you need it.", sub: (n) => `${n} is here to help. See what we do and get in touch.`, cta: "Request a quote", cards: ["What we do", "About us", "Contact us"] },
+};
+const accents = [["Navy", "#0B1D3A"], ["Teal", "#00A3A3"], ["Orange", "#F5821F"]];
+
+// Turns whatever the visitor types ("Joe's Salon" or "www.joessalon.com") into a display name and a
+// sample address. It runs only in the browser; nothing is saved, sent or looked up.
+function parseSiteName(raw) {
+  const text = (raw || "").trim().slice(0, 40);
+  if (!text) return { name: "Your Business", host: "yourbusiness.com" };
+  const looksLikeDomain = /^[\w-]+(\.[\w-]+)+/.test(text.replace(/^https?:\/\//i, "").replace(/^www\./i, "")) && !/\s/.test(text);
+  if (looksLikeDomain) {
+    const host = text.replace(/^https?:\/\//i, "").replace(/^www\./i, "").split(/[/?#]/)[0].toLowerCase();
+    const label = host.split(".")[0].replace(/[-_]+/g, " ");
+    return { name: label.replace(/\b\w/g, (c) => c.toUpperCase()) || "Your Business", host };
+  }
+  const slug = text.toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 28) || "yourbusiness";
+  return { name: text, host: `${slug}.com` };
+}
+
+function SitePreviewPlayground() {
+  const [raw, setRaw] = useState("");
+  const [type, setType] = useState("restaurant");
+  const [accent, setAccent] = useState(accents[1][1]);
+  const { name, host } = parseSiteName(raw);
+  const t = siteTypes[type];
+  return (
+    <div className="rd-play">
+      <div className="rd-play-controls rd-rv">
+        <label htmlFor="rd-play-name"><b>Your website or business name</b></label>
+        <input id="rd-play-name" className="rd-play-input" type="text" value={raw} maxLength={40} autoComplete="off" onChange={(e) => setRaw(e.target.value)} placeholder="e.g. Maple Street Café or www.maplestreet.com" />
+        <p className="rd-play-hint">Type a name and watch the sample update. Nothing you type is saved or sent anywhere.</p>
+        <p className="rd-play-label"><b>What kind of business?</b></p>
+        <div className="rd-play-chips" role="group" aria-label="Business type">
+          {Object.entries(siteTypes).map(([k, v]) => <button type="button" key={k} className={type === k ? "on" : ""} aria-pressed={type === k} onClick={() => setType(k)}>{v.label}</button>)}
+        </div>
+        <p className="rd-play-label"><b>Pick a colour</b></p>
+        <div className="rd-play-chips" role="group" aria-label="Accent colour">
+          {accents.map(([n, c]) => <button type="button" key={n} className={accent === c ? "on" : ""} aria-pressed={accent === c} onClick={() => setAccent(c)}><i style={{ background: c }} />{n}</button>)}
+        </div>
+        <a className="rd-btn" href="#contact" style={{ marginTop: 22 }}>Want a site like this? Schedule a consultation <ArrowRight size={18} /></a>
+      </div>
+      <div className="rd-site rd-rv" aria-label="Sample website preview">
+        <span className="rd-listing-tag">Sample preview (illustration)</span>
+        <div className="rd-browser-bar"><i /><i /><i /><em>{host}</em></div>
+        <div className="rd-site-page" key={type + accent} style={{ "--ac": accent }}>
+          <div className="rd-site-nav"><strong>{name}</strong><span>Home</span><span>About</span><span>Contact</span></div>
+          <div className="rd-site-hero"><h3>{t.tag}</h3><p>{t.sub(name)}</p><span className="rd-site-btn">{t.cta}</span></div>
+          <div className="rd-site-cards">{t.cards.map((c) => <div key={c}><b>{c}</b><i /><i /></div>)}</div>
+          <div className="rd-site-foot">Your hours · Your address · Your phone number</div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function WebDevelopmentPage({ contactForm }) {
   useReveal([]);
@@ -90,7 +150,17 @@ export default function WebDevelopmentPage({ contactForm }) {
         </div>
       </section>
 
-      <section className="rd-sec rd-soft" id="website-pricing">
+      <section className="rd-sec rd-soft" id="try-it">
+        <div className="rd-wrap">
+          <div className="rd-headcard rd-rv">
+            <h2>Try it: see a sample site with your name</h2>
+            <p className="rd-lede">Type your website or business name to see a sample of how your site could look. It is an illustration to spark ideas. Your real design is planned with you and agreed in writing before we build.</p>
+          </div>
+          <SitePreviewPlayground />
+        </div>
+      </section>
+
+      <section className="rd-sec" id="website-pricing">
         <div className="rd-wrap">
           <div className="rd-headcard rd-rv">
             <h2>Clear website pricing</h2>
