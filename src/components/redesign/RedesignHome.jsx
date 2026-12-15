@@ -31,11 +31,13 @@ const ways = [
   ["Custom", "Tell us what you need", "Something else on your plate? We'll agree the scope and price with you before any work begins.", "#contact", "Schedule a consultation"],
 ];
 
-const familiar = [
-  "Supplier invoices keep piling up",
-  "Opening hours on Google are out of date",
-  "Menu or product details differ from one platform to the next",
-  "Customer enquiries slip through unanswered",
+const fixes = [
+  ["Not showing up on Google?", "We work on your local SEO, Google Business Profile and site content so more nearby customers can find you."],
+  ["No time to post on social media?", "We plan, create and publish your posts on your handles, with your approval."],
+  ["Want customers from ads?", "We set up and run your Google and Meta (Facebook and Instagram) ads. Ad spend is paid directly to the platforms."],
+  ["Don't have a website yet?", "We design and build one for you: clear, mobile-friendly and ready for enquiries."],
+  ["Website looks outdated?", "We redesign it so it looks professional and is easier for customers to use."],
+  ["Drowning in admin and invoices?", "We handle invoice entry, product data and everyday back-office work."],
 ];
 
 const doSteps = [
@@ -46,20 +48,21 @@ const doSteps = [
 ];
 
 const monthTasks = [
-  "Invoices entered and organised for your review",
   "Google Business Profile and listings kept current",
   "Social posts planned, approved by you and published",
-  "Product, menu and catalogue details kept accurate",
+  "Ad campaigns managed, if you add Ads Management",
+  "Website updates and fixes as agreed",
+  "Invoices and product data organised for your review",
   "A monthly report on what was done",
 ];
 
 const doCards = [
-  ["Back-office support", "Invoice entry, payables tracking, inbox, vendor follow-ups and everyday admin.", "/services/invoice-processing-accounts-administration"],
-  ["Product & catalogue data", "SKUs, supplier price lists, stock records and catalogue updates kept tidy.", "/services/inventory-product-management"],
-  ["Google & local search", "Google Business Profile, local SEO and listings, so nearby customers find you.", "/services/digital-marketing-seo"],
-  ["Social media & content", "Content planned with you and published, with Ads Management as an add-on.", "/services/digital-marketing-seo"],
-  ["Websites & online stores", "Responsive websites, storefronts and dashboards built around how you work.", "/services/website-software-solutions"],
-  ["Delivery & booking platforms", "Accurate listings on delivery apps, marketplaces and booking platforms.", "/services/online-platform-management"],
+  ["Get found on Google", "Local SEO, Google Business Profile and listings, so nearby customers can find you.", "/services/digital-marketing-seo"],
+  ["Social media posting", "Content planned with you and published on your handles.", "/services/digital-marketing-seo"],
+  ["Google & Meta ads", "Campaign setup and management as an add-on. Ad spend is separate.", "/services/digital-marketing-seo"],
+  ["New websites", "A responsive website or online store built around how you work.", "/services/website-software-solutions"],
+  ["Website redesign", "Refresh an outdated site so it looks professional and works on every screen.", "/services/website-software-solutions"],
+  ["Back-office support", "Invoice entry, product data, listings and everyday admin kept on track.", "/services/invoice-processing-accounts-administration"],
 ];
 
 const work = [
@@ -136,9 +139,9 @@ export default function RedesignHome({ contactForm }) {
           </div>
           <div className="rd-seo">
             <div className="rd-seo-left">
-              <p className="rd-seo-q rd-rv">Sound familiar?</p>
-              <div className="rd-search-list">
-                {familiar.map((t) => <div className="rd-search rd-rv" key={t}><Clock3 size={18} /> <span>{t}</span></div>)}
+              <p className="rd-seo-q rd-rv">Sound familiar? Here is what we do about it.</p>
+              <div className="rd-fixlist">
+                {fixes.map(([q, t]) => <div className="rd-fix rd-rv" key={q}><b><Clock3 size={16} /> {q}</b><span>{t}</span></div>)}
               </div>
               <ol className="rd-flow">
                 {doSteps.map((t, i) => <li className="rd-rv" key={t}><b>{i + 1}</b><span>{t}</span></li>)}
@@ -150,7 +153,7 @@ export default function RedesignHome({ contactForm }) {
               <ul>{monthTasks.map((r) => <li key={r}><Check size={16} /><span>{r}</span></li>)}</ul>
             </aside>
           </div>
-          <h3 className="rd-sub rd-rv">What we can take off your plate</h3>
+          <h3 className="rd-sub rd-rv">What we can do for you</h3>
           <div className="rd-needs">
             {doCards.map(([title, text, href]) => (
               <a className="rd-need rd-rv" href={href} key={title}><h3>{title}</h3><p>{text}</p><span>About this service <ArrowRight size={16} /></span></a>

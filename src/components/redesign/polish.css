@@ -189,3 +189,9 @@ iframe[title*="chat widget" i]{pointer-events:auto}
 .rd-shell .biz3x-faq-categories button{border-color:#CBD5E1;background:#fff;color:#0B1D3A;transition:background .25s,border-color .25s}
 .rd-shell .biz3x-faq-categories button:hover{border-color:#00A3A3}
 .rd-shell .biz3x-faq-categories button[aria-pressed="true"]{background:#00A3A3;border-color:#00A3A3;color:#fff}
+
+.rd-fixlist{display:grid;gap:10px;margin-top:12px}
+.rd-fix{background:#fff;border:1px solid #CBD5E1;border-left:4px solid #F5821F;border-radius:14px;padding:14px 18px;box-shadow:0 6px 18px rgba(11,29,58,.06);display:grid;gap:4px}
+.rd-fix b{display:flex;align-items:center;gap:8px;color:#0B1D3A;font-size:16px}
+.rd-fix b svg{color:#F5821F;flex:none}
+.rd-fix span{color:#4A5568;font-size:15px;line-height:1.5}
