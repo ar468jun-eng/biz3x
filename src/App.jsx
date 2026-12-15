@@ -6,6 +6,7 @@ import ServiceDetail from "./components/ServiceDetail.jsx";
 import RestaurantOperations from "./components/RestaurantOperations.jsx";
 import LiquorStoreOperations from "./components/LiquorStoreOperations.jsx";
 import AboutBiz3X from "./components/AboutBiz3X.jsx";
+import PricingSection from "./components/PricingSection.jsx";
 import FirstVisitPage from "./components/FirstVisitPage.jsx";
 import { InsightsHome, InsightsArticle, InsightsAdmin, LegalPage } from "./components/InsightsBlog.jsx";
 import { supabase } from "./lib/supabase";
@@ -774,6 +775,9 @@ function App() {
           </div>
           <div className="section-wrap custom-packages-footnote">No fixed packages. No one-size-fits-all solutions. Just business support designed around you.</div>
         </section>
+
+        <PricingSection />
+
 
         <section className="industries-section" id="industries"><div className="section-wrap"><div className="section-heading light-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> WHO WE HELP</div><h2>Built around the way<br /><span>your business works.</span></h2></div><p>Every industry has its own moving parts. We bring practical support that fits the day-to-day realities of your business.</p></div><div className="industry-grid">{industries.map(([name, desc], i) => <a href="#contact" className="industry-card" key={name}><span className="industry-index">0{i+1}</span><h3>{name}</h3><p>{desc}</p><span className="industry-link">Explore support <ArrowUpRight size={16} /></span></a>)}</div><p className="industry-disclaimer">Industry examples describe the types of operational support we offer. They do not imply regulatory licensing, government endorsement or legal compliance representation in regulated sectors.</p></div></section>
 
