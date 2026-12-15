@@ -126,15 +126,15 @@ export default function PricingSection() {
                 <p className="pricing-price"><strong>${pkg.price}</strong><span>/month</span></p>
                 <p className="pricing-summary">{pkg.summary}</p>
                 <CheckList items={pkg.features} />
+                <div className={`pricing-addon-strip${pkg.featured ? " pricing-addon-blue" : ""}`}>
+                  <Plus size={16} aria-hidden="true" />
+                  <div>
+                    <b>Add-on: Ads Management +$99/month</b>
+                    <small>{pkg.name} + Ads Management = <strong>${pkg.adsTotal}/month</strong>, excluding ad spend</small>
+                  </div>
+                </div>
                 <a className="rd-btn pricing-cta" href="#contact">Schedule a consultation <ArrowRight size={16} /></a>
               </article>
-              <div className="pricing-addon-strip">
-                <Plus size={16} aria-hidden="true" />
-                <div>
-                  <b>Optional Ads Management: +$99/month</b>
-                  <small>{pkg.name} + Ads Management = <strong>${pkg.adsTotal}/month</strong>, excluding ad spend</small>
-                </div>
-              </div>
             </div>
           ))}
         </div>
@@ -143,7 +143,7 @@ export default function PricingSection() {
         {/* Ads management */}
         <div className="pricing-ads">
           <div className="pricing-ads-main">
-            <span className="pricing-tag pricing-tag-addon">Optional add-on</span>
+            <span className="pricing-tag pricing-tag-addon">Add-on</span>
             <h3>Ads Management</h3>
             <p className="pricing-price"><strong>+$99</strong><span>/month management fee</span></p>
             <CheckList items={adsIncludes} />

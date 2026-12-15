@@ -86,3 +86,12 @@
   .pricing-price-list small{display:none}
   .pricing-group-head h3{font-size:21px}
 }
+
+/* Ads Management add-on shown inside each package card */
+.pricing-card .pricing-addon-strip{margin-top:24px;border:1px solid #8FD9D9;border-style:solid;background:#E5F6F6;border-radius:14px;padding:16px 18px}
+.pricing-card .pricing-addon-strip svg{color:#007A7A}
+.pricing-card .pricing-addon-strip b,.pricing-card .pricing-addon-strip strong{color:#0B1D3A}
+.pricing-card .pricing-addon-strip small{color:#2D3748}
+.pricing-card .pricing-addon-blue{background:#1D4ED8;border-color:#3B6CF0}
+.pricing-card .pricing-addon-blue svg,.pricing-card .pricing-addon-blue b,.pricing-card .pricing-addon-blue strong{color:#fff}
+.pricing-card .pricing-addon-blue small{color:#DCE6FF}
