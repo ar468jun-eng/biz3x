@@ -50,14 +50,14 @@
 .rd-fan{position:absolute;left:0;top:0;width:1200px;height:800px;transform-origin:0 0}
 .rd-arm{position:absolute;left:20px;top:840px;width:0;height:0}
 .rd-ray{position:absolute;left:540px;top:-72px;width:700px;height:144px;clip-path:polygon(0 36%,100% 0,100% 100%,0 64%);background:linear-gradient(90deg,#008C8C,#00A3A3 40%,#2CC0BF);display:flex;align-items:center;text-decoration:none;transform-origin:0 50%;transition:transform .45s cubic-bezier(.2,.75,.2,1),background .35s,opacity .35s}
-.rd-ray b{font-family:'Space Grotesk',sans-serif;font-size:19px;letter-spacing:.12em;text-transform:uppercase;color:#0B1D3A;padding-left:30px;white-space:nowrap}
-.rd-ray i{font-style:normal;display:flex;align-items:center;gap:6px;margin-left:auto;margin-right:56px;font-weight:600;color:#0B1D3A;opacity:0;transform:translateX(-12px);transition:opacity .35s,transform .35s}
+.rd-ray b{font-family:'Space Grotesk',sans-serif;font-size:18px;letter-spacing:.1em;text-transform:uppercase;color:#0B1D3A;padding-left:30px;white-space:nowrap}
+.rd-ray i{font-style:normal;display:flex;align-items:center;gap:6px;margin-left:22px;padding:6px 12px;border-radius:999px;background:#0B1D3A;color:#fff!important;font-size:15px;white-space:nowrap;font-weight:600;color:#0B1D3A;opacity:0;transform:translateX(-12px);transition:opacity .35s,transform .35s}
 .rd-fan:hover .rd-ray{opacity:.45}
-.rd-fan .rd-ray:hover,.rd-fan .rd-ray:focus-visible{opacity:1;transform:scale(1.09);background:linear-gradient(90deg,#E06D0C,#F5821F 40%,#FFA14F);outline:none}
+.rd-fan .rd-ray:hover,.rd-fan .rd-ray:focus-visible{opacity:1;transform:scale(1.06);background:linear-gradient(90deg,#E06D0C,#F5821F 40%,#FFA14F);outline:none}
 .rd-ray:hover i,.rd-ray:focus-visible i{opacity:1;transform:none}
 .rd-ring{position:absolute;left:-508px;top:312px;width:1056px;height:1056px;border-radius:50%;border:2px solid #F5821F}
 .rd-hub{position:absolute;left:-480px;top:340px;width:1000px;height:1000px;border-radius:50%;background:#132A4F}
-.rd-hubtx{position:absolute;left:70px;top:520px;width:300px;color:#fff;display:flex;flex-direction:column;gap:12px}
+.rd-hubtx{position:absolute;left:70px;top:462px;width:310px;color:#fff;display:flex;flex-direction:column;gap:12px}
 .rd-hubtx img{width:64px;height:64px}.rd-hubtx h3{font-size:30px;color:#fff}.rd-hubtx p{color:#C8D3E3;font-size:15px}
 .rd-svclist{display:none;margin-top:36px;gap:10px}
 .rd-svclist a{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#00A3A3;color:#0B1D3A;text-decoration:none;font-family:'Space Grotesk',sans-serif;font-weight:700;padding:18px 20px;border-radius:12px;min-height:56px}
@@ -146,4 +146,10 @@
 /* homepage hero keeps white + teal headline */
 .rd-shell .rd-hero h1 span{color:#fff!important}
 .rd-shell .rd-hero h1 span.rd-teal{color:#00A3A3!important}
-.rd-shell .rd-hubtx h3{font-size:30px!important;color:#fff}
+.rd-shell .rd-hubtx h3{font-size:28px!important;line-height:1.1!important;color:#fff}
+
+/* services fan: the hovered service shows in the hub, always in view */
+.rd-ray i{display:none}
+.rd-fan .rd-ray.rd-on{opacity:1}
+.rd-hubgo{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;margin-top:6px;background:#F5821F;color:#0B1D3A!important;font-weight:600;font-size:17px;text-decoration:none;padding:12px 20px;border-radius:12px}
+.rd-hubtx p{min-height:46px}
