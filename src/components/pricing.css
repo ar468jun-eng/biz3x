@@ -95,3 +95,32 @@
 .pricing-card .pricing-addon-blue{background:#1D4ED8;border-color:#3B6CF0}
 .pricing-card .pricing-addon-blue svg,.pricing-card .pricing-addon-blue b,.pricing-card .pricing-addon-blue strong{color:#fff}
 .pricing-card .pricing-addon-blue small{color:#DCE6FF}
+
+/* Ads Management illustration (animates once when scrolled into view) */
+.pricing-ads-main h3{margin:0 0 18px}
+.ads-demo{margin:0;background:#0B1D3A;border-radius:16px;padding:20px 20px 16px;color:#fff}
+.ads-demo-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.ads-demo-top b{font:700 16px 'Space Grotesk',sans-serif}
+.ads-demo-top span{font-size:13px;font-weight:600;color:#0B1D3A;background:#8FD9D9;padding:4px 10px;border-radius:999px}
+.ads-demo svg{display:block;width:100%;height:auto;aspect-ratio:520/240}
+.ads-grid line{stroke:#22395F;stroke-width:1}
+.ads-bars rect{fill:#1C3A66;transform-box:fill-box;transform-origin:bottom;transform:scaleY(0)}
+.ads-area{fill:#00A3A3;opacity:0}
+.ads-line{fill:none;stroke:#F5821F;stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.ads-pins circle{fill:#fff;stroke:#F5821F;stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center}
+.ads-steps{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ads-steps li{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#E6ECF5;opacity:.35}
+.ads-steps span{flex:none;width:24px;height:24px;border-radius:50%;background:#F5821F;color:#0B1D3A;display:grid;place-items:center;font-size:13px;font-weight:700}
+.ads-demo figcaption{margin-top:12px;font-size:13px;color:#B8C4D8}
+.rd-in .ads-bars rect{animation:adsBar .6s cubic-bezier(.2,.75,.2,1) forwards}
+.rd-in .ads-line{animation:adsDraw 2.2s .2s cubic-bezier(.45,0,.2,1) forwards}
+.rd-in .ads-area{animation:adsFade 1s 1.4s forwards}
+.rd-in .ads-pins circle{animation:adsPop .5s cubic-bezier(.2,.75,.2,1.4) forwards}
+.rd-in .ads-steps li{animation:adsStep .5s forwards}
+@keyframes adsBar{to{transform:scaleY(1)}}
+@keyframes adsDraw{to{stroke-dashoffset:0}}
+@keyframes adsFade{to{opacity:.16}}
+@keyframes adsPop{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:scale(1)}}
+@keyframes adsStep{to{opacity:1}}
+@media(max-width:560px){.ads-steps{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.ads-bars rect{transform:none}.ads-line{stroke-dashoffset:0}.ads-area{opacity:.16}.ads-pins circle,.ads-steps li{opacity:1}}

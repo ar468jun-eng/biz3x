@@ -141,16 +141,30 @@ export default function PricingSection() {
         <p className="pricing-note"><Info size={14} aria-hidden="true" /> The number of posts and Reels is a monthly total shared across your agreed social media platforms, with content adapted to each platform. They are not per-platform quantities.</p>
 
         {/* Ads management */}
-        <div className="pricing-ads">
+        <div className="pricing-ads rd-rv">
           <div className="pricing-ads-main">
-            <span className="pricing-tag pricing-tag-addon">Add-on</span>
             <h3>Ads Management</h3>
-            <p className="pricing-price"><strong>+$99</strong><span>/month management fee</span></p>
+            <figure className="ads-demo" aria-label="Illustration of an ad campaign being launched, optimised and reported on">
+              <div className="ads-demo-top"><b>Campaign overview</b><span>Illustration</span></div>
+              <svg viewBox="0 0 520 240" role="img" aria-hidden="true" preserveAspectRatio="none">
+                <g className="ads-grid">{[40, 90, 140, 190].map((y) => <line key={y} x1="0" x2="520" y1={y} y2={y} />)}</g>
+                <g className="ads-bars">{[62, 58, 70, 84, 96, 112, 126, 140].map((h, i) => <rect key={i} x={18 + i * 63} y={220 - h} width="34" height={h} rx="6" style={{ animationDelay: `${0.15 + i * 0.08}s` }} />)}</g>
+                <path className="ads-area" d="M10 186 C70 182 110 176 150 168 S230 146 270 132 S350 98 390 86 S470 52 510 40 L510 220 L10 220 Z" />
+                <path className="ads-line" pathLength="1" d="M10 186 C70 182 110 176 150 168 S230 146 270 132 S350 98 390 86 S470 52 510 40" />
+                <g className="ads-pins">
+                  <circle cx="30" cy="185" r="7" style={{ animationDelay: ".3s" }} />
+                  <circle cx="270" cy="132" r="7" style={{ animationDelay: "1.1s" }} />
+                  <circle cx="505" cy="42" r="8" style={{ animationDelay: "1.9s" }} />
+                </g>
+              </svg>
+              <ol className="ads-steps">
+                <li style={{ animationDelay: ".3s" }}><span>1</span>Launch</li>
+                <li style={{ animationDelay: "1.1s" }}><span>2</span>Monitor &amp; optimise</li>
+                <li style={{ animationDelay: "1.9s" }}><span>3</span>Report &amp; recommend</li>
+              </ol>
+              <figcaption>Illustration only. Results vary by business and are not guaranteed.</figcaption>
+            </figure>
             <CheckList items={adsIncludes} />
-            <div className="pricing-totals">
-              <div><span>Essential + Ads Management</span><b>$498/month</b><small>excluding ad spend</small></div>
-              <div><span>Growth + Ads Management</span><b>$698/month</b><small>excluding ad spend</small></div>
-            </div>
           </div>
           <div className="pricing-ads-terms">
             <h4>Advertising terms</h4>
