@@ -1,5 +1,6 @@
 import React from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Globe2, Mail, Clock3, Layers3, ShieldCheck, Target, Workflow, Code2, Megaphone, Headphones, ClipboardList } from "lucide-react";
+import ConsultationSection from "./redesign/ConsultationSection.jsx";
 
 const pillars = [
   { icon: ClipboardList, title: "Business operations support", text: "Remote administrative and back-office assistance, invoice and document organization, product data, reporting and day-to-day workflows." },
@@ -15,7 +16,7 @@ const steps = [
   ["04", "Review", "We review outcomes and discuss practical next steps or changes to the scope when your needs evolve."]
 ];
 
-export default function AboutBiz3X() {
+export default function AboutBiz3X({ contactForm }) {
   return (
     <div className="about-page">
       <style>{`
@@ -53,7 +54,7 @@ export default function AboutBiz3X() {
         <a className="about-brand" href="/" aria-label="Biz3X home"><span className="about-brand-mark">B<span>3</span>X</span>Biz3X</a>
         <nav className="about-top-links" aria-label="About page navigation">
           <a href="/#services">Services</a><a href="/#our-work">Our Work</a><a href="/faqs">FAQs</a>
-          <a className="about-contact-pill" href="mailto:biz3xofficial@gmail.com">Contact us <ArrowUpRight size={14}/></a>
+          <a className="about-contact-pill" href="#contact">Schedule a consultation <ArrowUpRight size={14}/></a>
         </nav>
       </header>
 
@@ -100,9 +101,10 @@ export default function AboutBiz3X() {
 
         <section className="about-wrap about-cta">
           <div><div className="about-kicker">LET'S START A CONVERSATION</div><h2>Tell us what your business needs.</h2><p>Write to us with your goals or challenges. We'll review your enquiry and discuss whether our services are a suitable fit.</p></div>
-          <a className="about-btn" href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com <ArrowUpRight size={16}/></a>
+          <a className="about-btn" href="#contact">Schedule a consultation <ArrowUpRight size={16}/></a>
         </section>
       </main>
+      <ConsultationSection form={contactForm} />
 
       <footer className="about-wrap about-footer"><div className="about-footer-inner"><span>© {new Date().getFullYear()} Biz3X. Business Growth. Simplified.</span><span>Remote services · Worldwide · Online enquiries 24/7</span><a href="/">Back to homepage</a></div></footer>
     </div>

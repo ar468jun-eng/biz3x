@@ -97,7 +97,7 @@ export default function RestaurantOperations({ form, update, onSubmit, submitBus
               <h1>More time for the <em>restaurant.</em><br/>Less time managing the digital details.</h1>
               <p className="rest-lede">Your guests experience your restaurant online before they walk through the door. Biz3X helps independent restaurants keep menus, ordering touchpoints, website details and customer enquiries organized—so your team can stay focused on service.</p>
               <div className="rest-actions">
-                <button className="rest-btn primary" onClick={() => jump("consultation")}>Book a free consultation <ArrowRight size={16}/></button>
+                <button className="rest-btn primary" onClick={() => jump("consultation")}>Schedule a consultation <ArrowRight size={16}/></button>
                 <a className="rest-btn secondary" href="#what-we-manage">Explore our support <ArrowUpRight size={16}/></a>
               </div>
             </div>

@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
-import { ArrowRight, Mail } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import ConsultationSection from "./ConsultationSection.jsx";
 import ServicesFan from "./ServicesFan.jsx";
 import useReveal from "./useReveal.js";
 
@@ -48,6 +49,7 @@ export default function RedesignHome({ contactForm }) {
   }, []);
 
   return (
+    <>
     <div className="rd">
       <section className="rd-hero" id="home">
         <div className="rd-wrap">
@@ -125,17 +127,8 @@ export default function RedesignHome({ contactForm }) {
         </div>
       </section>
 
-      <section className="rd-sec rd-contact" id="contact">
-        <div className="rd-wrap rd-ct">
-          <div>
-            <h2 className="rd-rv">Tell us what takes up your time.</h2>
-            <p className="rd-lede rd-rv">We'll listen, learn how your business works and suggest a practical next step. The first consultation is free.</p>
-            <p className="rd-rv rd-mail"><Mail size={18} /> <a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a></p>
-            <p className="rd-rv rd-muted">Remote, working with businesses in the US and UK.</p>
-          </div>
-          <div className="rd-formwrap rd-rv">{contactForm}</div>
-        </div>
-      </section>
     </div>
+    <ConsultationSection form={contactForm} />
+    </>
   );
 }

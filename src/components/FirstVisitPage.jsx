@@ -179,9 +179,9 @@ export default function FirstVisitPage() {
           </div>
         </div>
         <div className="fv-form-card">
-          <div className="fv-form-heading"><span>REQUEST FOR QUOTATION / BOOK CONSULTATION</span><p>Tell us about your business and the support you need.</p><a className="fv-form-email" href="mailto:biz3xofficial@gmail.com"><MessageCircle size={14}/> Prefer email? biz3xofficial@gmail.com</a></div>
+          <div className="fv-form-heading"><span>REQUEST A QUOTE / SCHEDULE A CONSULTATION</span><p>Tell us about your business and the support you need.</p><a className="fv-form-email" href="mailto:biz3xofficial@gmail.com"><MessageCircle size={14}/> Prefer email? biz3xofficial@gmail.com</a></div>
           {formSuccess ? <div className="fv-form-success" role="status" aria-live="polite"><span><Check size={22}/></span><h3>Thank you. Your request is with our team.</h3><p>We’ve received your details. A Biz3X team member will review your requirements and follow up using the contact information you provided.</p><button type="button" onClick={()=>setFormSuccess(false)}>Submit another request</button></div> : <form className="fv-enquiry-form" onSubmit={submitEnquiry} noValidate>
-            <div className="fv-request-tabs"><button type="button" className={requestType==="quote"?"active":""} onClick={()=>setRequestType("quote")}>Request a quotation</button><button type="button" className={requestType==="consultation"?"active":""} onClick={()=>setRequestType("consultation")}>Book a consultation</button></div>
+            <div className="fv-request-tabs"><button type="button" className={requestType==="quote"?"active":""} onClick={()=>setRequestType("quote")}>Request a quotation</button><button type="button" className={requestType==="consultation"?"active":""} onClick={()=>setRequestType("consultation")}>Schedule a consultation</button></div>
             <div className="fv-form-grid">
               <label>Your name *<input required autoComplete="name" value={enquiry.name} onChange={updateEnquiry("name")} placeholder="Full name"/></label>
               <label>Business name<input autoComplete="organization" value={enquiry.business} onChange={updateEnquiry("business")} placeholder="Business / organization"/></label>

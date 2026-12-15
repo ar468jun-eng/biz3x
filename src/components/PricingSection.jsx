@@ -126,7 +126,7 @@ export default function PricingSection() {
                 <p className="pricing-price"><strong>${pkg.price}</strong><span>/month</span></p>
                 <p className="pricing-summary">{pkg.summary}</p>
                 <CheckList items={pkg.features} />
-                <a className="rd-btn pricing-cta" href="/#contact">Schedule a consultation <ArrowRight size={16} /></a>
+                <a className="rd-btn pricing-cta" href="#contact">Schedule a consultation <ArrowRight size={16} /></a>
               </article>
               <div className="pricing-addon-strip">
                 <Plus size={16} aria-hidden="true" />
@@ -198,7 +198,7 @@ export default function PricingSection() {
           <ul className="pricing-custom-grid">
             {additionalServices.map((s) => <li key={s}>{s}</li>)}
           </ul>
-          <a className="rd-ul rd-tealtx" href="/#contact">Contact us for a custom quote →</a>
+          <a className="rd-ul rd-tealtx" href="#contact">Contact us for a custom quote →</a>
         </div>
       </div>
     </section>

@@ -8,6 +8,7 @@ import LiquorStoreOperations from "./components/LiquorStoreOperations.jsx";
 import AboutBiz3X from "./components/AboutBiz3X.jsx";
 import RedesignHome from "./components/redesign/RedesignHome.jsx";
 import PricingPage from "./components/redesign/PricingPage.jsx";
+import ConsultationSection from "./components/redesign/ConsultationSection.jsx";
 import "./components/redesign/redesign.css";
 import FirstVisitPage from "./components/FirstVisitPage.jsx";
 import { InsightsHome, InsightsArticle, InsightsAdmin, LegalPage } from "./components/InsightsBlog.jsx";
@@ -634,15 +635,23 @@ function App() {
   const visibleFaqs = faqs.filter((item) => (faqCategory === "All industries" || item.category === faqCategory) && (!faqQuery.trim() || `${item.q} ${item.a} ${item.category}`.toLowerCase().includes(faqQuery.trim().toLowerCase())));
 
 
+  const contactForm = (<form className="contact-form" onSubmit={submitEnquiry} noValidate><div className="form-heading"><span>LET'S START A CONVERSATION</span><small>Tell us a little about your business.</small></div><label aria-hidden="true" style={{position:"absolute",left:"-10000px",width:1,height:1,overflow:"hidden"}}>Leave this field empty<input tabIndex={-1} autoComplete="off" name="website" value={form.website} onChange={update("website")} /></label><div className="form-row"><label>Your name<input required value={form.name} onChange={update("name")} placeholder="Name" /></label><label>Business name<input value={form.business} onChange={update("business")} placeholder="Business name" /></label></div><div className="form-row"><label>Email address<input required type="email" value={form.email} onChange={update("email")} placeholder="you@company.com" /></label></div><label className="contact-phone-field">Phone number <span className="required-indicator">Required</span><div className="phone-input-group"><CountrySearchSelect value={form.phoneCountryCode} onChange={code=>update("phoneCountryCode")({target:{value:code}})} label="Search country and calling code" placeholder="Search country or dial code…" /><input required type="tel" inputMode="numeric" autoComplete="tel-national" value={form.phone} onChange={update("phone")} placeholder="Phone number" /></div></label><label>What can we help with?<select value={form.service} onChange={update("service")}>
+<option value="Not sure yet">Not sure yet — help me choose</option>
+<optgroup label="Remote Business Support"><option>Invoice Processing & Accounts Administration</option><option>Bookkeeping & Reconciliation Support</option><option>Payroll Administration Support</option><option>Inventory & Product Management</option><option>Virtual Assistant & Back-Office Support</option><option>Customer Support & Helpdesk</option><option>Data Entry, Management & Reporting</option><option>Order Processing & Operations Support</option></optgroup>
+<optgroup label="Digital Solutions"><option>Website Design & Development</option><option>E-Commerce Website Development</option><option>Custom Software & Web Applications</option><option>Website Maintenance & Support</option><option>Workflow Automation & Integrations</option><option>Digital Marketing & SEO</option><option>Social Media Management</option><option>Google Ads Management</option><option>Meta Ads Management</option><option>Email Marketing & Automation</option><option>Restaurant Menu Design & Digital Menu Management</option></optgroup>
+<optgroup label="Platform & Marketplace Management"><option>Restaurant & Food Delivery Platform Management</option><option>DoorDash Management</option><option>Uber Eats Management</option><option>Grubhub Management</option><option>Online Marketplace Management</option><option>Amazon Seller Central Management</option><option>Walmart Marketplace Management</option><option>eBay Store Management</option><option>Shopify Store Management</option><option>WooCommerce Store Management</option><option>Grocery & On-Demand Platform Management</option><option>Reservations & Appointment Platform Management</option><option>Third-Party Delivery Menu & Listing Management</option></optgroup>
+<optgroup label="Custom Business Solutions"><option>Custom Service Request</option><option>Multiple Services / Combined Requirements</option><option>Other / Not Listed</option></optgroup>
+</select></label><label>Anything else we should know?<textarea rows="4" value={form.message} onChange={update("message")} placeholder="Tell us about your goals, challenges or project..." /></label><button className="button button-primary form-submit" type="submit" disabled={submitBusy}>{submitBusy ? "Sending…" : "Schedule my consultation"} <ArrowRight size={18}/></button>{submitError&&<p className="form-feedback form-feedback-error" role="alert">{submitError}</p>}{submitted&&<p className="form-feedback" role="status">Thank you. Your enquiry has been received by Biz3X. Our team will review it and get back to you.</p>}<small className="form-privacy">By submitting, you agree that Biz3X may use these details to respond to your enquiry.</small></form>);
+
   const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
-  if (currentPath === "/about") return <AboutBiz3X />;
+  if (currentPath === "/about") return <AboutBiz3X contactForm={contactForm} />;
   if (currentPath === "/industries/restaurants") return <RestaurantOperations form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />;
   if (currentPath === "/industries/liquor-stores") return <LiquorStoreOperations form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />;
   if (currentPath === "/insights/manage") return <InsightsAdmin />;
   if (currentPath === "/privacy") return <LegalPage type="privacy" />;
   if (currentPath === "/terms") return <LegalPage type="terms" />;
-  if (currentPath === "/insights") return <InsightsHome />;
-  if (currentPath.startsWith("/insights/")) return <InsightsArticle slug={decodeURIComponent(currentPath.slice("/insights/".length))} />;
+  if (currentPath === "/insights") return <InsightsHome contactForm={contactForm} />;
+  if (currentPath.startsWith("/insights/")) return <InsightsArticle slug={decodeURIComponent(currentPath.slice("/insights/".length))} contactForm={contactForm} />;
 
   if (activeService) {
     return <ServiceDetail service={activeService} services={services} onSelectService={navigateToService} onBack={returnToServices} form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />;
@@ -651,14 +660,6 @@ function App() {
   if (window.location.pathname === "/get-started" || window.location.pathname === "/get-started/") return <FirstVisitPage />;
 
   if (window.location.pathname === "/unsubscribe" || window.location.pathname === "/unsubscribe/") return <UnsubscribePage />;
-
-  const contactForm = (<form className="contact-form" onSubmit={submitEnquiry} noValidate><div className="form-heading"><span>LET'S START A CONVERSATION</span><small>Tell us a little about your business.</small></div><label aria-hidden="true" style={{position:"absolute",left:"-10000px",width:1,height:1,overflow:"hidden"}}>Leave this field empty<input tabIndex={-1} autoComplete="off" name="website" value={form.website} onChange={update("website")} /></label><div className="form-row"><label>Your name<input required value={form.name} onChange={update("name")} placeholder="Name" /></label><label>Business name<input value={form.business} onChange={update("business")} placeholder="Business name" /></label></div><div className="form-row"><label>Email address<input required type="email" value={form.email} onChange={update("email")} placeholder="you@company.com" /></label></div><label className="contact-phone-field">Phone number <span className="required-indicator">Required</span><div className="phone-input-group"><CountrySearchSelect value={form.phoneCountryCode} onChange={code=>update("phoneCountryCode")({target:{value:code}})} label="Search country and calling code" placeholder="Search country or dial code…" /><input required type="tel" inputMode="numeric" autoComplete="tel-national" value={form.phone} onChange={update("phone")} placeholder="Phone number" /></div></label><label>What can we help with?<select value={form.service} onChange={update("service")}>
-<option value="Not sure yet">Not sure yet — help me choose</option>
-<optgroup label="Remote Business Support"><option>Invoice Processing & Accounts Administration</option><option>Bookkeeping & Reconciliation Support</option><option>Payroll Administration Support</option><option>Inventory & Product Management</option><option>Virtual Assistant & Back-Office Support</option><option>Customer Support & Helpdesk</option><option>Data Entry, Management & Reporting</option><option>Order Processing & Operations Support</option></optgroup>
-<optgroup label="Digital Solutions"><option>Website Design & Development</option><option>E-Commerce Website Development</option><option>Custom Software & Web Applications</option><option>Website Maintenance & Support</option><option>Workflow Automation & Integrations</option><option>Digital Marketing & SEO</option><option>Social Media Management</option><option>Google Ads Management</option><option>Meta Ads Management</option><option>Email Marketing & Automation</option><option>Restaurant Menu Design & Digital Menu Management</option></optgroup>
-<optgroup label="Platform & Marketplace Management"><option>Restaurant & Food Delivery Platform Management</option><option>DoorDash Management</option><option>Uber Eats Management</option><option>Grubhub Management</option><option>Online Marketplace Management</option><option>Amazon Seller Central Management</option><option>Walmart Marketplace Management</option><option>eBay Store Management</option><option>Shopify Store Management</option><option>WooCommerce Store Management</option><option>Grocery & On-Demand Platform Management</option><option>Reservations & Appointment Platform Management</option><option>Third-Party Delivery Menu & Listing Management</option></optgroup>
-<optgroup label="Custom Business Solutions"><option>Custom Service Request</option><option>Multiple Services / Combined Requirements</option><option>Other / Not Listed</option></optgroup>
-</select></label><label>Anything else we should know?<textarea rows="4" value={form.message} onChange={update("message")} placeholder="Tell us about your goals, challenges or project..." /></label><button className="button button-primary form-submit" type="submit" disabled={submitBusy}>{submitBusy ? "Sending…" : "Schedule my consultation"} <ArrowRight size={18}/></button>{submitError&&<p className="form-feedback form-feedback-error" role="alert">{submitError}</p>}{submitted&&<p className="form-feedback" role="status">Thank you. Your enquiry has been received by Biz3X. Our team will review it and get back to you.</p>}<small className="form-privacy">By submitting, you agree that Biz3X may use these details to respond to your enquiry.</small></form>);
 
   return (
     <div className="site-shell rd-shell">
@@ -672,9 +673,9 @@ function App() {
               <a className="rd-ul" href="/#how" onClick={closeMenu}>How we work</a>
               <a className="rd-ul" href="/about/" onClick={closeMenu}>About</a>
               <button className="rd-login rd-ul" type="button" onClick={() => { closeMenu(); setAuthMode("login"); }}>Log in</button>
-              <a className="rd-btn" href="/#contact" onClick={closeMenu}>Schedule a consultation</a>
+              <a className="rd-btn" href="#contact" onClick={closeMenu}>Schedule a consultation</a>
             </nav>
-            <a className="rd-btn rd-cta" href="/#contact" onClick={closeMenu}>Schedule a consultation</a>
+            <a className="rd-btn rd-cta" href="#contact" onClick={closeMenu}>Schedule a consultation</a>
             <button className="rd-menu" type="button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="rd-links">{menuOpen ? <X size={18} /> : <Menu size={18} />}Menu</button>
           </div>
         </div>
@@ -683,6 +684,7 @@ function App() {
       {profileError && <div role="alert" style={{maxWidth:1000,margin:"12px auto",padding:"14px 18px",border:"1px solid #e7a5a5",borderRadius:12,color:"#8b1e1e",background:"#fff5f5"}}><strong>Sign-in could not be completed.</strong> {profileError} Please click Log in and try again.</div>}
       <main>
         {window.location.pathname.replace(/\/+$/, "") === "/faqs" ? (
+          <>
           <div className="section-wrap" style={{paddingTop:"72px",paddingBottom:"88px"}}>
             <div style={{marginBottom:"24px"}}><a className="text-link" href="/">← Back to home</a></div>
             <section className="section section-wrap biz3x-industry-faq" id="faq">
@@ -695,10 +697,12 @@ function App() {
 <div className="biz3x-faq-list">{visibleFaqs.length?visibleFaqs.map(item=><article className={faqOpen===item.q?"biz3x-faq-item biz3x-faq-open":"biz3x-faq-item"} key={item.q}><button type="button" aria-expanded={faqOpen===item.q} onClick={()=>setFaqOpen(faqOpen===item.q?"":item.q)}><span><small style={{display:"block",fontSize:10,letterSpacing:".12em",textTransform:"uppercase",opacity:.55,marginBottom:6}}>{item.category}</small>{item.q}</span><ChevronDown size={19}/></button>{faqOpen===item.q&&<p className="biz3x-faq-answer">{item.a}</p>}</article>):<div className="biz3x-faq-empty">No matching answers yet. Try another search, or <a href="#contact">tell us about your business</a>.</div>}</div>
 </section>
           </div>
+          <ConsultationSection form={contactForm} />
+          </>
         ) : (
           <>
 
-        {currentPath === "/pricing" ? <PricingPage /> : <RedesignHome contactForm={contactForm} />}
+        {currentPath === "/pricing" ? <PricingPage contactForm={contactForm} /> : <RedesignHome contactForm={contactForm} />}
           </>
         )}
       </main>
@@ -708,7 +712,7 @@ function App() {
           <div className="rd-foot-brand"><img src="/b3x-logo.png" alt="Biz3X" width="52" height="52" /><strong>SIMPLIFY. STRENGTHEN. SCALE.</strong><p>Your business operations and digital growth partner, working remotely with small businesses in the US and UK.</p></div>
           <div className="rd-foot-links">
             <div><b>Explore</b><a href="/#services">Services</a><a href="/pricing">Pricing</a><a href="/#our-work">Our work</a><a href="/insights">Insights &amp; Blog</a><a href="/about/">About Biz3X</a><a href="/faqs">FAQs</a></div>
-            <div><b>Get started</b><a href="/#contact">Schedule a consultation</a><a href="/#contact">Request a quote</a><a href="/get-started">Create account</a><button type="button" onClick={() => setAuthMode("login")}>Log in</button></div>
+            <div><b>Get started</b><a href="#contact">Schedule a consultation</a><a href="#contact">Request a quote</a><a href="/get-started">Create account</a><button type="button" onClick={() => setAuthMode("login")}>Log in</button></div>
             <div><b>Information</b><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="/unsubscribe">Unsubscribe</a>{(profile?.role === "owner" || profile?.role === "admin") && <a href="/insights/manage">Manage Insights</a>}</div>
           </div>
         </div>

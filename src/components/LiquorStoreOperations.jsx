@@ -100,7 +100,7 @@ export default function LiquorStoreOperations({ form, update, onSubmit, submitBu
               <h1>Less time on store admin.<br/>More time to <em>run your store.</em></h1>
               <p className="liq-lede">Supplier invoices, new deliveries, POS stock updates, changing prices and social media all take time. Biz3X helps independent liquor stores keep this everyday work organised with reliable remote back-office and digital support.</p>
               <div className="liq-actions">
-                <button className="liq-btn primary" onClick={() => jump("Liquor Store Back-Office & Digital Support")}>Book a free consultation <ArrowRight size={16}/></button>
+                <button className="liq-btn primary" onClick={() => jump("Liquor Store Back-Office & Digital Support")}>Schedule a consultation <ArrowRight size={16}/></button>
                 <a className="liq-btn secondary" href="#liq-services">See how we help <ArrowUpRight size={16}/></a>
               </div>
             </div>

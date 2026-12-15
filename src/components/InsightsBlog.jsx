@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, CalendarDays, CheckCircle2, Clock3, FileText, Pencil, Plus, Search, Send, Trash2 } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import ConsultationSection from "./redesign/ConsultationSection.jsx";
 
 const categories = ["All topics", "Business Operations", "Digital Marketing", "Website & Technology", "E-commerce", "Restaurant Operations", "Business Growth"];
 
@@ -34,14 +35,14 @@ function setPageMeta(title, description, path, schema = null) {
   }
 }
 
-function SiteHeader() {
+function SiteHeader({ contactHref = "/#contact" }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const close = () => setMenuOpen(false);
-  return <><div className="announcement"><span className="announcement-dot" /> Website available 24/7 · Remote worldwide <span className="announcement-arrow">↗</span></div><header className="header"><a className="brand" href="/" onClick={close} aria-label="Biz3X home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><button className="mobile-menu" type="button" onClick={()=>setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen?"×":"☰"}</button><nav className={menuOpen?"nav nav-open":"nav"}><a href="/#services" onClick={close}>Services</a><a href="/insights" aria-current="page" onClick={close}>Insights &amp; Blog</a><a href="/about/" onClick={close}>About</a><a href="/#contact" onClick={close}>Contact</a><a className="nav-cta" href="/#contact" onClick={close}>Let's talk <ArrowUpRight size={16}/></a></nav></header></>;
+  return <><div className="announcement"><span className="announcement-dot" /> Website available 24/7 · Remote worldwide <span className="announcement-arrow">↗</span></div><header className="header"><a className="brand" href="/" onClick={close} aria-label="Biz3X home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><button className="mobile-menu" type="button" onClick={()=>setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen?"×":"☰"}</button><nav className={menuOpen?"nav nav-open":"nav"}><a href="/#services" onClick={close}>Services</a><a href="/insights" aria-current="page" onClick={close}>Insights &amp; Blog</a><a href="/about/" onClick={close}>About</a><a href={contactHref} onClick={close}>Contact</a><a className="nav-cta" href={contactHref} onClick={close}>Schedule a consultation <ArrowUpRight size={16}/></a></nav></header></>;
 }
 
-function SiteFooter() {
-  return <footer className="footer"><div className="section-wrap"><div className="footer-main"><div className="footer-brand"><a className="brand" href="/"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><p>Business operations and digital solutions for companies ready to work smarter and grow with confidence.</p></div><div className="footer-links"><div><b>Explore</b><a href="/#services">Services</a><a href="/insights">Insights &amp; Blog</a><a href="/about/">About Biz3X</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a></div><div><b>Get in touch</b><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a><a href="/#contact">Request a consultation</a><span>Website available 24/7 · Remote worldwide</span></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Business Operations. Digital Solutions. Growth.</span><a href="#">Back to top ↑</a></div></div></footer>;
+function SiteFooter({ contactHref = "/#contact" }) {
+  return <footer className="footer"><div className="section-wrap"><div className="footer-main"><div className="footer-brand"><a className="brand" href="/"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><p>Business operations and digital solutions for companies ready to work smarter and grow with confidence.</p></div><div className="footer-links"><div><b>Explore</b><a href="/#services">Services</a><a href="/insights">Insights &amp; Blog</a><a href="/about/">About Biz3X</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a></div><div><b>Get in touch</b><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a><a href={contactHref}>Schedule a consultation</a><span>Website available 24/7 · Remote worldwide</span></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Business Operations. Digital Solutions. Growth.</span><a href="#">Back to top ↑</a></div></div></footer>;
 }
 
 function serviceHref(name) {
@@ -77,7 +78,7 @@ function ArticleBody({ content }) {
   return <div className="b3x-article-body">{blocks}</div>;
 }
 
-export function InsightsHome() {
+export function InsightsHome({ contactForm }) {
   const [posts, setPosts] = useState([]);
   const [category, setCategory] = useState("All topics");
   const [search, setSearch] = useState("");
@@ -105,17 +106,17 @@ export function InsightsHome() {
     return categoryMatch && searchMatch;
   }), [posts, category, search]);
 
-  return <div className="site-shell b3x-insights-shell"><SiteHeader/><main>
+  return <div className="site-shell b3x-insights-shell"><SiteHeader contactHref="#contact"/><main>
     <section className="b3x-insights-hero"><div className="section-wrap"><div className="eyebrow"><span className="eyebrow-line"/> THE BIZ3X JOURNAL</div><h1>Ideas for the way<br/><span>business moves.</span></h1><p>Clear, practical perspectives on running better operations, building a stronger digital presence and creating room to grow.</p><div className="b3x-insights-hero-meta"><span><BookOpen size={15}/> Business insight, without the noise</span><span><Clock3 size={15}/> Useful reads for busy teams</span></div></div></section>
     <section className="section-wrap b3x-insights-content"><div className="b3x-insights-toolbar"><div><span className="eyebrow"><span className="eyebrow-line"/> EXPLORE THE LATEST</span><h2>Insights &amp; articles</h2></div><label className="b3x-insights-search"><Search size={17}/><input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search articles…" aria-label="Search articles"/></label></div>
       <div className="b3x-insights-filters">{categories.map(item=><button type="button" key={item} aria-pressed={category===item} onClick={()=>setCategory(item)}>{item}</button>)}</div>
       {loading ? <div className="b3x-insights-empty">Loading the latest insights…</div> : error ? <div className="b3x-insights-empty" role="alert">{error}</div> : filtered.length ? <div className="b3x-insights-grid">{filtered.map((post,index)=><article className={"b3x-insights-card"+(index===0?" b3x-insights-featured":"")} key={post.id}><a className="b3x-insights-card-image" href={"/insights/"+post.slug}>{post.cover_image_url ? <img src={post.cover_image_url} alt="" loading="lazy" decoding="async"/> : <div className="b3x-insights-image-fallback"><BookOpen size={30}/></div>}<span>{post.category}</span></a><div className="b3x-insights-card-copy"><div className="b3x-insights-date"><CalendarDays size={13}/> {dateLabel(post.published_at)}</div><h3><a href={"/insights/"+post.slug}>{post.title}</a></h3><p>{post.excerpt}</p><a className="b3x-insights-read" href={"/insights/"+post.slug}>Read article <ArrowUpRight size={16}/></a></div></article>)}</div> : <div className="b3x-insights-empty">No articles match that search. Try another topic or search term.</div>}
     </section>
     <section className="b3x-insights-cta"><div className="section-wrap"><div><span className="eyebrow">TURN IDEAS INTO ACTION</span><h2>Let's make your next move<br/><span>your best one.</span></h2><p>Tell us what your business is working towards. We'll help you explore a practical way forward.</p></div><a className="button button-primary" href="/#contact">Talk to Biz3X <ArrowRight size={18}/></a></div></section>
-  </main><SiteFooter/></div>;
+  <ConsultationSection form={contactForm} /></main><SiteFooter contactHref="#contact"/></div>;
 }
 
-export function InsightsArticle({ slug }) {
+export function InsightsArticle({ slug, contactForm }) {
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -147,13 +148,13 @@ export function InsightsArticle({ slug }) {
     load();
     return () => { active = false; };
   }, [slug]);
-  return <div className="site-shell b3x-insights-shell"><SiteHeader/><main>
+  return <div className="site-shell b3x-insights-shell"><SiteHeader contactHref="#contact"/><main>
     {loading ? <div className="b3x-insights-empty">Loading article…</div> : error ? <section className="section-wrap b3x-insights-empty"><h1>Article unavailable</h1><p>{error}</p><a className="text-link" href="/insights"><ArrowLeft size={16}/> Back to Insights</a></section> : post && <>
       <section className="b3x-article-hero"><div className="section-wrap"><a className="b3x-article-back" href="/insights"><ArrowLeft size={15}/> All insights</a><div className="eyebrow">{post.category.toUpperCase()} <span>·</span> BIZ3X JOURNAL</div><h1>{post.title}</h1><p className="b3x-article-deck">{post.excerpt}</p><div className="b3x-article-meta"><span><CalendarDays size={14}/> {dateLabel(post.published_at)}</span><span>By {post.author_name || "Biz3X Editorial"}</span></div></div></section>
       {post.cover_image_url && <div className="b3x-article-cover"><img src={post.cover_image_url} alt={post.title} loading="eager" fetchPriority="high" decoding="async"/></div>}
       <section className="section-wrap b3x-article-layout"><article><ArticleBody content={post.content}/><div className="b3x-article-repurpose"><span className="eyebrow">NEED HELP PUTTING THIS INTO PRACTICE?</span><h2>Let's talk about your business.</h2><p>Biz3X can help turn the right priorities into a clear, practical scope of work.</p><a className="button button-primary" href="/#contact">Discuss your requirements <ArrowRight size={17}/></a></div></article><aside className="b3x-article-aside"><div><span>RELATED SERVICES</span>{(post.related_services || []).map(item=><a key={item} href={serviceHref(item)}>{item} <ArrowUpRight size={14}/></a>)}<hr/><b>Have a question?</b><p>Contact Biz3X and tell us what you are working on.</p><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a></div></aside></section>
     </>}
-  </main><SiteFooter/></div>;
+  <ConsultationSection form={contactForm} /></main><SiteFooter contactHref="#contact"/></div>;
 }
 
 export function InsightsAdmin() {
