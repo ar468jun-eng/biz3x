@@ -66,14 +66,24 @@ export default function BookConsultation() {
       cssVarsPerTheme: { light: { "cal-brand": "#7960ed" } }
     });
     ns("on", { action: "linkReady", callback: () => setStatus("ready") });
+    ns("on", { action: "linkFailed", callback: () => setStatus("failed") });
     ns("on", { action: "bookingSuccessful", callback: () => setBooked(true) });
     ns("on", { action: "bookingSuccessfulV2", callback: () => setBooked(true) });
 
-    // If the scheduler is blocked (ad blocker, strict privacy settings), show the direct link.
+    // Treat the scheduler as loaded as soon as Cal.com inserts its iframe.
+    const observer = new MutationObserver(() => {
+      if (container.querySelector("iframe")) setStatus((current) => (current === "failed" ? current : "ready"));
+    });
+    observer.observe(container, { childList: true, subtree: true });
+
+    // Only fall back to the direct link if nothing has appeared (ad blocker, strict privacy settings).
     const timeout = window.setTimeout(() => {
-      setStatus((current) => (current === "ready" || container.querySelector("iframe") ? "ready" : "failed"));
-    }, 12000);
-    return () => window.clearTimeout(timeout);
+      if (!container.querySelector("iframe")) setStatus("failed");
+    }, 20000);
+    return () => {
+      window.clearTimeout(timeout);
+      observer.disconnect();
+    };
   }, []);
 
   return (
