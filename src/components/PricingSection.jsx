@@ -55,7 +55,7 @@ const adsTerms = [
   "Biz3X does not guarantee leads, sales, clicks or conversions.",
 ];
 
-const websitePrices = [
+export const websitePrices = [
   ["Basic one-page business website", "$399"],
   ["5-page business website", "$1,199"],
   ["10-page business website", "$2,499"],
@@ -63,7 +63,7 @@ const websitePrices = [
   ["Website redesign", "From $299"],
 ];
 
-const basicWebsiteIncludes = [
+export const basicWebsiteIncludes = [
   "Responsive, mobile-friendly design",
   "Business information and service details",
   "Contact and enquiry section",
@@ -72,7 +72,7 @@ const basicWebsiteIncludes = [
   "Website testing and deployment",
 ];
 
-const hostingIncludes = [
+export const hostingIncludes = [
   "Website hosting",
   "SSL configuration",
   "Basic uptime monitoring",
@@ -80,7 +80,7 @@ const hostingIncludes = [
   "Basic technical support",
 ];
 
-const hostingNotes = [
+export const hostingNotes = [
   "Website hosting at $49/month is required for every website Biz3X builds.",
   "Hosting is billed separately from the Essential and Growth packages.",
   "Domain registration and renewal are charged separately unless expressly included.",

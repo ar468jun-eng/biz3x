@@ -54,3 +54,15 @@ test("pricing facts in the SEO text match the pricing component", () => {
   const pricing = routes.find((r) => r.path === "/pricing");
   for (const f of ["$399", "$599", "$1,199", "$2,499", "$2,999", "$299", "$49"]) assert.ok(pricing.points.join(" ").includes(f), `SEO pricing text missing ${f}`);
 });
+
+test("web development page: prices and FAQs match the pricing source and the page component", async () => {
+  const fs = await import("node:fs");
+  const pricing = fs.readFileSync(new URL("../src/components/PricingSection.jsx", import.meta.url), "utf8");
+  const page = fs.readFileSync(new URL("../src/components/redesign/WebDevelopmentPage.jsx", import.meta.url), "utf8");
+  const { routes } = await import("../src/seo/routes.js");
+  const r = routes.find((x) => x.path === "/web-development");
+  assert.ok(r, "route exists");
+  for (const price of ["$399", "$1,199", "$2,499", "From $2,999", "From $299"]) assert.ok(pricing.includes(`"${price}"`), `pricing has ${price}`);
+  for (const [q] of r.faqs) assert.ok(page.includes(q), `component has FAQ: ${q}`);
+  assert.ok(!/guarantee(d)? (rank|result|lead|sales)/i.test(r.summary + r.points.join(" ")) || /does not guarantee/i.test(r.points.join(" ")));
+});

@@ -7,6 +7,7 @@ import RestaurantOperations from "./components/RestaurantOperations.jsx";
 import LiquorStoreOperations from "./components/LiquorStoreOperations.jsx";
 import AboutBiz3X from "./components/AboutBiz3X.jsx";
 import applySeo from "./seo/applySeo.js";
+import WebDevelopmentPage from "./components/redesign/WebDevelopmentPage.jsx";
 import IndustryPage, { industryPages } from "./components/redesign/IndustryPage.jsx";
 import RedesignHome from "./components/redesign/RedesignHome.jsx";
 import PricingPage from "./components/redesign/PricingPage.jsx";
@@ -657,6 +658,7 @@ function App() {
   const loginModal = authMode && <AuthModal mode={authMode} recoveryAuthorized={recoveryAuthorized} onClose={() => setAuthMode(null)} />;
   const page = (node, contactHref = "#contact") => <SiteChrome currentPath={currentPath} contactHref={contactHref} onLogin={openLogin} showAdmin={isAdmin}>{node}{loginModal}</SiteChrome>;
   if (currentPath === "/about") return page(<AboutBiz3X contactForm={contactForm} />);
+  if (currentPath.replace(/\/+$/, "") === "/web-development") return page(<WebDevelopmentPage contactForm={contactForm} />);
   if (currentPath === "/industries/restaurants") return page(<RestaurantOperations form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />, "#restaurant-enquiry");
   {
     const industrySlug = currentPath.replace(/\/+$/, "").startsWith("/industries/") ? currentPath.replace(/\/+$/, "").slice("/industries/".length) : "";

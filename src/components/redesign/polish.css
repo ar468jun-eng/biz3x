@@ -242,3 +242,36 @@ iframe[title*="chat widget" i]{pointer-events:auto}
 .rd-shell .b3x-legal-page a:not(.b3x-article-back){color:#007A7A;text-decoration:underline;text-underline-offset:3px}
 .rd-shell .b3x-legal-page .b3x-legal-callout{font-size:17.5px;color:#0B1D3A}
 .rd-shell main.b3x-legal-page h2,.site-shell main.b3x-legal-page h2{font-size:22px!important;line-height:1.3!important;margin:34px 0 10px!important}
+
+/* ---- web development page ---- */
+.rd-need-ic{color:#007A7A;margin-bottom:10px}
+.rd-pricetag{display:inline-block;margin-top:14px;padding:5px 12px;border-radius:999px;background:#E6F6F6;color:#007A7A;font-weight:700;font-size:14px}
+.rd-pricelist{display:grid;gap:10px}
+.rd-priceitem{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#fff;border:1px solid #CBD5E1;border-radius:14px;padding:16px 20px;box-shadow:0 6px 18px rgba(11,29,58,.06);transition:transform .25s,box-shadow .25s}
+.rd-priceitem:hover{transform:translateX(6px);box-shadow:0 12px 28px rgba(11,29,58,.12)}
+.rd-priceitem span{color:#2D3748;font-size:16px}.rd-priceitem b{font-family:'Space Grotesk',sans-serif;color:#0B1D3A;font-size:20px;white-space:nowrap}
+.rd-priceitem b small{font-size:13px;color:#64748B;font-weight:600}
+.rd-priceitem-host{border-left:4px solid #F5821F;background:#FFF9F2}
+.rd-browser{position:sticky;top:96px;align-self:start;position:relative;background:#fff;border:1px solid #D5ECEC;border-radius:18px;box-shadow:0 24px 60px rgba(11,29,58,.12);overflow:visible;padding:0 0 22px}
+.rd-seo .rd-browser{position:sticky;top:96px}
+.rd-browser .rd-listing-tag{position:absolute;top:-14px;left:20px}
+.rd-browser-bar{display:flex;align-items:center;gap:7px;padding:16px 18px;border-bottom:1px solid #E2E8F0;background:#F5F7FA;border-radius:18px 18px 0 0}
+.rd-browser-bar i{width:11px;height:11px;border-radius:50%;background:#CBD5E1}.rd-browser-bar i:nth-child(1){background:#F5821F}.rd-browser-bar i:nth-child(2){background:#3CC9C9}
+.rd-browser-bar em{margin-left:12px;font-style:normal;font-size:13px;color:#64748B;background:#fff;border:1px solid #E2E8F0;border-radius:999px;padding:4px 14px}
+.rd-browser-body{padding:22px;display:grid;gap:14px}
+.rd-bw{height:46px;border-radius:10px;background:linear-gradient(90deg,#E6F6F6,#F5F7FA);transform-origin:0 50%;animation:rdBuild 6s ease-in-out infinite}
+.rd-bw-nav{height:24px;width:70%;animation-delay:0s}
+.rd-bw-hero{height:120px;background:linear-gradient(135deg,#0B1D3A,#16427A);animation-delay:.6s}
+.rd-bw-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.rd-bw-row .rd-bw{height:70px}
+.rd-bw-row .rd-bw:nth-child(1){animation-delay:1.2s}.rd-bw-row .rd-bw:nth-child(2){animation-delay:1.5s}.rd-bw-row .rd-bw:nth-child(3){animation-delay:1.8s}
+.rd-bw-cta{height:40px;width:44%;background:#F5821F;animation-delay:2.2s}
+@keyframes rdBuild{0%{opacity:0;transform:scaleX(.2)}18%,80%{opacity:1;transform:none}100%{opacity:0;transform:scaleX(.2)}}
+@media(max-width:980px){.rd-seo .rd-browser{position:relative;top:0}}
+@media(prefers-reduced-motion:reduce){.rd-bw{animation:none;opacity:1}}
+.rd-hero .rd-ind-chips b{color:#3CC9C9;font-size:17px}.rd-hero .rd-ind-chips span{color:#fff}
+.rd-need .rd-pricetag{align-self:flex-start;width:auto}
+.rd-faqwrap>.rd-headcard,.rd-ab>.rd-headcard{min-height:0}
+.rd-faqwrap>.rd-headcard h1,.rd-faqwrap>.rd-headcard h2,.rd-faqwrap>.rd-headcard .rd-lede,.rd-ab>.rd-headcard h2,.rd-ab>.rd-headcard .rd-lede{max-width:100%!important}
+.rd-faqwrap>.rd-headcard::after,.rd-ab>.rd-headcard::after{width:200px;height:200px;right:-70px;top:-70px;margin-top:0;background:radial-gradient(circle,rgba(0,163,163,.16),transparent 70%);-webkit-mask-image:none;mask-image:none;animation:rdFloat 9s ease-in-out infinite}
+.rd-sec>.rd-wrap.rd-faqwrap>.rd-headcard::after,.rd-sec>.rd-wrap.rd-ab>.rd-headcard::after{width:200px;height:200px;right:-70px;top:-70px;margin-top:0;background:radial-gradient(circle,rgba(0,163,163,.16),transparent 70%);-webkit-mask-image:none;mask-image:none;animation:rdFloat 9s ease-in-out infinite}
+.rd-sec>.rd-wrap.rd-faqwrap>.rd-headcard,.rd-sec>.rd-wrap.rd-ab>.rd-headcard{min-height:0;display:block}

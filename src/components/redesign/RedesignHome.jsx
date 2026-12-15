@@ -60,8 +60,8 @@ const doCards = [
   ["Get found on Google", "Local SEO, Google Business Profile and listings, so nearby customers can find you.", "/services/digital-marketing-seo"],
   ["Social media posting", "Content planned with you and published on your handles.", "/services/digital-marketing-seo"],
   ["Google & Meta ads", "Campaign setup and management as an add-on. Ad spend is separate.", "/services/digital-marketing-seo"],
-  ["New websites", "A responsive website or online store built around how you work.", "/services/website-software-solutions"],
-  ["Website redesign", "Refresh an outdated site so it looks professional and works on every screen.", "/services/website-software-solutions"],
+  ["New websites", "A responsive website or online store built around how you work.", "/web-development"],
+  ["Website redesign", "Refresh an outdated site so it looks professional and works on every screen.", "/web-development"],
   ["Back-office support", "Invoice entry, product data, listings and everyday admin kept on track.", "/services/invoice-processing-accounts-administration"],
 ];
 

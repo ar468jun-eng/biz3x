@@ -75,6 +75,7 @@
 - Full text of every page in one file: https://biz3x.pages.dev/llms-full.txt
 
 ## Policies
+- Website design & development (prices, hosting, FAQs): https://biz3x.pages.dev/web-development
 - Privacy policy: https://biz3x.pages.dev/privacy
 - Terms of service: https://biz3x.pages.dev/terms
 - Refund policy (strict no-refund policy): https://biz3x.pages.dev/refund-policy
