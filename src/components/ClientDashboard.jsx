@@ -118,7 +118,10 @@ export default function ClientDashboard({profile,user,onSignOut,initialTab="over
   ["Open enquiries",data.enquiries.filter(x=>!["converted","closed"].includes(x.status)).length],
   ["Active clients",clients.filter(x=>x.account_status==="active").length],
   ["Proforma invoices",data.invoices.filter(x=>["draft","sent","partially_paid"].includes(x.status)).length],
-  ["Outstanding invoices",data.invoices.filter(x=>!["paid","void"].includes(x.status)).length]
+  ["Outstanding invoices",data.invoices.filter(x=>!["paid","void"].includes(x.status)).length],
+  ["Enquiries, last 7 days",data.enquiries.filter(x=>Date.now()-new Date(x.created_at).getTime()<7*864e5).length],
+  ["Enquiries, last 30 days",data.enquiries.filter(x=>Date.now()-new Date(x.created_at).getTime()<30*864e5).length],
+  ["Enquiry-to-client rate",data.enquiries.length?Math.round(100*data.enquiries.filter(x=>x.status==="converted").length/data.enquiries.length)+"%":"—"]
  ];
  const updateEnquiry=async(id,patch)=>{
   setBusy(true);setError("");setNotice("");
