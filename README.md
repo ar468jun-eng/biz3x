@@ -61,7 +61,7 @@ GitHub Actions runs the Node regression tests and a Vite production build on pus
 ## Client payments
 - Biz3X currently uses its existing manual payment-link and payment-verification workflow. No payment gateway is embedded in the public website.
 - Admins issue a custom payment link or instructions with the invoice; the payment remains pending until Biz3X verifies it in the client workspace.
-- Recurring subscriptions have a minimum initial term of three months unless an accepted proposal or service agreement expressly states otherwise.
+- All recurring service subscriptions require a minimum initial commitment of six months. One-time projects follow their individually agreed scope, timeline and payment terms.
 
 
 ## Outreach unsubscribe and suppression
