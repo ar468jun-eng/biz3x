@@ -16,6 +16,7 @@ const monthlyPackages = [
       "Google Business Profile management",
       "Standard local SEO and business listing updates",
       "Basic website maintenance and updates",
+      "AI visibility check every quarter (how ChatGPT, Gemini and Google AI describe your business)",
       "Monthly activity report",
     ],
   },
@@ -33,6 +34,7 @@ const monthlyPackages = [
       "Google Business Profile management",
       "Enhanced local SEO and listing optimisation",
       "Enhanced website maintenance and content updates",
+      "Monthly AI visibility check, with competitor comparison",
       "Monthly performance reporting",
       "Priority support",
     ],
@@ -61,6 +63,29 @@ export const websitePrices = [
   ["10-page business website", "$2,499"],
   ["E-commerce website", "From $2,999"],
   ["Website redesign", "From $299"],
+];
+
+// AI Visibility & GEO (service 09). Shared with the service page so prices never drift.
+export const aiVisibilityPrices = [
+  ["Free AI visibility snapshot", "Free", "3 questions, 3 AI assistants"],
+  ["AI Visibility Audit", "$199", "one-time"],
+  ["Generative Engine Optimisation (GEO)", "From $399", "one-time project"],
+  ["AI Visibility Monitoring", "$79", "per month"],
+];
+
+export const aiAuditIncludes = [
+  "Customer-style questions asked in ChatGPT, Gemini, Perplexity and Google AI Mode",
+  "AI Competitor Analysis for up to three competitors",
+  "Website AI Readiness Audit: schema, sitemap, technical SEO, content and trust signals",
+  "Mention rate, source map and accuracy check",
+  "Prioritised fix list, explained on a call",
+];
+
+export const aiNotes = [
+  "AI answers are controlled by third parties and change often.",
+  "Biz3X does not guarantee AI mentions, recommendations, rankings, leads or sales.",
+  "GEO fixes to listings or your website are made only with your approval.",
+  "Essential and Growth packages include a lighter AI visibility check; the audit is a deeper one-time review.",
 ];
 
 export const basicWebsiteIncludes = [
@@ -212,6 +237,30 @@ export default function PricingSection() {
               <h4>Please note</h4>
               <ul>{hostingNotes.map((n) => <li key={n}>{n}</li>)}</ul>
             </div>
+          </div>
+        </div>
+
+        {/* AI Visibility & GEO */}
+        <div className="pricing-onetime" id="ai-visibility-pricing">
+          <div className="pricing-group-head">
+            <h3>AI Visibility &amp; GEO</h3>
+            <span className="pricing-tag pricing-tag-onetime">One-time or monthly</span>
+          </div>
+          <p className="pricing-group-lede">See whether ChatGPT, Gemini, Perplexity and Google AI mention your business, and fix the information they rely on. <a className="rd-ul rd-tealtx" href="/services/ai-visibility-geo">About this service →</a></p>
+          <div className="pricing-onetime-layout">
+            <ul className="pricing-price-list">
+              {aiVisibilityPrices.map(([label, price, unit]) => (
+                <li key={label}><span>{label}</span><b>{price}</b><small>{unit}</small></li>
+              ))}
+            </ul>
+            <div className="pricing-includes-box">
+              <h4>AI Visibility Audit includes</h4>
+              <CheckList items={aiAuditIncludes} />
+            </div>
+          </div>
+          <div className="pricing-hosting-notes" style={{ marginTop: 24 }}>
+            <h4>Please note</h4>
+            <ul>{aiNotes.map((n) => <li key={n}>{n}</li>)}</ul>
           </div>
         </div>
 

@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, CalendarDays, ClipboardList, Mail, MessageCircle, ShieldCheck } from "lucide-react";
 import CountrySearchSelect from "./CountrySearchSelect.jsx";
+import { aiVisibilityPrices } from "./PricingSection.jsx";
 
 const details = {
   "01": {
@@ -345,6 +346,24 @@ export default function ServiceDetail({ service, services = [], onSelectService,
           <article className="service-detail-overview"><div className="eyebrow"><span className="eyebrow-line"/> PRACTICAL BUSINESS SUPPORT</div><h2>We understand the work behind your business.<br/><span>Support built around your workflow.</span></h2><p>{detail.overview} We take time to understand the real-life process this service supports, so the work is shaped around your business rather than delivered as a disconnected task.</p><div className="service-fit"><b>Who this is for</b><p>{detail.fit}</p></div></article>
           <article className="service-deliverables"><div className="eyebrow"><span className="eyebrow-line"/> TYPICAL SCOPE</div><h3>What we can take care of</h3><ul>{detail.deliverables.map(item => <li key={item}><CheckCircle2 size={17}/>{item}</li>)}</ul><div className="service-boundary"><ShieldCheck size={18}/><p>{detail.boundary}</p></div></article>
         </section>
+
+        {service.number === "06" && <section className="section-wrap ai-visibility-panel" aria-labelledby="ai-visibility-heading">
+          <style>{`.ai-visibility-panel{margin-top:24px;margin-bottom:24px}.aiv-box{background:#0B1D3A;color:#fff;border-radius:18px;padding:44px;display:flex;flex-direction:column;gap:28px}.aiv-top{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-end}.aiv-top>div{flex:1 1 520px}.aiv-kicker{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#F5821F;margin:0 0 10px}.aiv-box h2{color:#fff;margin:0 0 10px;font-size:clamp(26px,3vw,32px);line-height:1.2}.aiv-box p{color:#CBD5E1;margin:0}.aiv-cta{background:#F5821F;color:#0B1D3A;font-weight:600;text-decoration:none;padding:14px 20px;border-radius:12px;display:inline-flex;gap:8px;align-items:center}.aiv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.aiv-card{background:#13284A;border:1px solid #23406B;border-radius:12px;padding:22px}.aiv-card h3{color:#fff;font-size:18px;margin:0 0 8px}.aiv-card b{display:block;color:#5FD4D4;font-size:22px}.aiv-card small{color:#A8B5C8;font-size:13px}.aiv-note{font-size:14px;color:#A8B5C8 !important;border-top:1px solid #23406B;padding-top:18px}@media(max-width:640px){.aiv-box{padding:28px 22px}}`}</style>
+          <div className="aiv-box">
+            <div className="aiv-top">
+              <div>
+                <p className="aiv-kicker">New · AI Visibility &amp; GEO</p>
+                <h2 id="ai-visibility-heading">Does ChatGPT recommend you, or your competitor?</h2>
+                <p>We check how AI assistants describe your business, fix the listings and website details they rely on, and track the change.</p>
+              </div>
+              <a className="aiv-cta" href="/services/ai-visibility-geo">Explore AI Visibility &amp; GEO <ArrowRight size={18}/></a>
+            </div>
+            <div className="aiv-grid">
+              {aiVisibilityPrices.map(([label, price, unit]) => <div className="aiv-card" key={label}><h3>{label}</h3><b>{price}</b><small>{unit}</small></div>)}
+            </div>
+            <p className="aiv-note">AI answers are controlled by third parties and change often. We don't guarantee rankings or recommendations; we measure, improve and report.</p>
+          </div>
+        </section>}
 
         {service.number === "08" && <section className="platform-coverage section-wrap">
           <div className="eyebrow"><span className="eyebrow-line"/> PLATFORMS WE CAN SUPPORT</div>

@@ -2,11 +2,12 @@ import React from "react";
 import { ArrowRight, BadgeCheck, Check, ClipboardList, Globe, ListChecks, MapPin, MessageSquareText, Scale, Search, Users } from "lucide-react";
 import ConsultationSection from "./ConsultationSection.jsx";
 import useReveal from "./useReveal.js";
+import { aiVisibilityPrices } from "../PricingSection.jsx";
 
 // Service 09: AI Visibility & GEO, at /services/ai-visibility-geo (approved mockup design, Dec 2026).
 // Snapshot requests use the existing public enquiry form (public.enquiries + public-enquiry-notification),
 // with the service preset to "AI Visibility Audit – free snapshot" by App.jsx on this route.
-// No prices are shown here: audit pricing is managed on the pricing page.
+// Prices come from PricingSection.jsx (aiVisibilityPrices), the same list the pricing page shows.
 
 export const AI_SNAPSHOT_SERVICE = "AI Visibility Audit – free snapshot";
 export const CAL_LINK = "https://cal.com/biz3xofficial/30min";
@@ -131,6 +132,19 @@ export default function AiVisibilityPage({ contactForm }) {
               </ol>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="rd-sec" id="ai-visibility-pricing">
+        <div className="rd-wrap">
+          <div className="rd-headcard rd-rv">
+            <h2>Clear AI visibility pricing</h2>
+            <p className="rd-lede">Start with a free snapshot, then choose a one-time audit, fixes, or monthly monitoring. Prices in US dollars. <a className="rd-ul rd-tealtx" href="/pricing#ai-visibility-pricing">See all pricing →</a></p>
+          </div>
+          <div className="rd-pricelist" style={{ marginTop: 32 }}>
+            {aiVisibilityPrices.map(([label, price, unit]) => <div className="rd-priceitem rd-rv" key={label}><span>{label}</span><b>{price}{unit && <small> {unit}</small>}</b></div>)}
+          </div>
+          <p className="rd-fine rd-rv">Essential and Growth monthly packages include a lighter AI visibility check. Paid tools or platform fees, if any are needed, are agreed in advance.</p>
         </div>
       </section>
 
