@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check, Clock3 } from "lucide-react";
 import ConsultationSection from "./ConsultationSection.jsx";
 import ServicesFan from "./ServicesFan.jsx";
 import useReveal from "./useReveal.js";
@@ -29,6 +29,37 @@ const ways = [
   ["Monthly", "Support package", "Ongoing social media, local search and website upkeep, with published monthly prices.", "/pricing", "See packages"],
   ["One-time", "Website project", "A new website or a redesign, with monthly hosting. Prices are listed on the pricing page.", "/pricing", "See website pricing"],
   ["Custom", "Tell us what you need", "Something else on your plate? We'll agree the scope and price with you before any work begins.", "#contact", "Schedule a consultation"],
+];
+
+const familiar = [
+  "Supplier invoices keep piling up",
+  "Opening hours on Google are out of date",
+  "Menu or product details differ from one platform to the next",
+  "Customer enquiries slip through unanswered",
+];
+
+const doSteps = [
+  "Tell us what takes up your time on a free call.",
+  "Get a clear proposal with deliverables, pricing and terms in writing.",
+  "We do the agreed work, using the access you authorise.",
+  "We report back, and adjust as your needs change.",
+];
+
+const monthTasks = [
+  "Invoices entered and organised for your review",
+  "Google Business Profile and listings kept current",
+  "Social posts planned, approved by you and published",
+  "Product, menu and catalogue details kept accurate",
+  "A monthly report on what was done",
+];
+
+const doCards = [
+  ["Back-office support", "Invoice entry, payables tracking, inbox, vendor follow-ups and everyday admin.", "/services/invoice-processing-accounts-administration"],
+  ["Product & catalogue data", "SKUs, supplier price lists, stock records and catalogue updates kept tidy.", "/services/inventory-product-management"],
+  ["Google & local search", "Google Business Profile, local SEO and listings, so nearby customers find you.", "/services/digital-marketing-seo"],
+  ["Social media & content", "Content planned with you and published, with Ads Management as an add-on.", "/services/digital-marketing-seo"],
+  ["Websites & online stores", "Responsive websites, storefronts and dashboards built around how you work.", "/services/website-software-solutions"],
+  ["Delivery & booking platforms", "Accurate listings on delivery apps, marketplaces and booking platforms.", "/services/online-platform-management"],
 ];
 
 const work = [
@@ -96,6 +127,41 @@ export default function RedesignHome({ contactForm }) {
         </div>
       </section>
       <div className="rd-strip"><div className="rd-wrap"><span>Remote support for small businesses in the US &amp; UK</span><span>Websites</span><span>Marketing</span><span>Online stores</span><span>Back office</span></div></div>
+
+      <section className="rd-sec" id="what-we-do">
+        <div className="rd-wrap">
+          <div className="rd-headcard rd-rv">
+            <h2>What we do</h2>
+            <p className="rd-lede">We take on the recurring work behind your business, so you can get on with running it. Here is what that looks like in practice.</p>
+          </div>
+          <div className="rd-seo">
+            <div className="rd-seo-left">
+              <p className="rd-seo-q rd-rv">Sound familiar?</p>
+              <div className="rd-search-list">
+                {familiar.map((t) => <div className="rd-search rd-rv" key={t}><Clock3 size={18} /> <span>{t}</span></div>)}
+              </div>
+              <ol className="rd-flow">
+                {doSteps.map((t, i) => <li className="rd-rv" key={t}><b>{i + 1}</b><span>{t}</span></li>)}
+              </ol>
+            </div>
+            <aside className="rd-listing rd-rv" aria-label="Example of a typical month with Biz3X">
+              <span className="rd-listing-tag">A typical month (illustration)</span>
+              <div className="rd-listing-top"><div className="rd-listing-pin"><Check size={22} /></div><div><b>Handled for you</b><small>Tasks depend on the scope we agree</small></div></div>
+              <ul>{monthTasks.map((r) => <li key={r}><Check size={16} /><span>{r}</span></li>)}</ul>
+            </aside>
+          </div>
+          <h3 className="rd-sub rd-rv">What we can take off your plate</h3>
+          <div className="rd-needs">
+            {doCards.map(([title, text, href]) => (
+              <a className="rd-need rd-rv" href={href} key={title}><h3>{title}</h3><p>{text}</p><span>About this service <ArrowRight size={16} /></span></a>
+            ))}
+          </div>
+          <div className="rd-ctas rd-rv" style={{ marginTop: 36 }}>
+            <a className="rd-btn" href="#contact">Schedule a consultation <ArrowRight size={18} /></a>
+            <a className="rd-ul rd-tealtx" href="#services">See all eight services</a>
+          </div>
+        </div>
+      </section>
 
       <section className="rd-sec" id="services">
         <div className="rd-wrap">
