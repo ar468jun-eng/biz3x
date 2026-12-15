@@ -666,6 +666,7 @@ function App() {
   if (currentPath === "/insights/manage") return page(<InsightsAdmin />, "/#contact");
   if (currentPath === "/privacy") return page(<LegalPage type="privacy" />, "/#contact");
   if (currentPath === "/terms") return page(<LegalPage type="terms" />, "/#contact");
+  if (currentPath === "/refund-policy") return page(<LegalPage type="refund" />, "/#contact");
   if (currentPath === "/insights") return page(<InsightsHome contactForm={contactForm} />);
   if (currentPath.startsWith("/insights/")) return page(<InsightsArticle slug={decodeURIComponent(currentPath.slice("/insights/".length))} contactForm={contactForm} />);
 

@@ -40,7 +40,7 @@ export function SiteFooter({ contactHref = "/#contact", onLogin, showAdmin = fal
         <div className="rd-foot-links">
           <div><b>Explore</b><a href="/#services">Services</a><a href="/pricing">Pricing</a><a href="/#our-work">Our work</a><a href="/insights">Insights &amp; Blog</a><a href="/about/">About Biz3X</a><a href="/faqs">FAQs</a></div>
           <div><b>Get started</b><a href={contactHref}>Schedule a consultation</a><a href={contactHref}>Request a quote</a><a href="/get-started">Create account</a>{onLogin && <button type="button" onClick={onLogin}>Log in</button>}</div>
-          <div><b>Information</b><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="/unsubscribe">Unsubscribe</a>{showAdmin && <a href="/insights/manage">Manage Insights</a>}</div>
+          <div><b>Information</b><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="/refund-policy">Refund policy</a><a href="/unsubscribe">Unsubscribe</a>{showAdmin && <a href="/insights/manage">Manage Insights</a>}</div>
         </div>
       </div>
       <div className="rd-foot-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Accounting administration is limited to structured record entry and organisation. It is not licensed accounting, auditing, legal or tax advice.</span></div>
