@@ -1,51 +1,70 @@
 # Biz3X
 
-> Biz3X is a remote business support and digital solutions partner for small and growing businesses. Services include back-office operations, digital marketing, website and software development, e-commerce operations, and online platform management.
+> Biz3X is your Business Operations & Digital Growth Partner. Simplify. Strengthen. Scale. Biz3X helps small and growing businesses manage recurring operations, strengthen their digital presence and use practical technology to grow.
 
-## About Biz3X
-
-Biz3X helps businesses organize recurring operations and manage their digital presence through tailored project work and ongoing monthly services. Work is delivered remotely worldwide.
-
+## Company
+- Name: Biz3X
+- Positioning: Your Business Operations & Digital Growth Partner.
+- Tagline: Simplify. Strengthen. Scale.
 - Website: https://biz3x.pages.dev/
 - About: https://biz3x.pages.dev/about/
-- Contact: mailto:biz3xofficial@gmail.com
-- Service availability: Website available 24/7; services delivered remotely.
+- Contact: biz3xofficial@gmail.com
+- Delivery model: Remote services for businesses in the United States, United Kingdom and other markets.
+- Enquiries: Contact Biz3X to discuss a tailored project or ongoing support.
 
-## Services
+## Core service areas
 
-### Business Operations and Back-Office Support
-- [Invoice Processing and Accounts Administration](https://biz3x.pages.dev/services/invoice-processing-accounts-administration)
-- [Inventory and Product Management](https://biz3x.pages.dev/services/inventory-product-management)
-- [Virtual Assistant and Back-Office Support](https://biz3x.pages.dev/services/virtual-assistant-back-office-support)
-- [Data Management and Business Reporting](https://biz3x.pages.dev/services/data-management-reporting)
+### Business Operations & Back-Office Support
+- Invoice processing and accounts administration
+- Inventory and product management
+- Virtual assistant and administrative support
+- Data management and business reporting
 
-### Digital Marketing and Growth
-- [Digital Marketing, SEO and Social Media](https://biz3x.pages.dev/services/digital-marketing-seo)
+### Digital Marketing & Growth
+- Digital marketing and search engine optimization
+- Social media management and content support
+- Google and Meta advertising management
 
-### Website and Software Development
-- [Website Design and Software Solutions](https://biz3x.pages.dev/services/website-software-solutions)
+### Website & Software Development
+- Business websites and landing pages
+- E-commerce website development
+- Custom software, web applications and business dashboards
+- Website maintenance and support
 
-### E-commerce and Platform Management
-- [E-commerce and Order Processing Support](https://biz3x.pages.dev/services/e-commerce-order-processing-support)
-- [Online Platform and Marketplace Management](https://biz3x.pages.dev/services/online-platform-management)
+### E-commerce & Platform Management
+- E-commerce order processing
+- Product catalogue and listing management
+- Online marketplace administration
+- Restaurant and food-delivery platform listing and menu management
 
-## Insights and Guides
+## Industry pages
+- Restaurants: https://biz3x.pages.dev/industries/restaurants
+- Liquor stores: https://biz3x.pages.dev/industries/liquor-stores
+- Convenience stores: https://biz3x.pages.dev/industries/convenience-stores
+- Grocery businesses: https://biz3x.pages.dev/industries/grocery
+- Salons: https://biz3x.pages.dev/industries/salons
 
-- [Insights and Blog](https://biz3x.pages.dev/insights)
-- [Back-office outsourcing for small businesses](https://biz3x.pages.dev/insights/outsourcing-back-office-work-small-business)
-- [Local SEO foundations for small businesses](https://biz3x.pages.dev/insights/local-seo-foundations-small-business)
-- [Restaurant delivery platform and menu consistency](https://biz3x.pages.dev/insights/restaurant-delivery-platform-menu-consistency)
-- [E-commerce product listing checklist](https://biz3x.pages.dev/insights/ecommerce-product-listing-catalogue-checklist)
+## Service pages
+- Invoice processing and accounts administration: https://biz3x.pages.dev/services/invoice-processing-accounts-administration
+- Inventory and product management: https://biz3x.pages.dev/services/inventory-product-management
+- Virtual assistant and back-office support: https://biz3x.pages.dev/services/virtual-assistant-back-office-support
+- Data management and reporting: https://biz3x.pages.dev/services/data-management-reporting
+- Website and software solutions: https://biz3x.pages.dev/services/website-software-solutions
+- Digital marketing and SEO: https://biz3x.pages.dev/services/digital-marketing-seo
+- E-commerce order processing: https://biz3x.pages.dev/services/e-commerce-order-processing-support
+- Online platform management: https://biz3x.pages.dev/services/online-platform-management
 
-## How Engagement Works
-
-Services are scoped through a tailored proposal. Ongoing monthly subscriptions generally have a minimum initial term of three months, subject to the accepted proposal or agreement. After proposal acceptance, Biz3X issues a custom payment link; onboarding follows payment verification.
+## Insights
+- Insights and blog: https://biz3x.pages.dev/insights
+- Back-office outsourcing for small businesses: https://biz3x.pages.dev/insights/outsourcing-back-office-work-small-business
+- Local SEO foundations for small businesses: https://biz3x.pages.dev/insights/local-seo-foundations-small-business
+- Restaurant delivery platform and menu consistency: https://biz3x.pages.dev/insights/restaurant-delivery-platform-menu-consistency
+- E-commerce product listing checklist: https://biz3x.pages.dev/insights/ecommerce-product-listing-catalogue-checklist
 
 ## Policies
-
-- [Privacy Policy](https://biz3x.pages.dev/privacy)
-- [Terms and Conditions](https://biz3x.pages.dev/terms)
+- Privacy policy: https://biz3x.pages.dev/privacy
+- Terms of service: https://biz3x.pages.dev/terms
 
 ## Contact
-
-For enquiries and consultations, email biz3xofficial@gmail.com.
+- Email: biz3xofficial@gmail.com
+- Website contact form: https://biz3x.pages.dev/#contact
