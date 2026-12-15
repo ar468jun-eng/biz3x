@@ -59,6 +59,6 @@ export default function RestaurantDeliveryCaseStudy() {
         <aside className="b3x-article-aside"><div><span>IN THIS CASE STUDY</span><a href="#top">Business profile</a><a href="#top">Workflow and root causes</a><a href="#top">Biz3X solution</a><a href="#top">Implementation</a><a href="#top">KPIs and value</a><a href="#top">FAQs</a><hr/><b>Need help with your operation?</b><a className="button button-primary" href="/case-studies#case-enquiry">Discuss your challenge <ArrowRight size={15}/></a></div></aside>
       </div>
     </main>
-    <footer className="footer"><div className="section-wrap footer-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><a href="/case-studies">Back to Case Studies ↑</a></div></footer>
+    <footer className="footer"><div className="section-wrap footer-bottom"><span>© 2027 Biz3X. All rights reserved.</span><a href="/case-studies">Back to Case Studies ↑</a></div></footer>
   </div>;
 }
