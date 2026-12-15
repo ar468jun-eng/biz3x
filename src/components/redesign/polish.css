@@ -195,3 +195,40 @@ iframe[title*="chat widget" i]{pointer-events:auto}
 .rd-fix b{display:flex;align-items:center;gap:8px;color:#0B1D3A;font-size:16px}
 .rd-fix b svg{color:#F5821F;flex:none}
 .rd-fix span{color:#4A5568;font-size:15px;line-height:1.5}
+
+/* ---- fill the empty right side of section heading cards ---- */
+.rd-sec>.rd-wrap>.rd-headcard,.pricing-section .rd-headcard{max-width:none;min-height:150px;display:flex;flex-direction:column;justify-content:center;
+  background-image:radial-gradient(rgba(0,163,163,.22) 1.2px,transparent 1.5px),linear-gradient(135deg,#fff 0%,#EEF9F9 100%);
+  background-size:22px 22px,100% 100%;background-position:0 0,0 0;
+  -webkit-mask-image:none;animation:rdDots 26s linear infinite}
+.rd-sec>.rd-wrap>.rd-headcard h1,.rd-sec>.rd-wrap>.rd-headcard h2,.rd-sec>.rd-wrap>.rd-headcard .rd-lede,
+.pricing-section .rd-headcard h1,.pricing-section .rd-headcard .rd-lede{max-width:min(720px,62%)}
+.rd-sec>.rd-wrap>.rd-headcard::after,.pricing-section .rd-headcard::after{right:48px;top:50%;width:230px;height:230px;margin-top:-115px;
+  background:repeating-radial-gradient(circle,rgba(0,163,163,.34) 0 2px,transparent 2px 26px),radial-gradient(circle,rgba(245,130,31,.9) 0 7px,transparent 8px);
+  -webkit-mask-image:radial-gradient(circle,#000 25%,transparent 72%);mask-image:radial-gradient(circle,#000 25%,transparent 72%);
+  animation:rdRipple 5.5s ease-in-out infinite}
+.rd-dark>.rd-wrap>.rd-headcard,.rd-dark .rd-headcard{background-image:radial-gradient(rgba(60,201,201,.2) 1.2px,transparent 1.5px),linear-gradient(135deg,#132A4F,#0F2347)}
+.rd-dark>.rd-wrap>.rd-headcard::after{background:repeating-radial-gradient(circle,rgba(60,201,201,.4) 0 2px,transparent 2px 26px),radial-gradient(circle,rgba(245,130,31,.95) 0 7px,transparent 8px)}
+.rd-soft>.rd-wrap>.rd-headcard{background-image:radial-gradient(rgba(0,163,163,.2) 1.2px,transparent 1.5px),linear-gradient(135deg,#fff,#F1F6FB)}
+@keyframes rdDots{to{background-position:44px 22px,0 0}}
+@keyframes rdRipple{0%,100%{transform:scale(.86) rotate(0);opacity:.75}50%{transform:scale(1.08) rotate(12deg);opacity:1}}
+@media(max-width:900px){
+  .rd-sec>.rd-wrap>.rd-headcard h1,.rd-sec>.rd-wrap>.rd-headcard h2,.rd-sec>.rd-wrap>.rd-headcard .rd-lede,
+  .pricing-section .rd-headcard h1,.pricing-section .rd-headcard .rd-lede{max-width:100%}
+  .rd-sec>.rd-wrap>.rd-headcard::after,.pricing-section .rd-headcard::after{right:-60px;opacity:.45;width:200px;height:200px}
+}
+
+/* ---- "What we do": keep the example card in view beside the long left column ---- */
+.rd-seo .rd-listing{position:sticky;top:96px;align-self:start}
+.rd-listing li{opacity:0;animation:rdTick .5s ease forwards}
+.rd-listing li:nth-child(1){animation-delay:.2s}.rd-listing li:nth-child(2){animation-delay:.5s}.rd-listing li:nth-child(3){animation-delay:.8s}
+.rd-listing li:nth-child(4){animation-delay:1.1s}.rd-listing li:nth-child(5){animation-delay:1.4s}.rd-listing li:nth-child(6){animation-delay:1.7s}
+.rd-listing li svg{animation:rdPop 3.6s ease-in-out infinite}
+.rd-listing li:nth-child(2) svg{animation-delay:.3s}.rd-listing li:nth-child(3) svg{animation-delay:.6s}.rd-listing li:nth-child(4) svg{animation-delay:.9s}.rd-listing li:nth-child(5) svg{animation-delay:1.2s}.rd-listing li:nth-child(6) svg{animation-delay:1.5s}
+.rd-fix{transition:transform .25s ease,box-shadow .25s ease}.rd-fix:hover{transform:translateX(6px);box-shadow:0 12px 28px rgba(11,29,58,.12)}
+.rd-fix b svg{animation:rdPop 3s ease-in-out infinite}
+@keyframes rdTick{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes rdPop{0%,70%,100%{transform:scale(1)}80%{transform:scale(1.35)}}
+@media(max-width:980px){.rd-seo .rd-listing{position:relative;top:0}}
+@media(prefers-reduced-motion:reduce){.rd-sec>.rd-wrap>.rd-headcard,.pricing-section .rd-headcard,.rd-listing li,.rd-listing li svg,.rd-fix b svg,.rd-sec>.rd-wrap>.rd-headcard::after{animation:none!important;opacity:1}}
+.rd-sec,.rd-sec.rd-soft,.rd-sec.rd-dark{overflow:clip}
