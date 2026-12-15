@@ -35,7 +35,7 @@ export function SiteFooter({ contactHref = "/#contact", onLogin, showAdmin = fal
   return (
     <footer className="rd-foot"><div className="rd-wrap">
       <div className="rd-foot-main">
-        <div className="rd-foot-brand"><img src="/b3x-logo.png" alt="Biz3X" width="52" height="52" /><strong>SIMPLIFY. STRENGTHEN. SCALE.</strong><p>Your business operations and digital growth partner, working remotely with small businesses in the US and UK.</p></div>
+        <div className="rd-foot-brand"><span className="rd-logo-badge"><img src="/biz3x-logo-600.png" alt="Biz3X" width="138" height="48" /></span><strong>SIMPLIFY. STRENGTHEN. SCALE.</strong><p>Your business operations and digital growth partner, working remotely with small businesses in the US and UK.</p></div>
         <div className="rd-foot-links">
           <div><b>Explore</b><a href="/#services">Services</a><a href="/pricing">Pricing</a><a href="/#our-work">Our work</a><a href="/insights">Insights &amp; Blog</a><a href="/about/">About Biz3X</a><a href="/faqs">FAQs</a></div>
           <div><b>Get started</b><a href={contactHref}>Schedule a consultation</a><a href={contactHref}>Request a quote</a><a href="/get-started">Create account</a>{onLogin && <button type="button" onClick={onLogin}>Log in</button>}</div>

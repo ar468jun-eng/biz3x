@@ -153,3 +153,9 @@
 .rd-fan .rd-ray.rd-on{opacity:1}
 .rd-hubgo{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;margin-top:6px;background:#F5821F;color:#0B1D3A!important;font-weight:600;font-size:17px;text-decoration:none;padding:12px 20px;border-radius:12px}
 .rd-hubtx p{min-height:46px}
+
+/* new Biz3X wordmark on dark areas: shown on a white badge so the navy letters stay visible */
+.rd-logo-badge{display:inline-flex;align-self:flex-start;background:#fff;border-radius:14px;padding:10px 16px}
+.rd-logo-badge img{display:block;height:40px;width:auto}
+.rd-foot-brand .rd-logo-badge img{height:44px}
+.rd-foot-brand .rd-logo-badge{justify-self:start}

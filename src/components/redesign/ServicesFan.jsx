@@ -46,7 +46,7 @@ export default function ServicesFan() {
           <div className="rd-ring" />
           <div className="rd-hub" />
           <div className="rd-hubtx" aria-live="polite">
-            <img src="/b3x-logo.png" alt="" width="64" height="64" />
+            <span className="rd-logo-badge"><img src="/biz3x-logo-600.png" alt="Biz3X" width="115" height="40" /></span>
             {active < 0 ? (
               <>
                 <h3>One partner. Eight services.</h3>

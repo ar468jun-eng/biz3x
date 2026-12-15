@@ -121,7 +121,7 @@ function UnsubscribePage() {
     <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: "40px 20px", background: "radial-gradient(circle at 15% 10%, rgba(35,112,116,.22), transparent 34%), #071a25", color: "#f4f7f8", fontFamily: "inherit" }}>
       <section style={{ width: "100%", maxWidth: 540, padding: "clamp(28px, 6vw, 52px)", border: "1px solid rgba(255,255,255,.12)", borderRadius: 24, background: "rgba(12,35,47,.94)", boxShadow: "0 28px 90px rgba(0,0,0,.3)" }}>
         <a href="/" aria-label="Biz3X home" style={{ display: "inline-flex", alignItems: "center", gap: 9, color: "#fff", textDecoration: "none", fontWeight: 800, letterSpacing: ".02em", marginBottom: 38 }}>
-          <span style={{ display: "grid", placeItems: "center", width: 38, height: 38, borderRadius: 12, background: "linear-gradient(135deg,#38a6a0,#b5d5ce)", color: "#08232c", fontSize: 17 }}>B3X</span><span style={{ fontSize: 20 }}>Biz3X</span>
+          <span style={{ display: "inline-block", background: "#fff", borderRadius: 12, padding: "8px 14px" }}><img src="/biz3x-logo-600.png" alt="Biz3X" width="104" height="36" style={{ display: "block", height: 36, width: "auto" }} /></span>
         </a>
         <p style={{ color: "#8fd0c5", fontSize:14, fontWeight: 800, letterSpacing: ".18em", margin: "0 0 12px" }}>EMAIL PREFERENCES</p>
         <h1 style={{ fontSize: "clamp(32px,6vw,46px)", lineHeight: 1.08, letterSpacing: "-.04em", margin: "0 0 16px" }}>Unsubscribe from Biz3X emails</h1>

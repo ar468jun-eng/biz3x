@@ -134,7 +134,7 @@ export default function AuthModal({ mode = "login", recoveryAuthorized = false, 
     <div className="biz-auth-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && !busy && onClose()}>
       <section className="biz-auth-card" role="dialog" aria-modal="true" aria-labelledby="biz-auth-title">
         <button className="biz-auth-close" type="button" onClick={onClose} aria-label="Close" disabled={busy}>×</button>
-        <div className="biz-auth-brand">Biz<span>3X</span></div>
+        <div className="biz-auth-brand"><img src="/biz3x-logo-600.png" alt="Biz3X" width="104" height="36" style={{display:"block",height:36,width:"auto"}} /></div>
         <p className="biz-auth-kicker">YOUR BUSINESS. YOUR WORKSPACE.</p>
         <h2 id="biz-auth-title">{title}</h2>
         <p className="biz-auth-sub">{subtitle}</p>
