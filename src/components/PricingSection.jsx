@@ -109,14 +109,9 @@ const CheckList = ({ items, className = "" }) => (
 export default function PricingSection() {
   return (
     <section className="pricing-section" id="pricing" aria-labelledby="pricing-title">
-      <div className="section-wrap">
-        <div className="section-heading">
-          <div>
-            <div className="eyebrow"><span className="eyebrow-line" /> SERVICES &amp; PRICING</div>
-            <h2 id="pricing-title">Clear pricing.<br /><span>Practical support.</span></h2>
-          </div>
-          <p>Monthly support packages for small businesses, one-time website projects and optional add-ons. All prices are in US dollars.</p>
-        </div>
+      <div className="rd-wrap">
+        <h1 className="rd-rv pricing-title" id="pricing-title">Clear pricing. No surprises.</h1>
+        <p className="rd-lede rd-rv">Every package starts with a conversation about your business, so the work fits what you actually need. Monthly support packages, one-time website projects and optional add-ons. All prices are in US dollars.</p>
 
         {/* Monthly packages */}
         <div className="pricing-group-head">
@@ -131,7 +126,7 @@ export default function PricingSection() {
                 <p className="pricing-price"><strong>${pkg.price}</strong><span>/month</span></p>
                 <p className="pricing-summary">{pkg.summary}</p>
                 <CheckList items={pkg.features} />
-                <a className="button button-primary pricing-cta" href="#contact">Get started <ArrowRight size={16} /></a>
+                <a className="rd-btn pricing-cta" href="/#contact">Schedule a consultation <ArrowRight size={16} /></a>
               </article>
               <div className="pricing-addon-strip">
                 <Plus size={16} aria-hidden="true" />
@@ -207,7 +202,7 @@ export default function PricingSection() {
           <ul className="pricing-custom-grid">
             {additionalServices.map((s) => <li key={s}>{s}</li>)}
           </ul>
-          <a className="text-link" href="#contact">Contact us for a custom quote <ArrowRight size={16} /></a>
+          <a className="rd-ul rd-tealtx" href="/#contact">Contact us for a custom quote →</a>
         </div>
       </div>
     </section>

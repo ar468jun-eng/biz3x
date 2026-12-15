@@ -6,7 +6,9 @@ import ServiceDetail from "./components/ServiceDetail.jsx";
 import RestaurantOperations from "./components/RestaurantOperations.jsx";
 import LiquorStoreOperations from "./components/LiquorStoreOperations.jsx";
 import AboutBiz3X from "./components/AboutBiz3X.jsx";
-import PricingSection from "./components/PricingSection.jsx";
+import RedesignHome from "./components/redesign/RedesignHome.jsx";
+import PricingPage from "./components/redesign/PricingPage.jsx";
+import "./components/redesign/redesign.css";
 import FirstVisitPage from "./components/FirstVisitPage.jsx";
 import { InsightsHome, InsightsArticle, InsightsAdmin, LegalPage } from "./components/InsightsBlog.jsx";
 import { supabase } from "./lib/supabase";
@@ -650,19 +652,32 @@ function App() {
 
   if (window.location.pathname === "/unsubscribe" || window.location.pathname === "/unsubscribe/") return <UnsubscribePage />;
 
+  const contactForm = (<form className="contact-form" onSubmit={submitEnquiry} noValidate><div className="form-heading"><span>LET'S START A CONVERSATION</span><small>Tell us a little about your business.</small></div><label aria-hidden="true" style={{position:"absolute",left:"-10000px",width:1,height:1,overflow:"hidden"}}>Leave this field empty<input tabIndex={-1} autoComplete="off" name="website" value={form.website} onChange={update("website")} /></label><div className="form-row"><label>Your name<input required value={form.name} onChange={update("name")} placeholder="Name" /></label><label>Business name<input value={form.business} onChange={update("business")} placeholder="Business name" /></label></div><div className="form-row"><label>Email address<input required type="email" value={form.email} onChange={update("email")} placeholder="you@company.com" /></label></div><label className="contact-phone-field">Phone number <span className="required-indicator">Required</span><div className="phone-input-group"><CountrySearchSelect value={form.phoneCountryCode} onChange={code=>update("phoneCountryCode")({target:{value:code}})} label="Search country and calling code" placeholder="Search country or dial code…" /><input required type="tel" inputMode="numeric" autoComplete="tel-national" value={form.phone} onChange={update("phone")} placeholder="Phone number" /></div></label><label>What can we help with?<select value={form.service} onChange={update("service")}>
+<option value="Not sure yet">Not sure yet — help me choose</option>
+<optgroup label="Remote Business Support"><option>Invoice Processing & Accounts Administration</option><option>Bookkeeping & Reconciliation Support</option><option>Payroll Administration Support</option><option>Inventory & Product Management</option><option>Virtual Assistant & Back-Office Support</option><option>Customer Support & Helpdesk</option><option>Data Entry, Management & Reporting</option><option>Order Processing & Operations Support</option></optgroup>
+<optgroup label="Digital Solutions"><option>Website Design & Development</option><option>E-Commerce Website Development</option><option>Custom Software & Web Applications</option><option>Website Maintenance & Support</option><option>Workflow Automation & Integrations</option><option>Digital Marketing & SEO</option><option>Social Media Management</option><option>Google Ads Management</option><option>Meta Ads Management</option><option>Email Marketing & Automation</option><option>Restaurant Menu Design & Digital Menu Management</option></optgroup>
+<optgroup label="Platform & Marketplace Management"><option>Restaurant & Food Delivery Platform Management</option><option>DoorDash Management</option><option>Uber Eats Management</option><option>Grubhub Management</option><option>Online Marketplace Management</option><option>Amazon Seller Central Management</option><option>Walmart Marketplace Management</option><option>eBay Store Management</option><option>Shopify Store Management</option><option>WooCommerce Store Management</option><option>Grocery & On-Demand Platform Management</option><option>Reservations & Appointment Platform Management</option><option>Third-Party Delivery Menu & Listing Management</option></optgroup>
+<optgroup label="Custom Business Solutions"><option>Custom Service Request</option><option>Multiple Services / Combined Requirements</option><option>Other / Not Listed</option></optgroup>
+</select></label><label>Anything else we should know?<textarea rows="4" value={form.message} onChange={update("message")} placeholder="Tell us about your goals, challenges or project..." /></label><button className="button button-primary form-submit" type="submit" disabled={submitBusy}>{submitBusy ? "Sending…" : "Schedule my consultation"} <ArrowRight size={18}/></button>{submitError&&<p className="form-feedback form-feedback-error" role="alert">{submitError}</p>}{submitted&&<p className="form-feedback" role="status">Thank you. Your enquiry has been received by Biz3X. Our team will review it and get back to you.</p>}<small className="form-privacy">By submitting, you agree that Biz3X may use these details to respond to your enquiry.</small></form>);
+
   return (
-    <div className="site-shell">
-      <div className="announcement"><span className="announcement-dot" /> A smarter way to move your business forward <span className="announcement-arrow">↗</span></div>
-      <header className="header">
-        <a className="brand" href="#home" onClick={closeMenu} aria-label="Biz3X home">
-          <span className="brand-mark"><span>B</span><i>3</i><b>X</b></span>
-          <span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span>
-        </a>
-        <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X /> : <Menu />}</button>
-        <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          {[["Services", "/#services"], ["Our Work", "/#our-work"], ["Insights & Blog", "/insights"], ["Custom Packages", "/#custom-packages"], ["FAQs", "/faqs"], ["About", "/about/"], ["Contact", "/#contact"]].map(([label, href]) => <a key={label} href={href} onClick={closeMenu}>{label}</a>)}
-          <div className="nav-auth-actions"><button className="nav-cta nav-login" type="button" onClick={() => { closeMenu(); setAuthMode("login"); }}>Log in <ArrowUpRight size={16} /></button><a className="nav-cta nav-register" href="/get-started" onClick={closeMenu}>Create account <ArrowUpRight size={16} /></a></div><a className="nav-cta" href="#contact" onClick={closeMenu}>Let's talk <ArrowUpRight size={16} /></a>
-        </nav>
+    <div className="site-shell rd-shell">
+      <header className={menuOpen ? "rd-head rd-open" : "rd-head"}>
+        <div className="rd-wrap">
+          <a href="/" onClick={closeMenu} aria-label="Biz3X home"><img src="/b3x-logo.png" alt="Biz3X" width="48" height="48" /></a>
+          <div className="rd-right">
+            <nav className="rd-links" id="rd-links" aria-label="Main">
+              <a className="rd-ul" href="/#services" onClick={closeMenu}>Services</a>
+              <a className="rd-ul" href="/pricing" onClick={closeMenu} aria-current={currentPath === "/pricing" ? "page" : undefined}>Pricing</a>
+              <a className="rd-ul" href="/#how" onClick={closeMenu}>How we work</a>
+              <a className="rd-ul" href="/about/" onClick={closeMenu}>About</a>
+              <button className="rd-login rd-ul" type="button" onClick={() => { closeMenu(); setAuthMode("login"); }}>Log in</button>
+              <a className="rd-btn" href="/#contact" onClick={closeMenu}>Schedule a consultation</a>
+            </nav>
+            <a className="rd-btn rd-cta" href="/#contact" onClick={closeMenu}>Schedule a consultation</a>
+            <button className="rd-menu" type="button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="rd-links">{menuOpen ? <X size={18} /> : <Menu size={18} />}Menu</button>
+          </div>
+        </div>
       </header>
 
       {profileError && <div role="alert" style={{maxWidth:1000,margin:"12px auto",padding:"14px 18px",border:"1px solid #e7a5a5",borderRadius:12,color:"#8b1e1e",background:"#fff5f5"}}><strong>Sign-in could not be completed.</strong> {profileError} Please click Log in and try again.</div>}
@@ -683,146 +698,22 @@ function App() {
         ) : (
           <>
 
-        <section className="hero section-wrap" id="home">
-          <div className="hero-copy">
-            <div className="eyebrow"><span className="eyebrow-line" /> YOUR PARTNER IN PROGRESS</div>
-            <h1>Business Operations.<br /><span>Digital Solutions.</span><br />Growth.</h1>
-            <p className="hero-lede">Your Business Operations &amp; Digital Growth Partner. We understand the real work behind running a business—not just its digital presence. From time-consuming processes to customer-facing digital experiences, we provide practical support that helps reduce workload, ease day-to-day pressure and keep your business moving.</p>
-            <div className="hero-actions">
-              <a className="button button-primary" href="#contact">Book a Free Consultation <ArrowRight size={18} /></a>
-              <a className="text-link" href="#services">Explore what we do <ArrowUpRight size={17} /></a>
-            </div>
-            <div className="hero-proof"><div className="proof-avatars"><span>B</span><span>3</span><span>X</span></div><p><strong>One connected partner.</strong><br />More room to focus on growth.</p></div>
-          </div>
-          <div className="hero-visual" aria-label="Abstract digital business growth illustration">
-            <div className="visual-orbit orbit-one" /><div className="visual-orbit orbit-two" />
-            <div className="visual-glow" />
-            <div className="visual-card card-main">
-              <div className="visual-card-top"><span>YOUR BUSINESS, IN MOTION</span><span className="live-pill"><i /> LIVE</span></div>
-              <div className="visual-chart"><div className="chart-label">Growth is a process.</div><svg viewBox="0 0 440 190" role="img" aria-label="Rising growth line"><defs><linearGradient id="lineFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7c5cff" stopOpacity=".35"/><stop offset="1" stopColor="#7c5cff" stopOpacity="0"/></linearGradient></defs><path d="M8 160 C55 150 66 132 103 139 S160 119 190 126 S250 78 284 91 S335 51 370 57 S405 20 432 14 L432 190 L8 190Z" fill="url(#lineFill)"/><path d="M8 160 C55 150 66 132 103 139 S160 119 190 126 S250 78 284 91 S335 51 370 57 S405 20 432 14" fill="none" stroke="#9d8aff" strokeWidth="4" strokeLinecap="round"/><circle cx="432" cy="14" r="6" fill="#2dd4bf" stroke="#fff" strokeWidth="3"/></svg></div>
-              <div className="visual-metrics"><div><small>FOCUS</small><strong>Clear</strong><span>Priorities</span></div><div><small>SUPPORT</small><strong>Connected</strong><span>Solutions</span></div><div><small>GROWTH</small><strong>Forward</strong><span>Momentum</span></div></div>
-            </div>
-            <div className="floating-chip chip-top"><span className="chip-icon purple"><Zap size={17} /></span><span><b>Move with clarity</b><small>Less friction. More focus.</small></span></div>
-            <div className="floating-chip chip-bottom"><span className="chip-icon cyan"><Globe2 size={18} /></span><span><b>Built for anywhere</b><small>Support without borders</small></span></div>
-            <div className="visual-cross cross-a">✳</div><div className="visual-cross cross-b">✳</div>
-          </div>
-          <div className="hero-bottom-note"><span>01 / 04</span><span>BUSINESS SUPPORT <i /> DIGITAL SOLUTIONS <i /> SUSTAINABLE GROWTH</span><span>SCROLL TO EXPLORE ↓</span></div>
-        </section>
-
-        <section className="trust-strip"><div className="section-wrap trust-inner"><span>SIMPLIFY. STRENGTHEN. SCALE.</span><div><b>Business understanding</b><i /> <b>Practical support</b><i /> <b>Smarter processes</b><i /> <b>Shared growth</b></div></div></section>
-
-        <section className="section section-wrap" id="services">
-          <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> WHAT WE BRING TO THE TABLE</div><h2>Good businesses need<br /><span>good systems.</span></h2></div><p>We are more than a digital services provider. We take time to understand how your business works, where everyday tasks consume time and where dependable support or better processes can make work easier.</p></div>
-          <div className="service-category pillar-category">
-            <div className="category-heading"><span className="category-icon"><Layers /></span><div><small>01 / THE FOUNDATION</small><h3>Business &amp; Back-Office Support</h3></div><p>Stronger operations behind the scenes.<br />More time for what matters.</p></div>
-            <div className="service-grid pillar-grid-four">{services.filter((s) => ["01","02","03","04"].includes(s.number)).map((s) => <a className="service-card service-card-link" key={s.number} href={`/services/${s.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`} aria-label={`View ${s.title} service details`}><div className="service-card-top"><span>{s.number}</span><s.icon size={22} strokeWidth={1.6} /></div><h4>{s.title}</h4><p>{s.text}</p><span className="service-card-action">Explore this service <ArrowUpRight size={16} /></span></a>)}</div>
-          </div>
-          <div className="service-category pillar-category">
-            <div className="category-heading"><span className="category-icon cyan-icon"><Megaphone /></span><div><small>02 / REACH &amp; GROWTH</small><h3>Digital Marketing &amp; Growth</h3></div><p>Get discovered.<br />Build lasting connections.</p></div>
-            <div className="service-grid pillar-grid-one">{services.filter((s) => s.number === "06").map((s) => <a className="service-card service-card-link" key={s.number} href={`/services/${s.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`} aria-label={`View ${s.title} service details`}><div className="service-card-top"><span>{s.number}</span><s.icon size={22} strokeWidth={1.6} /></div><h4>{s.title}</h4><p>{s.text}</p><span className="service-card-action">Explore this service <ArrowUpRight size={16} /></span></a>)}</div>
-          </div>
-          <div className="service-category pillar-category">
-            <div className="category-heading"><span className="category-icon"><Code2 /></span><div><small>03 / BUILD &amp; INNOVATE</small><h3>Website &amp; Software Development</h3></div><p>Digital foundations<br />built around your business.</p></div>
-            <div className="service-grid pillar-grid-one">{services.filter((s) => s.number === "05").map((s) => <a className="service-card service-card-link" key={s.number} href={`/services/${s.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`} aria-label={`View ${s.title} service details`}><div className="service-card-top"><span>{s.number}</span><s.icon size={22} strokeWidth={1.6} /></div><h4>{s.title}</h4><p>{s.text}</p><span className="service-card-action">Explore this service <ArrowUpRight size={16} /></span></a>)}</div>
-          </div>
-          <div className="service-category pillar-category">
-            <div className="category-heading"><span className="category-icon cyan-icon"><ShoppingBag /></span><div><small>04 / SELL &amp; SERVE</small><h3>E-commerce &amp; Platform Management</h3></div><p>Connected storefronts.<br />Smoother online operations.</p></div>
-            <div className="service-grid pillar-grid-two">{services.filter((s) => ["07","08"].includes(s.number)).map((s) => <a className="service-card service-card-link" key={s.number} href={`/services/${s.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`} aria-label={`View ${s.title} service details`}><div className="service-card-top"><span>{s.number}</span><s.icon size={22} strokeWidth={1.6} /></div>{s.number === "08" && <div className="service-card-image service-card-image-art" role="img" aria-label="Connected online storefronts"><span>ONLINE</span><strong>Storefronts</strong><i>MARKETPLACES · ORDERS · CATALOGUES</i></div>}<h4>{s.title}</h4><p>{s.text}</p><span className="service-card-action">Explore this service <ArrowUpRight size={16} /></span></a>)}</div>
-          </div>
-          <p className="service-note">Our support is tailored to your goals, priorities and agreed scope. Accounting administration is limited to structured record entry and organization; it is not licensed public accounting, statutory auditing, legal advice or tax advisory work.</p>
-        </section>
-
-        <section className="portfolio-section section section-wrap" id="our-work">
-          <div className="section-heading">
-            <div><div className="eyebrow"><span className="eyebrow-line" /> SELECTED PROJECTS & CLIENT WORK</div><h2>Our work.<br /><span>Real businesses. Practical solutions.</span></h2></div>
-            <p>We bring operational support and digital expertise together to help businesses move forward. A selection of genuine projects and client support engagements.</p>
-          </div>
-          <div className="portfolio-grid">
-            <article className="portfolio-card">
-              <div className="portfolio-visual portfolio-visual-vasati" aria-label="Vasati Group project visual">
-                <span className="portfolio-visual-kicker">WEBSITE DEVELOPMENT</span><strong>Vasati Group</strong><span className="portfolio-visual-caption">Digital presence · Website operations</span>
-              </div>
-              <div className="portfolio-card-copy"><span className="portfolio-number">01 / WEBSITE DEVELOPMENT & OPERATIONS</span><h3>Vasati Group</h3><p>A business website developed and operated by Biz3X, helping present the organization through a clear and professional digital presence.</p><div className="portfolio-tags"><span>Website design</span><span>Development</span><span>Ongoing operations</span></div></div>
-            </article>
-            <article className="portfolio-card">
-              <div className="portfolio-visual portfolio-visual-wages" aria-label="Business & Wages digital product visual">
-                <span className="portfolio-visual-kicker">DIGITAL PRODUCT DESIGN</span><strong>Business<br />& Wages</strong><span className="portfolio-visual-caption">Product concept · Interface design</span>
-              </div>
-              <div className="portfolio-card-copy"><span className="portfolio-number">02 / DIGITAL PRODUCT DESIGN</span><h3>Business & Wages</h3><p>A digital product designed by Biz3X to support business and workforce management needs.</p><div className="portfolio-tags"><span>Product concept</span><span>Interface design</span></div></div>
-            </article>
-            <article className="portfolio-card">
-              <div className="portfolio-image-wrap portfolio-image-fallback" role="img" aria-label="Retail project in Knoxville, Tennessee"><span className="portfolio-image-label">KNOXVILLE, TENNESSEE, USA</span><strong>Wine &amp; Spirits</strong><small>RETAIL OPERATIONS · DIGITAL SUPPORT</small></div>
-              <div className="portfolio-card-copy"><span className="portfolio-number">03 / BACK-OFFICE & SOCIAL MEDIA MANAGEMENT</span><h3>Meg's Wine &amp; Spirits</h3><p>Biz3X provides remote back-office support and social media management for this retail business in Knoxville, Tennessee.</p><div className="portfolio-tags"><span>Back-office support</span><span>Social media management</span></div></div>
-            </article>
-          </div>
-          <p className="portfolio-note">Selected work shown with permission. Engagement descriptions are limited to the services actually provided.</p>
-        </section>
-
-        <section className="custom-packages-section" id="custom-packages">
-          <div className="section-wrap custom-packages-layout">
-            <div className="custom-packages-copy">
-              <div className="eyebrow light-eyebrow"><span className="eyebrow-line" /> A BETTER FIT FOR YOUR BUSINESS</div>
-              <h2>Every Business Is Different.<br /><span>So Is Our Approach.</span></h2>
-              <p>Biz3X offers fully customized service packages designed around your business goals, operational needs and budget. Whether you need support with one specific task, ongoing operational assistance, digital solutions, or a combination of services, we'll build an engagement that fits your requirements.</p>
-              <a className="button button-primary" href="#contact">Request a custom quote <ArrowRight size={18} /></a>
-            </div>
-            <div className="custom-packages-points">
-              <div><span>01</span><section><h3>Choose what you need</h3><p>Select one service, multiple services, or describe a custom requirement.</p></section></div>
-              <div><span>02</span><section><h3>Built around your business</h3><p>We tailor the scope, deliverables and level of support to your needs.</p></section></div>
-              <div><span>03</span><section><h3>Flexible engagement</h3><p>Project-based work, ongoing monthly assistance, or a custom arrangement.</p></section></div>
-              <div><span>04</span><section><h3>Transparent custom quotation</h3><p>Every proposal reflects the agreed workload, complexity, deliverables and duration.</p></section></div>
-            </div>
-          </div>
-          <div className="section-wrap custom-packages-footnote">No fixed packages. No one-size-fits-all solutions. Just business support designed around you.</div>
-        </section>
-
-        <PricingSection />
-
-
-        <section className="industries-section" id="industries"><div className="section-wrap"><div className="section-heading light-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> WHO WE HELP</div><h2>Built around the way<br /><span>your business works.</span></h2></div><p>Every industry has its own moving parts. We bring practical support that fits the day-to-day realities of your business.</p></div><div className="industry-grid">{industries.map(([name, desc], i) => <a href="#contact" className="industry-card" key={name}><span className="industry-index">0{i+1}</span><h3>{name}</h3><p>{desc}</p><span className="industry-link">Explore support <ArrowUpRight size={16} /></span></a>)}</div><p className="industry-disclaimer">Industry examples describe the types of operational support we offer. They do not imply regulatory licensing, government endorsement or legal compliance representation in regulated sectors.</p></div></section>
-
-        <section className="section section-wrap about-section" id="about">
-          <div className="about-story-visual">
-            <div className="about-photo-main" role="img" aria-label="Small business team collaborating around a table" />
-            <div className="about-photo-detail" role="img" aria-label="Creative workspace with planning materials" />
-            <div className="about-stamp"><span>3X</span><small>BUSINESS<br/>GROWTH.<br/>SIMPLIFIED.</small></div>
-            <div className="about-visual-caption"><span>01 / OUR APPROACH</span><b>Good work happens<br/>when the pieces connect.</b></div>
-            <div className="about-side-note">THOUGHTFUL SUPPORT · PRACTICAL DIGITAL</div>
-          </div>
-          <div className="about-copy">
-            <div className="eyebrow"><span className="eyebrow-line" /> A LITTLE ABOUT BIZ3X</div>
-            <h2>Big-picture thinking.<br/><span>Hands-on support.</span></h2>
-            <p className="about-lede">Sustainable growth is built through consistent work: reliable operations, thoughtful technology and customer experiences that keep getting better.</p>
-            <p>Biz3X brings remote business support and digital solutions together as one connected partner. We help businesses organize the work behind the scenes, strengthen the customer journey and build practical foundations for what comes next.</p>
-            <div className="about-belief"><span>OUR BELIEF</span><b>Make the complicated feel manageable—and make progress easier to sustain.</b></div>
-            <div className="values-list">
-              <div><ShieldCheck /><span><b>Reliable by design</b><small>Clear expectations, careful execution and follow-through.</small></span></div>
-              <div><Globe2 /><span><b>Open by nature</b><small>Honest communication and straightforward scope.</small></span></div>
-              <div><Layers /><span><b>Connected thinking</b><small>Business operations and digital work, moving together.</small></span></div>
-            </div>
-            <a className="text-link" href="#contact">Let's talk about your next step <ArrowUpRight size={17} /></a>
-          </div>
-        </section>
-
-        <section className="process-section"><div className="section-wrap"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> HOW WE WORK</div><h2>Simple steps.<br /><span>Meaningful progress.</span></h2></div><p>A clear, collaborative process keeps the work focused and makes it easier to see what comes next.</p></div><div className="process-grid">{process.map(([num,title,desc]) => <article className="process-card" key={num}><span>{num}</span><div className="process-line" /><h3>{title}</h3><p>{desc}</p></article>)}</div></div></section>
-
-        
-
-        <section className="client-journey-section"><div className="section-wrap"><div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> A CLEAR WAY TO GET STARTED</div><h2>From first conversation<br/><span>to work underway.</span></h2></div><p>No confusing checkout or off-the-shelf package. We agree the scope and price with you before you make a commitment.</p></div><div className="client-journey-grid"><article><span>01</span><h3>Tell us what you need</h3><p>Choose a service or combine several. Share your goals, workload and preferred timeline.</p></article><article><span>02</span><h3>Review your proposal</h3><p>We assess the request and send a tailored proposal with deliverables, pricing and terms.</p></article><article><span>03</span><h3>Approve and pay securely</h3><p>Once you approve, Biz3X issues your invoice and a custom payment link. Payment is verified before onboarding.</p></article><article><span>04</span><h3>Onboarding and delivery</h3><p>We confirm access, responsibilities and the start plan, then deliver against the agreed scope.</p></article></div><p className="client-journey-note">For ongoing monthly services, we recommend an initial six-month engagement to support consistent delivery, optimisation and measurable progress. Your exact service duration and terms will be confirmed in the proposal and agreement. Project-based work follows its agreed terms.</p><a className="text-link" href="#contact">Discuss your requirements <ArrowUpRight size={17}/></a></div></section><section className="insights-banner"><div className="section-wrap insights-inner"><div><div className="eyebrow"><span className="eyebrow-line" /> THE BIZ3X JOURNAL</div><h2>Fresh thinking for<br /><span>your next big step.</span></h2><p>Practical articles on business operations, digital marketing, website technology, e-commerce and restaurant platform management.</p><a className="button button-primary" href="/insights">Explore Insights &amp; Blog <ArrowRight size={17}/></a></div><div className="insights-placeholder"><div className="insights-orb"><BookOpen size={32}/></div><span>INSIGHTS &amp; RESOURCES</span><small>Useful ideas. Clear next steps.</small><a href="/insights">Read the latest articles <ArrowUpRight size={15}/></a></div></div></section>
-
-        <section className="contact-section" id="contact"><div className="section-wrap contact-layout"><div className="contact-copy"><div className="eyebrow"><span className="eyebrow-line" /> YOUR NEXT STEP STARTS HERE</div><h2>Ready to grow<br /><span>your business?</span></h2><p>Tell us what takes up your time or makes daily work harder. We’ll listen, understand your business and explore practical ways Biz3X can support your operations and digital growth.</p><div className="contact-points"><div><Mail/><span><b>Tell us what you need</b><small>Share a little about your goals and priorities.</small></span></div><div><CalendarDays/><span><b>Let's find a way forward</b><small>We'll review your enquiry and discuss the next step.</small></span></div><div><MessageCircle/><span><b>A real conversation</b><small>Clear communication, from the first hello.</small></span></div></div><p className="contact-direct"><Mail size={16}/><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a><span>Website available 24/7 · Remote worldwide</span></p></div><form className="contact-form" onSubmit={submitEnquiry} noValidate><div className="form-heading"><span>LET'S START A CONVERSATION</span><small>Tell us a little about your business.</small></div><label aria-hidden="true" style={{position:"absolute",left:"-10000px",width:1,height:1,overflow:"hidden"}}>Leave this field empty<input tabIndex={-1} autoComplete="off" name="website" value={form.website} onChange={update("website")} /></label><div className="form-row"><label>Your name<input required value={form.name} onChange={update("name")} placeholder="Name" /></label><label>Business name<input value={form.business} onChange={update("business")} placeholder="Business name" /></label></div><div className="form-row"><label>Email address<input required type="email" value={form.email} onChange={update("email")} placeholder="you@company.com" /></label></div><label className="contact-phone-field">Phone number <span className="required-indicator">Required</span><div className="phone-input-group"><CountrySearchSelect value={form.phoneCountryCode} onChange={code=>update("phoneCountryCode")({target:{value:code}})} label="Search country and calling code" placeholder="Search country or dial code…" /><input required type="tel" inputMode="numeric" autoComplete="tel-national" value={form.phone} onChange={update("phone")} placeholder="Phone number" /></div></label><label>What can we help with?<select value={form.service} onChange={update("service")}>
-<option value="Not sure yet">Not sure yet — help me choose</option>
-<optgroup label="Remote Business Support"><option>Invoice Processing & Accounts Administration</option><option>Bookkeeping & Reconciliation Support</option><option>Payroll Administration Support</option><option>Inventory & Product Management</option><option>Virtual Assistant & Back-Office Support</option><option>Customer Support & Helpdesk</option><option>Data Entry, Management & Reporting</option><option>Order Processing & Operations Support</option></optgroup>
-<optgroup label="Digital Solutions"><option>Website Design & Development</option><option>E-Commerce Website Development</option><option>Custom Software & Web Applications</option><option>Website Maintenance & Support</option><option>Workflow Automation & Integrations</option><option>Digital Marketing & SEO</option><option>Social Media Management</option><option>Google Ads Management</option><option>Meta Ads Management</option><option>Email Marketing & Automation</option><option>Restaurant Menu Design & Digital Menu Management</option></optgroup>
-<optgroup label="Platform & Marketplace Management"><option>Restaurant & Food Delivery Platform Management</option><option>DoorDash Management</option><option>Uber Eats Management</option><option>Grubhub Management</option><option>Online Marketplace Management</option><option>Amazon Seller Central Management</option><option>Walmart Marketplace Management</option><option>eBay Store Management</option><option>Shopify Store Management</option><option>WooCommerce Store Management</option><option>Grocery & On-Demand Platform Management</option><option>Reservations & Appointment Platform Management</option><option>Third-Party Delivery Menu & Listing Management</option></optgroup>
-<optgroup label="Custom Business Solutions"><option>Custom Service Request</option><option>Multiple Services / Combined Requirements</option><option>Other / Not Listed</option></optgroup>
-</select></label><label>Anything else we should know?<textarea rows="4" value={form.message} onChange={update("message")} placeholder="Tell us about your goals, challenges or project..." /></label><button className="button button-primary form-submit" type="submit" disabled={submitBusy}>{submitBusy ? "Sending enquiry…" : "Send enquiry"} <ArrowRight size={18}/></button>{submitError&&<p className="form-feedback form-feedback-error" role="alert">{submitError}</p>}{submitted&&<p className="form-feedback" role="status">Thank you. Your enquiry has been received by Biz3X. Our team will review it and get back to you.</p>}<small className="form-privacy">By submitting, you agree that Biz3X may use these details to respond to your enquiry.</small></form></div></section>
-      
+        {currentPath === "/pricing" ? <PricingPage /> : <RedesignHome contactForm={contactForm} />}
           </>
         )}
       </main>
 
-      <footer className="footer"><div className="section-wrap"><div className="footer-main"><div className="footer-brand"><a className="brand" href="#home"><span className="brand-mark"><span>B</span><i>3</i><b>X</b></span><span className="brand-copy"><strong>Biz3X</strong><small>BUSINESS GROWTH. SIMPLIFIED.</small></span></a><p>Business operations and digital solutions for businesses ready to work smarter and grow with confidence.</p></div><div className="footer-links"><div><b>Explore</b><a href="#services">Services</a><a href="#our-work">Our Work</a><a href="#custom-packages">Custom packages</a><a href="/insights">Insights &amp; Blog</a><a href="/about/">About Biz3X</a><a href="/faqs">FAQs</a></div><div><b>Get started</b><a href="#contact">Contact us</a><a href="#contact">Request a quote</a><a href="#contact">Book a consultation</a></div><div><b>Information</b><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="/unsubscribe">Unsubscribe</a>{(profile?.role === "owner" || profile?.role === "admin") && <a href="/insights/manage">Manage Insights</a>}<button className="footer-auth-link" type="button" onClick={() => setAuthMode("login")}>Log in <ArrowUpRight size={14} /></button></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Website available 24/7 · Remote worldwide <i>✳</i></span><a href="#home">Back to top ↑</a></div></div></footer>
+      <footer className="rd-foot"><div className="rd-wrap">
+        <div className="rd-foot-main">
+          <div className="rd-foot-brand"><img src="/b3x-logo.png" alt="Biz3X" width="52" height="52" /><strong>SIMPLIFY. STRENGTHEN. SCALE.</strong><p>Your business operations and digital growth partner, working remotely with small businesses in the US and UK.</p></div>
+          <div className="rd-foot-links">
+            <div><b>Explore</b><a href="/#services">Services</a><a href="/pricing">Pricing</a><a href="/#our-work">Our work</a><a href="/insights">Insights &amp; Blog</a><a href="/about/">About Biz3X</a><a href="/faqs">FAQs</a></div>
+            <div><b>Get started</b><a href="/#contact">Schedule a consultation</a><a href="/#contact">Request a quote</a><a href="/get-started">Create account</a><button type="button" onClick={() => setAuthMode("login")}>Log in</button></div>
+            <div><b>Information</b><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="/unsubscribe">Unsubscribe</a>{(profile?.role === "owner" || profile?.role === "admin") && <a href="/insights/manage">Manage Insights</a>}</div>
+          </div>
+        </div>
+        <div className="rd-foot-bottom"><span>© {new Date().getFullYear()} Biz3X. All rights reserved.</span><span>Accounting administration is limited to structured record entry and organisation. It is not licensed accounting, auditing, legal or tax advice.</span></div>
+      </div></footer>
       {authMode && <AuthModal mode={authMode} recoveryAuthorized={recoveryAuthorized} onClose={() => setAuthMode(null)} />}
     </div>
   );
