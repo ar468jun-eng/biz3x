@@ -188,3 +188,22 @@ test("Email Centre previews the exact HTML and subject from immutable database v
   assert.match(ui, /html: v\.html_content/);
   assert.match(ui, /v\.id/);
 });
+
+test("shared Biz3X email footer is applied to every non-locked template with all seven social icons", async () => {
+  const { readFile, stat } = await import("node:fs/promises");
+  const { FOOTER_NOTES, renderFooter } = await import("../scripts/apply-email-footer.mjs");
+  const partial = await readFile(new URL("../email-templates/partials/biz3x-footer.html", import.meta.url), "utf8");
+  const icons = { facebook: "https://www.facebook.com/biz3xofficial/", linkedin: "https://www.linkedin.com/company/biz3x/", youtube: "https://www.youtube.com/@biz3xOfficial", instagram: "https://www.instagram.com/biz3xofficial/", github: "https://github.com/ar468jun-eng/biz3x", email: "mailto:biz3xofficial@gmail.com", x: "https://x.com/biz3xofficial" };
+  for (const [name, href] of Object.entries(icons)) {
+    assert.ok(partial.includes(`href="${href}"`), `${name} link`);
+    assert.ok(partial.includes(`src="https://biz3x.pages.dev/email/icons/${name}.png" width="32" height="32"`), `${name} image`);
+    assert.ok((await stat(new URL(`../public/email/icons/${name}.png`, import.meta.url))).size > 0);
+  }
+  assert.match(partial, /Block 9, Meerpet, Hyderabad, India 500097/);
+  for (const [file, note] of Object.entries(FOOTER_NOTES)) {
+    const html = await readFile(new URL(`../email-templates/${file}`, import.meta.url), "utf8");
+    assert.ok(html.includes(await renderFooter(note)), `${file} footer is in sync with the partial`);
+  }
+  const unsub = await readFile(new URL("../email-templates/marketing-newsletter.html", import.meta.url), "utf8");
+  assert.match(unsub, /href="\{\{unsubscribe_url\}\}"/);
+});
