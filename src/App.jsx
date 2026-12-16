@@ -11,6 +11,7 @@ import WebDevelopmentPage from "./components/redesign/WebDevelopmentPage.jsx";
 import IndustryPage, { industryPages } from "./components/redesign/IndustryPage.jsx";
 import AiVisibilityPage, { AI_SNAPSHOT_SERVICE } from "./components/redesign/AiVisibilityPage.jsx";
 import BrandLoader from "./components/BrandLoader.jsx";
+import MegsCaseStudy from "./components/redesign/MegsCaseStudy.jsx";
 import RedesignHome from "./components/redesign/RedesignHome.jsx";
 import PricingPage from "./components/redesign/PricingPage.jsx";
 import ConsultationSection from "./components/redesign/ConsultationSection.jsx";
@@ -691,6 +692,7 @@ function App() {
   if (currentPath === "/insights") return page(<InsightsHome contactForm={contactForm} />);
   if (currentPath.startsWith("/insights/")) return page(<InsightsArticle slug={decodeURIComponent(currentPath.slice("/insights/".length))} contactForm={contactForm} />);
 
+  if (currentPath === "/case-studies/megs-wine-and-spirits") return page(<MegsCaseStudy />);
   if (onAiVisibilityPage) return page(<AiVisibilityPage contactForm={contactForm} onUseResults={(text) => setForm((old) => ({ ...old, message: text }))} />);
 
   if (activeService) {

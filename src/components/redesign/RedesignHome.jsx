@@ -66,7 +66,7 @@ const doCards = [
 ];
 
 const work = [
-  ["Knoxville, Tennessee", "Meg's Wine & Spirits", "Remote back-office support and social media management for a retail store."],
+  ["Knoxville, Tennessee", "Meg's Wine & Spirits", "Social media, back-office support, invoice processing and Google Ads for a wine and spirits store. About 6 hours a week saved for the owner.", "/case-studies/megs-wine-and-spirits"],
   ["Website development", "Vasati Group", "A business website designed, built and run by Biz3X."],
   ["Product design", "Business & Wages", "A digital product for business and workforce management."],
 ];
@@ -230,7 +230,7 @@ export default function RedesignHome({ contactForm }) {
         <div className="rd-wrap">
           <div className="rd-headcard rd-rv"><h2>Real businesses. Practical help.</h2></div>
           <div className="rd-works">
-            {work.map(([tag, name, text]) => <div className="rd-wk rd-rv rd-lift" key={name}><small>{tag}</small><h3>{name}</h3><p>{text}</p></div>)}
+            {work.map(([tag, name, text, href]) => <div className="rd-wk rd-rv rd-lift" key={name}><small>{tag}</small><h3>{name}</h3><p>{text}</p>{href && <a className="rd-ul rd-tealtx" href={href}>Read the case study →</a>}</div>)}
           </div>
         </div>
       </section>
