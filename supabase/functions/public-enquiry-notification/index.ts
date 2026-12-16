@@ -4,6 +4,7 @@ import nodemailer from "npm:nodemailer@6.10.1";
 
 const allowedOrigins = new Set([
   "https://biz3x.pages.dev",
+  "https://ai-visibility.biz3x.pages.dev",
   "http://localhost:5173",
 ]);
 const corsHeaders = (origin: string) => ({
@@ -94,6 +95,30 @@ Deno.serve(async (req: Request) => {
     const customerText = "Hello " + clean(enquiry.contact_name, 120) + ",\n\nThank you for contacting Biz3X. We have received your enquiry and our team will review your requirements and get back to you.\n\nBiz3X\nbiz3xofficial@gmail.com\nhttps://biz3x.pages.dev/";
     const customerHtml = "<p>Hello " + escapeHtml(clean(enquiry.contact_name, 120)) + ",</p><p>Thank you for contacting Biz3X. We have received your enquiry and our team will review your requirements and get back to you.</p><p><strong>Biz3X</strong><br><a href='mailto:biz3xofficial@gmail.com'>biz3xofficial@gmail.com</a><br><a href='https://biz3x.pages.dev/'>biz3x.pages.dev</a></p>";
 
+    // AI visibility self-check leads: the customer gets their score and fixes by email.
+    const SELF_CHECK = "AI Visibility Self-Check";
+    const isSelfCheck = Array.isArray(enquiry.interested_services) && enquiry.interested_services.includes(SELF_CHECK);
+    let customerSubject = "We received your enquiry — Biz3X";
+    let adminSubject = "New Biz3X website enquiry — " + clean(enquiry.contact_name, 100);
+    let customerBodyText = customerText;
+    let customerBodyHtml = customerHtml;
+    if (isSelfCheck) {
+      const results = clean(enquiry.message, 4000);
+      const name = clean(enquiry.contact_name, 120);
+      customerSubject = "Your AI visibility self-check results — Biz3X";
+      adminSubject = "New AI self-check lead — " + clean(enquiry.contact_name, 100);
+      customerBodyText = "Hello " + name + ",\n\nThank you for taking the Biz3X AI visibility self-check. Here are your results:\n\n" + results +
+        "\n\nThis self-check scores the foundations AI assistants rely on, based on your answers. It does not measure what any AI assistant says about you.\n\n" +
+        "Want to see what ChatGPT, Gemini and Google's AI actually say about your business? Reply to this email for a free AI visibility snapshot, or book a 30-minute call: https://cal.com/biz3xofficial/30min\n\nBiz3X\nbiz3xofficial@gmail.com\nhttps://biz3x.pages.dev/services/ai-visibility-geo";
+      customerBodyHtml = "<div style='font-family:Arial,sans-serif;color:#0B1D3A;line-height:1.55;max-width:600px'>" +
+        "<p>Hello " + escapeHtml(name) + ",</p><p>Thank you for taking the Biz3X AI visibility self-check. Here are your results:</p>" +
+        "<div style='background:#F5F7FA;border:1px solid #E2E8F0;border-radius:10px;padding:16px 18px;white-space:pre-line'>" + escapeHtml(results) + "</div>" +
+        "<p style='font-size:13px;color:#475569'>This self-check scores the foundations AI assistants rely on, based on your answers. It does not measure what any AI assistant says about you.</p>" +
+        "<p><strong>Want to see what ChatGPT, Gemini and Google's AI actually say about your business?</strong> Reply to this email for a free AI visibility snapshot, or " +
+        "<a href='https://cal.com/biz3xofficial/30min'>book a 30-minute call</a>.</p>" +
+        "<p><strong>Biz3X</strong><br><a href='mailto:biz3xofficial@gmail.com'>biz3xofficial@gmail.com</a><br><a href='https://biz3x.pages.dev/services/ai-visibility-geo'>biz3x.pages.dev</a></p></div>";
+    }
+
     const transporter = nodemailer.createTransport({
       host: settings.smtp_host,
       port: Number(settings.smtp_port),
@@ -143,8 +168,8 @@ Deno.serve(async (req: Request) => {
     };
 
     const [adminResult, customerResult] = await Promise.all([
-      sendLogged("biz3xofficial@gmail.com", "New Biz3X website enquiry — " + clean(enquiry.contact_name, 100), adminText, adminHtml, "public_enquiry_admin"),
-      sendLogged(enquiry.email, "We received your enquiry — Biz3X", customerText, customerHtml, "public_enquiry_confirmation"),
+      sendLogged("biz3xofficial@gmail.com", adminSubject, adminText, adminHtml, "public_enquiry_admin"),
+      sendLogged(enquiry.email, customerSubject, customerBodyText, customerBodyHtml, "public_enquiry_confirmation"),
     ]);
     try { transporter.close(); } catch { /* already closed */ }
     return json({ ok: adminResult.sent, admin_notified: adminResult.sent, customer_acknowledged: customerResult.sent }, adminResult.sent ? 200 : 502, origin);

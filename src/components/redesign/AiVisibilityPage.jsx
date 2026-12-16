@@ -108,9 +108,9 @@ export default function AiVisibilityPage({ contactForm, onUseResults }) {
         <div className="rd-wrap">
           <div className="rd-headcard rd-rv">
             <h2>Free AI visibility self-check</h2>
-            <p className="rd-lede">Answer eight quick questions (about 2 minutes) about the information AI assistants rely on. You'll get a score and the three fixes to start with.</p>
+            <p className="rd-lede">Answer eight quick questions (about 2 minutes) about the information AI assistants rely on. Enter your email and we'll send your score and the three fixes to start with.</p>
           </div>
-          <AiSelfCheck onUseResults={onUseResults} />
+          <AiSelfCheck />
         </div>
       </section>
 
