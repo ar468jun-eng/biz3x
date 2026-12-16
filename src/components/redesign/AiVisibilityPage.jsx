@@ -3,6 +3,8 @@ import { ArrowRight, BadgeCheck, Check, ClipboardList, Globe, ListChecks, MapPin
 import ConsultationSection from "./ConsultationSection.jsx";
 import useReveal from "./useReveal.js";
 import { aiVisibilityPrices } from "../PricingSection.jsx";
+import AiSelfCheck from "./AiSelfCheck.jsx";
+import { serviceTimelines } from "../ServiceDetail.jsx";
 
 // Service 09: AI Visibility & GEO, at /services/ai-visibility-geo (approved mockup design, Dec 2026).
 // Snapshot requests use the existing public enquiry form (public.enquiries + public-enquiry-notification),
@@ -55,7 +57,7 @@ const sample = [
   ["Google AI Mode", "Mentioned, wrong hours", false],
 ];
 
-export default function AiVisibilityPage({ contactForm }) {
+export default function AiVisibilityPage({ contactForm, onUseResults }) {
   useReveal();
   return (
     <div className="rd">
@@ -102,7 +104,17 @@ export default function AiVisibilityPage({ contactForm }) {
         </div>
       </section>
 
-      <section className="rd-sec rd-soft" id="what-the-audit-covers">
+      <section className="rd-sec rd-soft" id="self-check">
+        <div className="rd-wrap">
+          <div className="rd-headcard rd-rv">
+            <h2>Free AI visibility self-check</h2>
+            <p className="rd-lede">Answer eight quick questions (about 2 minutes) about the information AI assistants rely on. You'll get a score and the three fixes to start with.</p>
+          </div>
+          <AiSelfCheck onUseResults={onUseResults} />
+        </div>
+      </section>
+
+      <section className="rd-sec" id="what-the-audit-covers">
         <div className="rd-wrap">
           <div className="rd-headcard rd-rv">
             <h2>What the AI Visibility Audit covers</h2>
@@ -144,6 +156,7 @@ export default function AiVisibilityPage({ contactForm }) {
           <div className="rd-pricelist" style={{ marginTop: 32 }}>
             {aiVisibilityPrices.map(([label, price, unit]) => <div className="rd-priceitem rd-rv" key={label}><span>{label}</span><b>{price}{unit && <small> {unit}</small>}</b></div>)}
           </div>
+          <div className="service-timeline rd-rv" style={{ maxWidth: 640 }}><h4>Typical timeline</h4><dl>{serviceTimelines["09"].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl><p>Estimates only. Your proposal confirms the dates.</p></div>
           <p className="rd-fine rd-rv">Essential and Growth monthly packages include a lighter AI visibility check. Paid tools or platform fees, if any are needed, are agreed in advance.</p>
         </div>
       </section>

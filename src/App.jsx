@@ -691,7 +691,7 @@ function App() {
   if (currentPath === "/insights") return page(<InsightsHome contactForm={contactForm} />);
   if (currentPath.startsWith("/insights/")) return page(<InsightsArticle slug={decodeURIComponent(currentPath.slice("/insights/".length))} contactForm={contactForm} />);
 
-  if (onAiVisibilityPage) return page(<AiVisibilityPage contactForm={contactForm} />);
+  if (onAiVisibilityPage) return page(<AiVisibilityPage contactForm={contactForm} onUseResults={(text) => setForm((old) => ({ ...old, message: text }))} />);
 
   if (activeService) {
     return page(<ServiceDetail service={activeService} services={services} onSelectService={navigateToService} onBack={returnToServices} form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />, "#service-request");

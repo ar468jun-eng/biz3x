@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, CalendarDays, ClipboardList, Mail, MessageCircle, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, CalendarDays, ClipboardList, Mail, MessageCircle, ShieldCheck , CalendarClock } from "lucide-react";
 import CountrySearchSelect from "./CountrySearchSelect.jsx";
 import { aiVisibilityPrices } from "./PricingSection.jsx";
 
@@ -177,6 +177,19 @@ const serviceSeo = {
   }
 };
 
+// Typical timelines shown on each service page. Estimates only; the proposal confirms dates.
+export const serviceTimelines = {
+  "01": [["Setup", "about 1 week (access, formats, first batch)"], ["Then", "ongoing, to an agreed weekly or monthly schedule"]],
+  "02": [["Setup", "1–2 weeks to organise product and stock data"], ["Then", "ongoing updates as products and prices change"]],
+  "03": [["Start", "within about 1 week of agreeing tasks and access"], ["Then", "ongoing, during agreed hours"]],
+  "04": [["First report", "1–2 weeks after we receive your data"], ["Then", "weekly or monthly reporting, as agreed"]],
+  "05": [["One-page website", "about 1–2 weeks"], ["Multi-page website", "about 3–4 weeks"], ["Online store or web app", "about 4–8 weeks, depending on scope"]],
+  "06": [["Setup", "1–2 weeks (profiles, listings, content plan)"], ["Then", "ongoing monthly work and reporting"]],
+  "07": [["Setup", "about 1 week"], ["Then", "ongoing order and support handling"]],
+  "08": [["Setup", "1–2 weeks to align listings across platforms"], ["Then", "ongoing updates as menus, products and hours change"]],
+  "09": [["Free snapshot", "about 2 business days"], ["AI Visibility Audit", "about 5–7 business days"], ["GEO fixes", "about 2–4 weeks"], ["Monitoring", "a monthly re-check"]],
+};
+
 const caseStudies = {
   restaurant: {
     category: "Restaurants & hospitality",
@@ -344,7 +357,7 @@ export default function ServiceDetail({ service, services = [], onSelectService,
 
         <section className="service-detail-content section-wrap">
           <article className="service-detail-overview"><div className="eyebrow"><span className="eyebrow-line"/> PRACTICAL BUSINESS SUPPORT</div><h2>We understand the work behind your business.<br/><span>Support built around your workflow.</span></h2><p>{detail.overview} We take time to understand the real-life process this service supports, so the work is shaped around your business rather than delivered as a disconnected task.</p><div className="service-fit"><b>Who this is for</b><p>{detail.fit}</p></div></article>
-          <article className="service-deliverables"><div className="eyebrow"><span className="eyebrow-line"/> TYPICAL SCOPE</div><h3>What we can take care of</h3><ul>{detail.deliverables.map(item => <li key={item}><CheckCircle2 size={17}/>{item}</li>)}</ul><div className="service-boundary"><ShieldCheck size={18}/><p>{detail.boundary}</p></div></article>
+          <article className="service-deliverables"><div className="eyebrow"><span className="eyebrow-line"/> TYPICAL SCOPE</div><h3>What we can take care of</h3><ul>{detail.deliverables.map(item => <li key={item}><CheckCircle2 size={17}/>{item}</li>)}</ul>{serviceTimelines[service.number] && <div className="service-timeline"><h4><CalendarClock size={17}/> Typical timeline</h4><dl>{serviceTimelines[service.number].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl><p>Estimates only. Your proposal confirms the dates.</p></div>}<div className="service-boundary"><ShieldCheck size={18}/><p>{detail.boundary}</p></div></article>
         </section>
 
         {service.number === "06" && <section className="section-wrap ai-visibility-panel" aria-labelledby="ai-visibility-heading">
