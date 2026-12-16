@@ -119,7 +119,7 @@ export default function ServiceCycleCenter({user,profile,isStaff=false}){
    <label className="biz-field">Agreement title<input value={form.title} onChange={e=>setForm(v=>({...v,title:e.target.value}))}/></label>
    <label className="biz-field">Monthly amount<input type="number" min="0.01" step="0.01" value={form.monthly_amount} onChange={e=>setForm(v=>({...v,monthly_amount:e.target.value}))}/></label>
    <label className="biz-field">Currency<select value={form.currency} onChange={e=>setForm(v=>({...v,currency:e.target.value}))}><option>USD</option><option>GBP</option><option>INR</option></select></label>
-   <label className="biz-field">Agreement duration<select value={form.duration_months} onChange={e=>setForm(v=>({...v,duration_months:e.target.value}))}><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option></select></label>
+   <label className="biz-field">Agreement duration<select value={form.duration_months} onChange={e=>setForm(v=>({...v,duration_months:e.target.value}))}><option value="6">6 months</option><option value="12">12 months</option></select></label>
    <label className="biz-field wide">Scope of work<textarea value={form.scope_of_work} onChange={e=>setForm(v=>({...v,scope_of_work:e.target.value}))}/></label>
    <label className="biz-field wide">Payment instructions<textarea value={form.payment_instructions} onChange={e=>setForm(v=>({...v,payment_instructions:e.target.value}))}/></label>
    <label className="biz-field wide">Payment URL<input value={form.payment_url} onChange={e=>setForm(v=>({...v,payment_url:e.target.value}))}/></label>
