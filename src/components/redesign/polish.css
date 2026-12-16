@@ -334,3 +334,16 @@ iframe[title*="chat widget" i]{pointer-events:auto}
 /* One consistent landing spot for section links: just below the sticky header (App.jsx uses the same offset for deep links). */
 html:root{scroll-padding-top:81px}
 body section[id]{scroll-margin-top:0}
+
+/* Homepage strip as a full-width scrolling banner (left to right). Two identical sets, track moves by half its width for a seamless loop. */
+.rd-strip.rd-marquee{overflow:hidden;padding-left:0;padding-right:0}
+.rd-marquee-track{display:flex;width:max-content;padding:22px 0;animation:rdMarquee 38s linear infinite}
+.rd-strip.rd-marquee{position:relative}.rd-strip.rd-marquee::before,.rd-strip.rd-marquee::after{content:"";position:absolute;top:0;bottom:0;width:64px;z-index:1;pointer-events:none}.rd-strip.rd-marquee::before{left:0;background:linear-gradient(90deg,#132A4F,rgba(19,42,79,0))}.rd-strip.rd-marquee::after{right:0;background:linear-gradient(270deg,#132A4F,rgba(19,42,79,0))}
+.rd-marquee:hover .rd-marquee-track{animation-play-state:paused}
+.rd-marquee-set{display:flex;align-items:center;flex:none}
+.rd-marquee-set span{display:inline-flex;align-items:center;white-space:nowrap;padding:0 22px;font-size:17px;color:rgba(255,255,255,.82)}
+.rd-marquee-set span::after{content:"";width:7px;height:7px;border-radius:50%;background:#F5821F;margin-left:44px;transform:translateX(22px)}
+.rd-marquee-set .rd-marquee-lead{color:#fff;font-weight:700}
+@keyframes rdMarquee{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@media(max-width:640px){.rd-marquee-set span{font-size:15px;padding:0 16px}.rd-marquee-track{animation-duration:30s}}
+@media(prefers-reduced-motion:reduce){.rd-marquee-track{animation:none!important;transform:none!important;width:100%;padding:16px 0}.rd-marquee-set+.rd-marquee-set{display:none}.rd-marquee-set{flex:1 1 auto;flex-wrap:wrap;justify-content:center;row-gap:8px}.rd-marquee-set span:nth-child(n+7){display:none}.rd-marquee-set span::after{display:none}.rd-marquee-set{column-gap:4px}.rd-strip.rd-marquee::before,.rd-strip.rd-marquee::after{display:none}}

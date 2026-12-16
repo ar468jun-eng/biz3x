@@ -71,6 +71,9 @@ const work = [
   ["Product design", "Business & Wages", "A digital product for business and workforce management."],
 ];
 
+// Scrolling banner under the hero (moves left to right; static for reduced motion).
+const stripItems = ["Remote support for small businesses, worldwide", "Websites", "Marketing", "Online stores", "Back office", "AI visibility"];
+
 const values = [
   ["Reliable by design", "Clear scope and prices agreed before any work starts."],
   ["Open by nature", "Honest updates, and we tell you when something isn't a fit."],
@@ -123,7 +126,16 @@ export default function RedesignHome({ contactForm }) {
           </div>
         </div>
       </section>
-      <div className="rd-strip"><div className="rd-wrap"><span>Remote support for small businesses, worldwide</span><span>Websites</span><span>Marketing</span><span>Online stores</span><span>Back office</span></div></div>
+      <div className="rd-strip rd-marquee" aria-label="Remote support for small businesses, worldwide: websites, marketing, online stores, back office, AI visibility">
+        <div className="rd-marquee-track" aria-hidden="true">
+          {[0, 1].map((copy) => (
+            <div className="rd-marquee-set" key={copy}>
+              {stripItems.map((item, i) => <span key={i} className={i === 0 ? "rd-marquee-lead" : undefined}>{item}</span>)}
+              {stripItems.map((item, i) => <span key={`b${i}`} className={i === 0 ? "rd-marquee-lead" : undefined}>{item}</span>)}
+            </div>
+          ))}
+        </div>
+      </div>
 
       <section className="rd-sec" id="what-we-do">
         <div className="rd-wrap">
