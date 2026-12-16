@@ -10,6 +10,7 @@ import applySeo from "./seo/applySeo.js";
 import WebDevelopmentPage from "./components/redesign/WebDevelopmentPage.jsx";
 import IndustryPage, { industryPages } from "./components/redesign/IndustryPage.jsx";
 import AiVisibilityPage, { AI_SNAPSHOT_SERVICE } from "./components/redesign/AiVisibilityPage.jsx";
+import BrandLoader from "./components/BrandLoader.jsx";
 import RedesignHome from "./components/redesign/RedesignHome.jsx";
 import PricingPage from "./components/redesign/PricingPage.jsx";
 import ConsultationSection from "./components/redesign/ConsultationSection.jsx";
@@ -626,7 +627,7 @@ function App() {
     if (form.service === "Not sure yet" || form.requestType !== "general") setForm((old) => ({ ...old, service: old.service === "Not sure yet" ? AI_SNAPSHOT_SERVICE : old.service, requestType: "general" }));
   }, [onAiVisibilityPage, form.service, form.requestType]);
 
-  if (authLoading) return <div className="biz-dashboard-loading"><div className="biz-dashboard-spinner" /><p>Restoring your secure Biz3X session…</p></div>;
+  if (authLoading) return <BrandLoader message="Restoring your secure Biz3X session…" />;
 
   // A verified password-recovery session must show the password form before the normal workspace.
   // Do not let profile loading/dashboard rendering obscure the recovery action.
@@ -637,7 +638,7 @@ function App() {
   if (session) {
     return (
       <>
-        {profileLoading && <div className="biz-dashboard-loading"><div className="biz-dashboard-spinner" /><p>Loading your Biz3X workspace…</p></div>}
+        {profileLoading && <BrandLoader message="Loading your Biz3X workspace…" />}
         {!profileLoading && profile && profile.account_status === "active" && <WorkspaceErrorBoundary><ClientDashboard profile={profile} user={session.user} onSignOut={signOut} initialTab={verifiedClientRedirect && profile.role === "client" ? "billing-details" : "overview"} /></WorkspaceErrorBoundary>}
         {!profileLoading && profile && profile.account_status !== "active" && (
           <div className="biz-dashboard-loading"><div className="biz-dashboard-message">
