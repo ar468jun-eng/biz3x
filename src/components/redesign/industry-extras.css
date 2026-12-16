@@ -1,0 +1,17 @@
+/* Industry landing page additions: pain points, real work and FAQ. Builds on redesign.css + polish.css. */
+.rd .rd-works.rd-ix-works{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rd-ix-wk{display:flex;flex-direction:column}
+.rd-ix-wk p{flex:1}
+.rd-ix-stat{display:flex;align-items:baseline;gap:10px;margin-top:20px;padding-top:18px;border-top:1px solid #E2E8F0}
+.rd-ix-stat b{font-family:'Space Grotesk',sans-serif;font-size:30px;line-height:1;color:#0F1F3D}
+.rd-ix-stat span{color:#007A7A;font-weight:600;font-size:14px}
+.rd .rd-need.rd-ix-pain{border-top-color:#F58220}
+.rd .rd-ix-pain .rd-need-ic{color:#F58220}
+.rd-ix-cta{margin-top:24px}
+@media(max-width:860px){.rd .rd-works.rd-ix-works{grid-template-columns:minmax(0,1fr)}}
+.rd-ix-svcs{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:16px 0 0}
+.rd-ix-svcs li{background:#E6F6F6;color:#0F1F3D;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+/* Fix: the "Why Biz3X" heading on the restaurant and liquor pages sits in a light card (polish.css)
+   but inherited white text from the dark section, so it was unreadable. */
+.rest-why .rest-heading h2,.liq-why .liq-heading h2{color:#0F1F3D}
+.rest-page .rest-why .rest-heading p,.liq-page .liq-why .liq-heading p{color:#4A5568}

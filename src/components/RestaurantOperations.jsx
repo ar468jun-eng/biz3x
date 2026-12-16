@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { ArrowRight, ArrowUpRight, Check, ClipboardList, Clock3, Utensils, Store, Smartphone, MessageSquareText, BarChart3, ShieldCheck, CalendarDays, Mail } from "lucide-react";
+import IndustryExtras, { IndustryPains } from "./redesign/IndustryExtras.jsx";
 import CountrySearchSelect from "./CountrySearchSelect.jsx";
 
 const ink = "#0B1D3A";
@@ -94,7 +95,7 @@ export default function RestaurantOperations({ form, update, onSubmit, submitBus
               <h1>More time for the <em>restaurant.</em><br/>Less time managing the digital details.</h1>
               <p className="rest-lede">Your guests experience your restaurant online before they walk through the door. Biz3X helps independent restaurants keep menus, ordering touchpoints, website details and customer enquiries organized—so your team can stay focused on service.</p>
               <div className="rest-actions">
-                <button className="rest-btn primary" onClick={() => jump("consultation")}>Schedule a consultation <ArrowRight size={16}/></button>
+                <button className="rest-btn primary" onClick={() => jump("consultation")}>Book a free consultation <ArrowRight size={16}/></button>
                 <a className="rest-btn secondary" href="#what-we-manage">Explore our support <ArrowUpRight size={16}/></a>
               </div>
             </div>
@@ -103,6 +104,7 @@ export default function RestaurantOperations({ form, update, onSubmit, submitBus
             </div>
           </section>
           <div className="rest-band"><div className="rest-wrap rest-band-inner"><span>INDEPENDENT RESTAURANTS</span><span>REMOTE-FIRST SUPPORT</span><span>TAILORED MONTHLY SCOPE</span><span>USA MARKET</span></div></div>
+          <IndustryPains slug="restaurants" />
           <section className="rest-section rest-wrap" id="what-we-manage">
             <div className="rest-heading"><div className="rest-kicker">WHERE WE CAN HELP</div><h2>The digital work behind a well-run restaurant.</h2><p>Restaurant operations stretch beyond the dining room. Online menus, ordering channels, local information and customer messages all need attention. We provide practical support around the systems and processes your team already uses.</p></div>
             <div className="rest-grid">
@@ -152,6 +154,7 @@ export default function RestaurantOperations({ form, update, onSubmit, submitBus
               </div>
             </div>
           </section>
+          <IndustryExtras slug="restaurants" ctaHref="#restaurant-enquiry" onCta={() => jump("consultation")} />
           <section className="rest-enquiry" id="restaurant-enquiry">
             <div className="rest-wrap rest-form-layout">
               <div><div className="rest-kicker">LET'S TALK RESTAURANT OPERATIONS</div><h2>Tell us what would make your week easier.</h2><p>Share a little about your restaurant and the support you are considering. We will review your requirements and follow up to arrange a conversation or prepare a tailored quotation.</p><p><b>Biz3X</b><br/>Remote-first · Available 24/7<br/><a href="mailto:biz3xofficial@gmail.com" style={{color:purple}}>biz3xofficial@gmail.com</a></p></div>
