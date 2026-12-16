@@ -185,19 +185,36 @@ function App() {
     return () => window.removeEventListener("popstate", syncServiceRoute);
   }, []);
 
-  // Deep links such as /#contact must scroll to their target after React
-  // finishes restoring the session and rendering the public homepage.
+  // Deep links such as /#services or /#contact must scroll to their target after React
+  // finishes restoring the session (the loading screen hides the page until then).
+  // The browser's own jump happens too early, so we scroll smoothly once the section exists,
+  // then correct once fonts and late layout have settled. scroll-padding keeps it below the header.
   useEffect(() => {
-    if (authLoading || session || window.location.hash !== "#contact") return undefined;
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (authLoading || session || !id || id === "billing-details") return undefined;
     let firstFrame = 0;
     let secondFrame = 0;
+    let settleTimer = 0;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const headerOffset = () => (document.querySelector(".rd-nav, header")?.getBoundingClientRect().height || 80) + 16;
+    const go = (behavior) => {
+      const target = document.getElementById(id);
+      if (!target) return;
+      const top = target.getBoundingClientRect().top + window.scrollY - headerOffset();
+      window.scrollTo({ top: Math.max(0, top), behavior });
+    };
     firstFrame = window.requestAnimationFrame(() => {
       secondFrame = window.requestAnimationFrame(() => {
-        const target = document.getElementById("contact");
-        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        go(reduceMotion ? "auto" : "smooth");
+        const settle = () => {
+          const target = document.getElementById(id);
+          if (target && Math.abs(target.getBoundingClientRect().top - headerOffset()) > 24) go("auto");
+        };
+        settleTimer = window.setTimeout(() => (document.fonts?.ready || Promise.resolve()).then(settle), 900);
       });
     });
     return () => {
+      window.clearTimeout(settleTimer);
       window.cancelAnimationFrame(firstFrame);
       window.cancelAnimationFrame(secondFrame);
     };

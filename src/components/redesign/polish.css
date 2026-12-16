@@ -330,3 +330,7 @@ iframe[title*="chat widget" i]{pointer-events:auto}
 
 /* Service page: typical timeline box */
 .service-timeline{margin:22px 0 0;padding:20px 22px;border:1px solid #E2E8F0;border-radius:14px;background:#F5F7FA}.service-timeline h4{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:16px;color:#0B1D3A}.service-timeline h4 svg{color:#007A7A}.service-timeline dl{margin:0;display:grid;gap:8px}.service-timeline dl>div{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:12px;font-size:15px}.service-timeline dt{font-weight:600;color:#0B1D3A}.service-timeline dd{margin:0;color:#475569}.service-timeline p{margin:12px 0 0;font-size:13px;color:#64748B}@media(max-width:560px){.service-timeline dl>div{grid-template-columns:1fr;gap:2px}}
+
+/* One consistent landing spot for section links: just below the sticky header (App.jsx uses the same offset for deep links). */
+html:root{scroll-padding-top:81px}
+body section[id]{scroll-margin-top:0}

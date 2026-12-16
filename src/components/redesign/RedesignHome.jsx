@@ -99,13 +99,7 @@ const homeFaqs = [
 export default function RedesignHome({ contactForm }) {
   useReveal();
 
-  // Links such as /#services arrive before React has drawn the page: scroll once it has.
-  useEffect(() => {
-    const id = window.location.hash.slice(1);
-    if (!id || id === "contact") return undefined;
-    const frame = window.requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));
-    return () => window.cancelAnimationFrame(frame);
-  }, []);
+  // Deep links (/#services etc.) are scrolled by App.jsx once the page has loaded.
 
   return (
     <>
@@ -124,7 +118,7 @@ export default function RedesignHome({ contactForm }) {
             </p>
             <div className="rd-ctas rd-rv">
               <a className="rd-btn" href="#contact">Schedule a consultation <ArrowRight size={18} /></a>
-              <a className="rd-ul rd-light" href="#services">See what we do</a>
+              <a className="rd-ul rd-light" href="#what-we-do">See what we do</a>
             </div>
           </div>
         </div>
