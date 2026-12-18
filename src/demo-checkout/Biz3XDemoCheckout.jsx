@@ -11,7 +11,7 @@ const WEBSITE_OPTIONS = [
   { id: "five_page", name: "5-page website", price: 1199 },
   { id: "ten_page", name: "10-page website", price: 2499 },
   { id: "ecommerce", name: "E-commerce website", price: 2999 },
-  { id: "redesign", name: "Website redesign", price: 299 },
+  { id: "redesign", name: "Website redesign", price: 499 },
 ];
 
 const USD = new Intl.NumberFormat("en-US", {
@@ -108,7 +108,7 @@ export default function Biz3XDemoCheckout({
               checked={website === item.id}
               onChange={() => setWebsite(item.id)}
             />
-            <span>{item.name}</span>
+            <span>{item.name}{item.id === "redesign" ? <span className="b3x-note" style={{ display: "block" }}>Recommended to refresh your design and strengthen your digital presence. Optional — not required.</span> : null}</span>
           </label>
           <strong className="b3x-price">{USD.format(item.price)}</strong>
         </div>
