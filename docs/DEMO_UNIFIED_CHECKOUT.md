@@ -3,7 +3,7 @@
 ## Commercial rules
 - Growth Support is mandatory at $599/month for every checkout.
 - Ads Management is optional at $99/month. Advertising spend is excluded and paid to the ad platform.
-- A selected website package is a one-time charge.
+- A selected website package is optional and is a one-time charge. Website redesign is $499; recommend it to customers who want to refresh their design and improve their digital presence, but do not require it.
 - Website hosting is mandatory at $49/month whenever a Biz3X website package is selected.
 - The customer sees a line-item breakdown, one-time due-today amount, recurring monthly amount, applicable taxes, and next billing date before authorising payment.
 - All selected monthly services must be represented by one consolidated subscription. Later additions/removals update that subscription; do not create another subscription.
