@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 // Contract-level tests for the server-side price catalogue.
 // Keep this catalogue in sync with worker/unified-checkout.js.
-const WEBSITE = { basic:39900, five_page:119900, ten_page:249900, ecommerce:299900, redesign:29900 };
+const WEBSITE = { basic:39900, five_page:119900, ten_page:249900, ecommerce:299900, redesign:49900 };
 function total(cart = {}) {
   const website = cart.websitePackage ? WEBSITE[cart.websitePackage] : 0;
   if (cart.websitePackage && website === undefined) throw new Error("Invalid website package");
