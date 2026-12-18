@@ -22,6 +22,7 @@ const USD = new Intl.NumberFormat("en-US", {
 
 export default function Biz3XDemoCheckout({
   apiBase = "https://biz3x-checkout.ar468jun.workers.dev",
+  demoId = "makebybrittany",
   onCheckout,
 }) {
   const [website, setWebsite] = useState("");
@@ -48,15 +49,27 @@ export default function Biz3XDemoCheckout({
         currency: "USD",
       };
 
-      // The unified endpoint must calculate and validate all prices server-side.
-      // It is deliberately not called until that endpoint is implemented.
+      // Allow a host demo to override checkout (for example, automated tests).
       if (onCheckout) {
         await onCheckout(cart);
-      } else {
-        setMessage(
-          "Sandbox checkout is being connected. No payment has been taken."
-        );
+        return;
       }
+
+      const response = await fetch(`${apiBase}/api/demo-checkout/create`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ demoId, cart }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result?.error || "PayPal Sandbox checkout could not be created.");
+      }
+      if (!result.approvalUrl || result.environment !== "sandbox") {
+        throw new Error("PayPal did not return a valid Sandbox approval link.");
+      }
+
+      // PayPal hosts the secure approval experience. No card details touch this site.
+      window.location.assign(result.approvalUrl);
     } catch (error) {
       setMessage(error?.message || "Checkout could not be started.");
     } finally {
