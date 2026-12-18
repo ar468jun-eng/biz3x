@@ -5,7 +5,7 @@ const CATALOG = {
     five_page: { name: "5-page website", amount: 119900 },
     ten_page: { name: "10-page website", amount: 249900 },
     ecommerce: { name: "E-commerce website", amount: 299900 },
-    redesign: { name: "Website redesign", amount: 29900 }
+    redesign: { name: "Website redesign", amount: 49900 }
   },
   monthly: {
     growth_support: { name: "Growth Support", amount: 59900 },
