@@ -163,7 +163,7 @@ function CheckoutTestPage() {
   const params = new URLSearchParams(window.location.search);
   const initialPackage = params.get("packageKey") || (window.location.pathname === "/checkout" ? "starter_bundle" : "checkout_test");
   const [packageKey, setPackageKey] = useState(initialPackage);
-  const [includeAiAudit, setIncludeAiAudit] = useState(false);
+  const [includeAiAudit, setIncludeAiAudit] = useState(false);\n  const [supportPlan, setSupportPlan] = useState("none");
   const bundle = packageKey === "starter_bundle";
   const packages = {
     basic: { name: "Landing Page", amount: 399, pages: "1 focused landing page", description: "A polished, conversion-focused landing page for your business." },
@@ -172,7 +172,7 @@ function CheckoutTestPage() {
     ten_page: { name: "10-page Business Website", amount: 2499, pages: "Up to 10 pages", description: "A larger business website with up to ten pages, responsive design, contact options, SEO basics, testing and deployment." }
   };
   const product = packages[packageKey] || { name: "Biz3X Checkout Test", amount: 1, pages: "Test", description: "A fixed-value live payment test." };
-  const total = product.amount + (includeAiAudit && packageKey !== "checkout_test" ? 199 : 0);
+  const total = product.amount + (includeAiAudit && packageKey !== "checkout_test" ? 199 : 0);\n  const supportMonthly = supportPlan === "growth" ? 599 : supportPlan === "essential" ? 399 : 0;\n  const recurringMonthly = packageKey === "checkout_test" ? 0 : 49 + supportMonthly;
   const money = value => "$" + value.toLocaleString("en-US", {minimumFractionDigits:2,maximumFractionDigits:2});
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("ready");
@@ -201,7 +201,7 @@ function CheckoutTestPage() {
         setStatus("success");
         setMessage(packageKey === "checkout_test"
           ? "PayPal has confirmed and Biz3X has recorded your $1.00 test payment."
-          : `Your ${product.name} payment of ${money(Number(data.amount || total))} has been captured and verified by PayPal. Biz3X will contact you to confirm project details and arrange the required hosting subscription.`);
+          : `Your ${product.name} payment of ${money(Number(data.amount || total))} has been captured and verified by PayPal. Selected support: ${data.supportPlan === "growth" ? "Growth Support" : data.supportPlan === "essential" ? "Essential Support" : "None"}. Biz3X will contact you to arrange the required hosting and any selected support subscription separately.`);
       } else {
         setStatus("pending");
         setMessage("PayPal has not confirmed a completed payment yet. Please do not retry until the status is checked.");
@@ -217,7 +217,7 @@ function CheckoutTestPage() {
     try {
       const response = await fetch("https://biz3x-checkout.ar468jun.workers.dev/api/create-order", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ packageKey, addons: includeAiAudit ? ["ai_audit"] : [] })
+        body: JSON.stringify({ packageKey, addons: includeAiAudit ? ["ai_audit"] : [], supportPlan })
       });
       const data = await response.json();
       if (!response.ok || !data.approvalUrl) throw new Error(data.error || "Checkout could not be started.");
@@ -250,11 +250,28 @@ function CheckoutTestPage() {
             <input type="checkbox" checked={includeAiAudit} onChange={event=>setIncludeAiAudit(event.target.checked)} style={{marginTop:4,accentColor:"#8fd0c5"}}/>
             <span><strong style={{display:"block",color:"#e5f3ef"}}>Add AI Visibility Audit — $199 one-time</strong><small style={{display:"block",color:"#b5c9cb",lineHeight:1.55,marginTop:4}}>Customer-style AI searches, up to 3 competitors, website AI readiness review, mention/source analysis and prioritised recommendations.</small></span>
           </label>
+          <label style={{fontSize:13,fontWeight:700,color:"#b9d0d5",marginTop:8}}>Choose your ongoing support package (optional)</label>
+          <select value={supportPlan} onChange={event=>setSupportPlan(event.target.value)} style={{width:"100%",padding:"15px 14px",borderRadius:10,border:"1px solid rgba(255,255,255,.18)",background:"#102d3a",color:"#fff",fontSize:15}}>
+            <option value="none">No support package — $0/month</option>
+            <option value="essential">Essential Support — $399/month</option>
+            <option value="growth">Growth Support — $599/month</option>
+          </select>
+          <div style={{padding:"13px 15px",borderRadius:10,background:"rgba(255,255,255,.04)",color:"#b9cbd0",fontSize:13,lineHeight:1.6}}>
+            {supportPlan === "essential" ? <><strong style={{color:"#e8f2f3"}}>Essential Support — $399/month</strong><br/>10 social posts and 10 short videos monthly, content planning, captions, scheduling, publishing, Google Business Profile management, standard local SEO, basic website maintenance, quarterly AI visibility check and monthly activity report.</> : supportPlan === "growth" ? <><strong style={{color:"#e8f2f3"}}>Growth Support — $599/month</strong><br/>15 social posts and 15 short videos monthly, content planning, captions, scheduling, publishing, Google Business Profile management, enhanced local SEO, enhanced website maintenance, monthly AI visibility check with competitor comparison, performance report and priority support.</> : "Select Essential or Growth if you would like Biz3X to manage ongoing marketing and business growth activities."}
+          </div>
         </div>}
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:16,padding:"20px 0",borderTop:"1px solid rgba(255,255,255,.12)",borderBottom:"1px solid rgba(255,255,255,.12)",marginBottom:18}}>
           <div><strong style={{display:"block",fontSize:17}}>{product.name}</strong><small style={{color:"#9db2b9"}}>One-time payment · USD{includeAiAudit && packageKey !== "checkout_test" ? " + AI Visibility Audit" : ""}</small></div>
           <strong style={{fontSize:30,whiteSpace:"nowrap"}}>{money(total)}</strong>
         </div>
+        {packageKey !== "checkout_test" && <div style={{padding:"16px 18px",borderRadius:14,background:"rgba(255,255,255,.04)",border:"1px solid rgba(255,255,255,.12)",marginBottom:18}}>
+          <strong style={{display:"block",color:"#e8f2f3",marginBottom:8}}>Your payment summary</strong>
+          <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7"}}><span>One-time charges due today</span><strong>{money(total)}</strong></div>
+          <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7",marginTop:7}}><span>Required hosting after 30 days free</span><strong>$49.00/month</strong></div>
+          {supportMonthly > 0 && <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7",marginTop:7}}><span>{supportPlan === "growth" ? "Growth Support" : "Essential Support"}</span><strong>{money(supportMonthly)}/month</strong></div>}
+          <div style={{borderTop:"1px solid rgba(255,255,255,.12)",marginTop:10,paddingTop:10,display:"flex",justifyContent:"space-between",gap:12,color:"#bde7dc"}}><strong>Ongoing monthly total after hosting trial</strong><strong>{money(recurringMonthly)}/month</strong></div>
+          <small style={{display:"block",color:"#9db2b9",lineHeight:1.55,marginTop:8}}>The one-time amount is charged at checkout. Hosting and the selected support plan are recurring services and will be arranged for separate PayPal authorisation after the build payment is verified. No recurring amount is charged in this one-time checkout.</small>
+        </div>}
         {packageKey !== "checkout_test" && <div style={{padding:"16px 18px",borderRadius:14,background:"rgba(143,208,197,.08)",border:"1px solid rgba(143,208,197,.22)",marginBottom:22}}>
           <strong style={{display:"block",marginBottom:6,color:"#bde7dc"}}>Required website hosting — included in every website package</strong>
           <p style={{margin:0,color:"#bdcbd0",fontSize:14,lineHeight:1.65}}>$49/month, billed separately. First 30 days are free. Hosting is mandatory and cannot be removed from a Biz3X-built website. Domain registration and renewal are separate. Hosting subscription authorisation will be arranged after the build payment is verified.</p>
