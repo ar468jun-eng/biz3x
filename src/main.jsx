@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import ChristmasOverlay from "./components/ChristmasOverlay.jsx";
+import WhatsAppButton from "./components/WhatsAppButton.jsx";
 import "./styles.css";
 
 class AppErrorBoundary extends React.Component {
@@ -39,6 +40,7 @@ if (rootElement) {
       <React.StrictMode>
         <AppErrorBoundary><App /></AppErrorBoundary>
         <ChristmasOverlay />
+        <WhatsAppButton />
       </React.StrictMode>
     );
   } catch (error) {
