@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import NotFoundPage from "./components/NotFoundPage.jsx";
 import AuthModal from "./components/AuthModal.jsx";
 import ClientDashboard from "./components/ClientDashboard.jsx";
 import WorkspaceErrorBoundary from "./components/WorkspaceErrorBoundary.jsx";
@@ -762,6 +763,8 @@ function App() {
   if (window.location.pathname === "/get-started" || window.location.pathname === "/get-started/") return page(<FirstVisitPage />, "#tell-us");
 
   if (window.location.pathname === "/unsubscribe" || window.location.pathname === "/unsubscribe/") return page(<UnsubscribePage />, "/#contact");
+
+  if (currentPath !== "/" && currentPath !== "/faqs") return page(<NotFoundPage />);
 
   return (
     <div className="site-shell rd-shell">
