@@ -82,7 +82,7 @@ const details = {
     intro: "Find out whether AI assistants such as ChatGPT, Gemini, Perplexity and Google AI Mode mention your business when customers ask for recommendations, and improve the information they rely on.",
     overview: "More customers now ask AI assistants where to eat, shop or book. Biz3X checks what these tools say about your business and your competitors, reviews the listings, reviews and website details they draw on, and helps correct what is missing or wrong. Every check is repeated several times, because AI answers vary, and results are reported as mention rates rather than rankings.",
     deliverables: [
-      "AI Visibility Audit: customer-style questions asked in ChatGPT, Gemini, Perplexity and Google AI Mode, with mention rates and accuracy notes",
+      "AI Search Visibility & SEO Monitoring: monthly keyword visibility checks, technical SEO monitoring and supported AI search visibility reports",
       "AI Competitor Analysis: the same questions scored for up to three competitors, with the sources each AI cites",
       "Website AI Readiness Audit: schema markup, sitemap, technical SEO, content structure and trust signals",
       "Generative Engine Optimisation (GEO): approved fixes to listings, schema markup, FAQ and About content",
@@ -168,7 +168,7 @@ const serviceSeo = {
     description: "Manage product listings, catalogue updates, order queues, fulfilment coordination, returns administration and customer enquiries with Biz3X e-commerce support."
   },
   "09": {
-    title: "AI Visibility & Generative Engine Optimisation (GEO) | Biz3X",
+    title: "AI Search Visibility & SEO Monitoring | Biz3X",
     description: "See whether ChatGPT, Gemini, Perplexity and Google AI mention your business, and fix the listings and website details they rely on. No guaranteed rankings."
   },
   "08": {
