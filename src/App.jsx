@@ -174,7 +174,8 @@ function CheckoutTestPage() {
   };
   const product = packages[packageKey] || { name: "Biz3X Checkout Test", amount: 1, pages: "Test", description: "A fixed-value live payment test." };
   const total = product.amount + (includeAiAudit && packageKey !== "checkout_test" ? 199 : 0);
-  const supportMonthly = supportPlan === "growth" ? 599 : supportPlan === "essential" ? 399 : 0;\n  const recurringMonthly = packageKey === "checkout_test" ? 0 : 49 + supportMonthly;
+  const supportMonthly = supportPlan === "growth" ? 599 : supportPlan === "essential" ? 399 : 0;
+  const recurringMonthly = packageKey === "checkout_test" ? 0 : 49 + supportMonthly;
   const money = value => "$" + value.toLocaleString("en-US", {minimumFractionDigits:2,maximumFractionDigits:2});
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("ready");
