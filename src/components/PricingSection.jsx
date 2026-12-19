@@ -245,6 +245,7 @@ export default function PricingSection() {
                   "Website testing and deployment",
                 ]} />
                 <p className="pricing-bundle-hosting"><strong>Required hosting: $49/month</strong> — billed separately. First 30 days of hosting are free. Domain registration and renewal are separate unless expressly included.</p>
+                <a className="rd-btn pricing-cta" href="/checkout?packageKey=starter_bundle" style={{ marginTop: 18 }}>Buy Starter Bundle — $699 <ArrowRight size={16} /></a>
               </div>
               <div className="pricing-includes-box">
                 <h4>Landing Page includes</h4>
