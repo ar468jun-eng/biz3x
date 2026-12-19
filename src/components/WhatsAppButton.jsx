@@ -15,8 +15,9 @@ export default function WhatsAppButton() {
       rel="noopener noreferrer"
       aria-label="Chat with Biz3X on WhatsApp"
       title="Chat with Biz3X"
+      className="biz3x-whatsapp-float"
       style={{
-        position: "fixed", right: "22px", bottom: "22px", zIndex: 10000,
+        position: "fixed", right: "16px", bottom: "96px", zIndex: 10000,
         width: "58px", height: "58px", borderRadius: "50%",
         display: "grid", placeItems: "center", background: "#25D366",
         color: "#fff", boxShadow: "0 8px 26px rgba(0,0,0,.28)",
