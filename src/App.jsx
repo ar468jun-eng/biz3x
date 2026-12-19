@@ -243,15 +243,15 @@ function CheckoutTestPage() {
         <p style={{color:"#c6d5e8",lineHeight:1.7,margin:"0 0 26px"}}>{product.description}</p>
         {packageKey !== "checkout_test" && status === "ready" && <div style={{display:"grid",gap:10,marginBottom:20}}>
           <label style={{fontSize:13,fontWeight:700,color:"#b9cbe2"}}>Choose your website package</label>
-          <select value={packageKey} onChange={event=>setPackageKey(event.target.value)} style={{width:"100%",padding:"15px 14px",borderRadius:10,border:"1px solid rgba(255,255,255,.18)",background:"#172b49",color:"#fff",fontSize:15}}>
-            <option value="basic">Business Starter — Landing Page — $399</option>
-            <option value="starter_bundle">Small Business Bundle — $699 (Recommended)</option>
-            <option value="five_page">Business Professional Bundle — $1,199</option>
-            <option value="ten_page">Corporate Bundle — $2,499</option>
-            <option value="ecommerce">E-Commerce Bundle — From $2,999</option>
+          <select value={packageKey} onChange={event=>setPackageKey(event.target.value)} style={{width:"100%",padding:"15px 14px",borderRadius:10,border:"1px solid rgba(242,140,40,.75)",background:"linear-gradient(120deg,#102b3c,#172b49)",color:"#ff9b3d",fontSize:15,fontWeight:750,boxShadow:"0 0 0 1px rgba(24,183,165,.18),0 8px 24px rgba(0,0,0,.16)"}}>
+            <option value="basic" style={{background:"#102b3c",color:"#ff9b3d"}}>Business Starter — Landing Page — $399</option>
+            <option value="starter_bundle" style={{background:"#102b3c",color:"#ff9b3d"}}>Small Business Bundle — $699 (Recommended)</option>
+            <option value="five_page" style={{background:"#102b3c",color:"#ff9b3d"}}>Business Professional Bundle — $1,199</option>
+            <option value="ten_page" style={{background:"#102b3c",color:"#ff9b3d"}}>Corporate Bundle — $2,499</option>
+            <option value="ecommerce" style={{background:"#102b3c",color:"#ff9b3d"}}>E-Commerce Bundle — From $2,999</option>
           </select>
           <div style={{padding:"13px 15px",borderRadius:10,background:"linear-gradient(120deg,rgba(51,91,130,.32),rgba(34,53,87,.45))",border:"1px solid rgba(123,177,224,.15)",color:"#c6d5e8",fontSize:13,lineHeight:1.6}}>
-            <strong style={{color:"#f3f7ff"}}>{product.pages}</strong><br/>{product.description}
+            <strong style={{color:"#ff9b3d"}}>{product.pages}</strong><br/>{product.description}
           </div>
          <label style={{fontSize:13,fontWeight:700,color:"#b9cbe2",marginTop:8}}>Choose your ongoing growth support</label>
           <select value={supportPlan} onChange={event=>{const value=event.target.value;setSupportPlan(value);if(value==="none")setIncludeAds(false);}} style={{width:"100%",padding:"15px 14px",borderRadius:10,border:"1px solid rgba(255,255,255,.18)",background:"#172b49",color:"#fff",fontSize:15}}>
