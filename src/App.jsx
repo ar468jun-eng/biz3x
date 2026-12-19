@@ -199,9 +199,9 @@ function CheckoutTestPage() {
       setOrderId(data.id || token);
       if (data.status === "COMPLETED") {
         setStatus("success");
-        setMessage(bundle
-          ? "Your $699.00 Starter Bundle build payment has been captured and verified by PayPal. Biz3X will contact you to confirm the project details and arrange the required hosting subscription."
-          : "PayPal has confirmed and Biz3X has recorded your $1.00 test payment.");
+        setMessage(packageKey === "checkout_test"
+          ? "PayPal has confirmed and Biz3X has recorded your $1.00 test payment."
+          : `Your ${product.name} payment of ${money(Number(data.amount || total))} has been captured and verified by PayPal. Biz3X will contact you to confirm project details and arrange the required hosting subscription.`);
       } else {
         setStatus("pending");
         setMessage("PayPal has not confirmed a completed payment yet. Please do not retry until the status is checked.");
