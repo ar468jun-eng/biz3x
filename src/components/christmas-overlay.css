@@ -1,0 +1,67 @@
+.biz3x-christmas-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  contain: layout paint;
+}
+
+.biz3x-christmas-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.biz3x-christmas-flake {
+  position: absolute;
+  top: -24px;
+  color: #fff;
+  text-shadow: 0 1px 5px rgba(150, 190, 255, 0.45);
+  line-height: 1;
+  animation-name: biz3x-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes biz3x-snow-fall {
+  0% { transform: translate3d(0, -5vh, 0) rotate(0deg); }
+  50% { transform: translate3d(18px, 52vh, 0) rotate(180deg); }
+  100% { transform: translate3d(-12px, 108vh, 0) rotate(360deg); }
+}
+
+.biz3x-christmas-sleigh {
+  position: absolute;
+  top: clamp(54px, 10vh, 104px);
+  left: 0;
+  white-space: nowrap;
+  font-size: clamp(23px, 3vw, 38px);
+  line-height: 1;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.28));
+  animation: biz3x-santa-ride 34s linear 3s infinite;
+  will-change: transform;
+}
+
+@keyframes biz3x-santa-ride {
+  0%, 8% { transform: translate3d(-48vw, 0, 0); }
+  38% { transform: translate3d(110vw, 0, 0); }
+  100% { transform: translate3d(110vw, 0, 0); }
+}
+
+@media (max-width: 640px) {
+  .biz3x-christmas-sleigh {
+    top: 72px;
+    font-size: 23px;
+    animation-duration: 29s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .biz3x-christmas-flake,
+  .biz3x-christmas-sleigh {
+    animation: none !important;
+    display: none !important;
+  }
+}
