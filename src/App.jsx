@@ -159,6 +159,67 @@ function UnsubscribePage() {
   );
 }
 
+function CheckoutTestPage() {
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState("ready");
+  const [message, setMessage] = useState("");
+  const [orderId, setOrderId] = useState("");
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("cancelled") === "1") { setStatus("cancelled"); setMessage("You cancelled the payment. No payment was captured."); return; }
+    const token = params.get("token");
+    if (!token) return;
+    let active = true;
+    setStatus("verifying");
+    fetch("https://biz3x-checkout.ar468jun.workers.dev/api/capture-order", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ orderID: token, packageKey: "checkout_test" })
+    }).then(async (response) => {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Payment verification failed.");
+      if (!active) return;
+      setOrderId(data.id || token);
+      if (data.status === "COMPLETED") { setStatus("success"); setMessage("PayPal has confirmed and Biz3X has recorded your $1.00 test payment."); }
+      else { setStatus("pending"); setMessage("PayPal has not confirmed a completed payment yet. Please do not retry until the status is checked."); }
+    }).catch((error) => { if (active) { setStatus("error"); setMessage(error.message || "We could not verify this payment."); } });
+    return () => { active = false; };
+  }, []);
+  const startPayment = async () => {
+    if (busy) return;
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("https://biz3x-checkout.ar468jun.workers.dev/api/create-order", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ packageKey: "checkout_test" })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.approvalUrl) throw new Error(data.error || "Checkout could not be started.");
+      window.location.assign(data.approvalUrl);
+    } catch (error) { setMessage(error.message || "Checkout could not be started."); setBusy(false); }
+  };
+  const done = status === "success" || status === "cancelled" || status === "error" || status === "pending";
+  return (
+    <main style={{minHeight:"100vh",display:"grid",placeItems:"center",padding:"36px 18px",background:"radial-gradient(circle at 15% 12%,rgba(64,184,168,.17),transparent 34%),#071a25",color:"#f4f7f8"}}>
+      <section style={{width:"100%",maxWidth:620,padding:"clamp(26px,5vw,48px)",border:"1px solid rgba(255,255,255,.13)",borderRadius:24,background:"rgba(12,35,47,.96)",boxShadow:"0 24px 80px rgba(0,0,0,.3)"}}>
+        <a href="/" style={{display:"inline-flex",alignItems:"center",marginBottom:32}}><img src="/biz3x-logo-600.png" alt="Biz3X" style={{width:126,height:"auto",background:"#fff",borderRadius:10,padding:8}} /></a>
+        <p style={{color:"#8fd0c5",fontSize:12,fontWeight:800,letterSpacing:".18em",margin:"0 0 12px"}}>SECURE PAYPAL CHECKOUT</p>
+        <h1 style={{fontSize:"clamp(32px,6vw,46px)",lineHeight:1.08,letterSpacing:"-.04em",margin:"0 0 14px"}}>Test the Biz3X checkout</h1>
+        <p style={{color:"#bdcbd0",lineHeight:1.7,margin:"0 0 26px"}}>Run a real, fixed-value $1.00 USD payment through the same Biz3X checkout infrastructure used by our demo websites. This is a live payment test, not a sandbox transaction.</p>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"20px 0",borderTop:"1px solid rgba(255,255,255,.12)",borderBottom:"1px solid rgba(255,255,255,.12)",marginBottom:22}}>
+          <div><strong style={{display:"block",fontSize:17}}>Biz3X Checkout Test</strong><small style={{color:"#9db2b9"}}>One-time payment · USD</small></div>
+          <strong style={{fontSize:30}}>$1.00</strong>
+        </div>
+        {status === "ready" && <button type="button" onClick={startPayment} disabled={busy} style={{width:"100%",minHeight:56,border:0,borderRadius:12,background:"linear-gradient(100deg,#8fd0c5,#c5e2d7)",color:"#09232b",fontSize:16,fontWeight:800,cursor:busy?"wait":"pointer"}}>{busy?"Connecting to PayPal…":"Continue to PayPal · $1.00"}</button>}
+        {status === "verifying" && <p role="status">Verifying the payment directly with PayPal…</p>}
+        {done && <div role="status" style={{padding:18,borderRadius:14,background:"rgba(255,255,255,.05)",border:"1px solid rgba(255,255,255,.12)"}}><strong>{status==="success"?"Payment completed":status==="cancelled"?"Payment cancelled":status==="pending"?"Payment pending":"Verification issue"}</strong><p style={{lineHeight:1.65,color:"#c2d0d4"}}>{message}</p>{orderId&&<small style={{color:"#9db2b9",wordBreak:"break-all"}}>PayPal order: {orderId}</small>}</div>}
+        {message && status !== "success" && status !== "cancelled" && status !== "pending" && <p role="alert" style={{color:"#ffb7ae",lineHeight:1.6}}>{message}</p>}
+        <p style={{color:"#91a5ad",fontSize:12,lineHeight:1.6,margin:"24px 0 0"}}>Only proceed if you intend to make this $1.00 live charge. Your bank or PayPal may apply its own currency conversion or fees. Biz3X does not capture the payment until PayPal returns and server-side verification succeeds.</p>
+        <a href="/" style={{display:"inline-block",marginTop:22,color:"#9edbd0",fontWeight:700,textDecoration:"none"}}>← Return to Biz3X</a>
+      </section>
+    </main>
+  );
+}
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeServiceSlug, setActiveServiceSlug] = useState(() => window.location.pathname.match(/^\/services\/([^/]+)/)?.[1] || "");
@@ -676,6 +737,7 @@ function App() {
   const isAdmin = profile?.role === "owner" || profile?.role === "admin";
   const loginModal = authMode && <AuthModal mode={authMode} recoveryAuthorized={recoveryAuthorized} onClose={() => setAuthMode(null)} />;
   const page = (node, contactHref = "#contact") => <SiteChrome currentPath={currentPath} contactHref={contactHref} onLogin={openLogin} showAdmin={isAdmin}>{node}{loginModal}</SiteChrome>;
+  if (currentPath === "/checkout-test" || currentPath === "/payment-status") return <CheckoutTestPage />;
   if (currentPath === "/about") return page(<AboutBiz3X contactForm={contactForm} />);
   if (currentPath.replace(/\/+$/, "") === "/web-development") return page(<WebDevelopmentPage contactForm={contactForm} />);
   if (currentPath === "/industries/restaurants") return page(<RestaurantOperations form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />, "#restaurant-enquiry");
