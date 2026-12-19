@@ -175,7 +175,8 @@ function CheckoutTestPage() {
   const product = packages[packageKey] || { name: "Biz3X Checkout Test", amount: 1, pages: "Test", description: "A fixed-value live payment test." };
   const buildAndAuditTotal = product.amount + (includeAiAudit && packageKey !== "checkout_test" ? 199 : 0);
   const supportMonthly = supportPlan === "growth" ? 599 : supportPlan === "essential" ? 399 : 0;
-  const recurringMonthly = packageKey === "checkout_test" ? 0 : 49 + supportMonthly;\n  const total = buildAndAuditTotal + (packageKey === "checkout_test" ? 0 : supportMonthly);
+  const recurringMonthly = packageKey === "checkout_test" ? 0 : 49 + supportMonthly;
+  const total = buildAndAuditTotal + (packageKey === "checkout_test" ? 0 : supportMonthly);
   const money = value => "$" + value.toLocaleString("en-US", {minimumFractionDigits:2,maximumFractionDigits:2});
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("ready");
@@ -269,7 +270,9 @@ function CheckoutTestPage() {
         </div>
         {packageKey !== "checkout_test" && <div style={{padding:"16px 18px",borderRadius:14,background:"rgba(255,255,255,.04)",border:"1px solid rgba(255,255,255,.12)",marginBottom:18}}>
           <strong style={{display:"block",color:"#e8f2f3",marginBottom:8}}>Your payment summary</strong>
-          <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7"}}><span>Website package + selected audit</span><strong>{money(buildAndAuditTotal)}</strong></div>\n          {supportMonthly > 0 && <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7",marginTop:7}}><span>First {supportPlan === "growth" ? "Growth" : "Essential"} Support payment due today</span><strong>{money(supportMonthly)}</strong></div>}\n          <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#e8f2f3",marginTop:7}}><strong>Total due today</strong><strong>{money(total)}</strong></div>
+          <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7"}}><span>Website package + selected audit</span><strong>{money(buildAndAuditTotal)}</strong></div>
+          {supportMonthly > 0 && <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7",marginTop:7}}><span>First {supportPlan === "growth" ? "Growth" : "Essential"} Support payment due today</span><strong>{money(supportMonthly)}</strong></div>}
+          <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#e8f2f3",marginTop:7}}><strong>Total due today</strong><strong>{money(total)}</strong></div>
           <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7",marginTop:7}}><span>Required hosting after 30 days free</span><strong>$49.00/month</strong></div>
           {supportMonthly > 0 && <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7",marginTop:7}}><span>{supportPlan === "growth" ? "Growth Support" : "Essential Support"}</span><strong>{money(supportMonthly)}/month</strong></div>}
           <div style={{borderTop:"1px solid rgba(255,255,255,.12)",marginTop:10,paddingTop:10,display:"flex",justifyContent:"space-between",gap:12,color:"#bde7dc"}}><strong>Ongoing monthly total after hosting trial</strong><strong>{money(recurringMonthly)}/month</strong></div>
