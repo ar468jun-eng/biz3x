@@ -4,7 +4,7 @@ import "./pricing.css";
 
 const monthlyPackages = [
   {
-    name: "Essential Support",
+    name: "Small Business Growth",
     price: 399,
     adsTotal: 498,
     summary: "Steady, professional upkeep for your social media, local search and website.",
@@ -21,7 +21,7 @@ const monthlyPackages = [
     ],
   },
   {
-    name: "Growth Support",
+    name: "Business Growth Plus",
     price: 599,
     adsTotal: 698,
     featured: true,
@@ -59,34 +59,25 @@ const adsTerms = [
 
 export const websitePrices = [
   ["Landing Page", "$399"],
-  ["Small Business Starter Bundle", "$699", "recommended"],
-  ["5-page business website", "$1,199"],
-  ["10-page business website", "$2,499"],
-  ["E-commerce website", "From $2,999"],
+  ["Small Business Bundle", "$699", "recommended"],
+  ["Business Professional Bundle (up to 5 pages)", "$1,199"],
+  ["Corporate Bundle (up to 10 pages)", "$2,499"],
+  ["E-Commerce Bundle", "From $2,999"],
   ["Website redesign", "From $599"],
 ];
 
 // AI Visibility & GEO (service 09). Shared with the service page so prices never drift.
 export const aiVisibilityPrices = [
   ["Free AI visibility snapshot", "Free", "3 questions, 3 AI assistants"],
-  ["AI Visibility Audit", "$199", "one-time"],
   ["Generative Engine Optimisation (GEO)", "From $399", "one-time project"],
-  ["AI Visibility Monitoring", "$79", "per month"],
-];
-
-export const aiAuditIncludes = [
-  "Customer-style questions asked in ChatGPT, Gemini, Perplexity and Google AI Mode",
-  "AI Competitor Analysis for up to three competitors",
-  "Website AI Readiness Audit: schema, sitemap, technical SEO, content and trust signals",
-  "Mention rate, source map and accuracy check",
-  "Prioritised fix list, explained on a call",
+  ["AI Search Visibility & SEO Monitoring", "$79", "per month"],
 ];
 
 export const aiNotes = [
   "AI answers are controlled by third parties and change often.",
   "Biz3X does not guarantee AI mentions, recommendations, rankings, leads or sales.",
   "GEO fixes to listings or your website are made only with your approval.",
-  "Essential and Growth packages include a lighter AI visibility check; the audit is a deeper one-time review.",
+  "Monthly monitoring focuses on visibility trends and practical SEO improvements; search and AI platforms control their own results.",
 ];
 
 export const landingPageIncludes = [
@@ -108,7 +99,7 @@ export const hostingIncludes = [
 
 export const hostingNotes = [
   "Website hosting at $49/month is required for every website Biz3X builds.",
-  "Hosting is billed separately from the Essential and Growth packages.",
+  "Hosting is billed separately from the Small Business Growth and Business Growth Plus packages.",
   "Domain registration and renewal are charged separately unless expressly included.",
   "Hosting does not include unlimited development, content changes or advanced technical work.",
 ];
@@ -230,7 +221,7 @@ export default function PricingSection() {
             <div className="pricing-includes-stack">
               <div className="pricing-includes-box pricing-starter-bundle">
                 <span className="pricing-recommended-badge">Recommended Pack</span>
-                <h4>Small Business Starter Bundle — $699 one-time</h4>
+                <h4>Small Business Bundle — $699 one-time</h4>
                 <p className="pricing-bundle-summary">A practical three-page website package for small businesses getting their digital presence started.</p>
                 <CheckList items={[
                   "Up to 3 professionally designed pages: Home, About Us and Services / Products / Menu",
@@ -268,10 +259,10 @@ export default function PricingSection() {
         {/* AI Visibility & GEO */}
         <div className="pricing-onetime" id="ai-visibility-pricing">
           <div className="pricing-group-head">
-            <h3>AI Visibility &amp; GEO</h3>
-            <span className="pricing-tag pricing-tag-onetime">One-time or monthly</span>
+            <h3>AI Search Visibility &amp; SEO Monitoring</h3>
+            <span className="pricing-tag pricing-tag-onetime">Optional monthly add-on</span>
           </div>
-          <p className="pricing-group-lede">See whether ChatGPT, Gemini, Perplexity and Google AI mention your business, and fix the information they rely on. <a className="rd-ul rd-tealtx" href="/services/ai-visibility-geo">About this service →</a></p>
+          <p className="pricing-group-lede">Help customers find your business instead of scrolling past it. We work to improve your website’s Google search visibility and monitor supported AI search platforms. Our goal is to help your business climb towards Google’s first page with ongoing SEO improvements—not promise a ranking we cannot control. <a className="rd-ul rd-tealtx" href="/services/ai-visibility-geo">About this service →</a></p>
           <div className="pricing-onetime-layout">
             <ul className="pricing-price-list">
               {aiVisibilityPrices.map(([label, price, unit]) => (
@@ -279,8 +270,14 @@ export default function PricingSection() {
               ))}
             </ul>
             <div className="pricing-includes-box">
-              <h4>AI Visibility Audit includes</h4>
-              <CheckList items={aiAuditIncludes} />
+              <h4>AI Search Visibility & SEO Monitoring includes</h4>
+              <CheckList items={[
+                  "Monitor keyword rankings and Google search visibility.",
+                  "Identify technical SEO and indexing issues.",
+                  "Improve website content and search readiness.",
+                  "Track visibility across supported AI search platforms.",
+                  "Receive regular progress reports and practical recommendations.",
+                ]} />
             </div>
           </div>
           <div className="pricing-hosting-notes" style={{ marginTop: 24 }}>
