@@ -279,7 +279,7 @@ function CheckoutTestPage() {
         </div>
         {packageKey !== "checkout_test" && <div style={{padding:"16px 18px",borderRadius:14,background:"rgba(255,255,255,.04)",border:"1px solid rgba(255,255,255,.12)",marginBottom:18}}>
           <strong style={{display:"block",color:"#f3f7ff",marginBottom:8}}>Your payment summary</strong>
-          <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7"}}><span>Website package + selected audit</span><strong>{money(buildAndAuditTotal)}</strong></div>
+          <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7"}}><span>Website package</span><strong>{money(buildAndAuditTotal)}</strong></div>
           {supportMonthly > 0 && <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7",marginTop:7}}><span>First growth support payment due today</span><strong>{money(supportMonthly)}</strong></div>}
           {adsMonthly > 0 && <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7",marginTop:7}}><span>First Ads Campaign Management payment due today</span><strong>{money(adsMonthly)}</strong></div>}
           <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#f3f7ff",marginTop:7}}><strong>Total due today</strong><strong>{money(total)}</strong></div>
