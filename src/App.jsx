@@ -159,6 +159,71 @@ function UnsubscribePage() {
   );
 }
 
+
+function SubscriptionCheckoutTestPage() {
+  const query = new URLSearchParams(window.location.search);
+  const subscriptionId = query.get("subscription_id") || query.get("subscriptionID");
+  const approved = query.get("subscription") === "approved" || Boolean(subscriptionId);
+  const cancelled = query.get("subscription") === "cancelled";
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState(cancelled ? "cancelled" : approved ? "verifying" : "ready");
+  const [message, setMessage] = useState(cancelled ? "You cancelled the PayPal subscription approval. No subscription was activated." : "");
+  const [reference, setReference] = useState(subscriptionId || "");
+  useEffect(() => {
+    if (!subscriptionId) {
+      if (approved) { setStatus("pending"); setMessage("PayPal returned without a subscription reference. Please contact Biz3X before retrying."); }
+      return;
+    }
+    let active = true;
+    fetch("https://biz3x-checkout.ar468jun.workers.dev/api/verify-subscription", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ subscriptionID: subscriptionId })
+    }).then(async response => {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Subscription verification failed.");
+      if (!active) return;
+      setStatus(data.status === "ACTIVE" ? "success" : "pending");
+      setMessage(data.status === "ACTIVE" ? "PayPal has confirmed the $1.00 test subscription is ACTIVE. Biz3X has verified the subscription server-side." : data.error || "PayPal has not confirmed an active subscription yet. Do not retry until checked.");
+    }).catch(error => { if (active) { setStatus("error"); setMessage(error.message || "We could not verify this subscription."); } });
+    return () => { active = false; };
+  }, [subscriptionId, approved]);
+  const start = async () => {
+    if (busy) return;
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("https://biz3x-checkout.ar468jun.workers.dev/api/create-subscription", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ service: "test" })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.approvalUrl) throw new Error(data.error || "Could not create the test subscription.");
+      setReference(data.id || "");
+      window.location.assign(data.approvalUrl);
+    } catch (error) { setMessage(error.message || "Could not start subscription approval."); setBusy(false); }
+  };
+  const finished = ["success", "cancelled", "pending", "error"].includes(status);
+  return (
+    <main className="biz3x-checkout-page" style={{minHeight:"100vh",display:"grid",placeItems:"center",padding:"36px 18px",background:"radial-gradient(ellipse at 12% 8%,rgba(44,214,204,.22),transparent 36%),radial-gradient(ellipse at 88% 85%,rgba(245,130,31,.13),transparent 34%),#080f20",color:"#f4f7f8"}}>
+      <section className="biz3x-checkout-card" style={{width:"100%",maxWidth:660,padding:"clamp(26px,5vw,48px)",border:"1px solid rgba(119,210,225,.22)",borderRadius:24,background:"linear-gradient(155deg,rgba(20,39,64,.98),rgba(13,25,45,.98))",boxShadow:"0 28px 90px rgba(0,0,0,.48)"}}>
+        <a href="/" style={{display:"inline-flex",marginBottom:30}}><img src="/biz3x-logo-600.png" alt="Biz3X" style={{width:126,height:"auto",background:"#fff",borderRadius:10,padding:8}} /></a>
+        <p style={{color:"#55e2d2",fontSize:12,fontWeight:800,letterSpacing:".18em"}}>PAYPAL SUBSCRIPTION TEST</p>
+        <h1 style={{fontSize:"clamp(32px,6vw,46px)",lineHeight:1.08,letterSpacing:"-.04em"}}>Biz3X test product</h1>
+        <p style={{color:"#c6d5e8",lineHeight:1.7}}>A dedicated live PayPal subscription test using the plan you created in PayPal.</p>
+        <div style={{padding:18,borderRadius:14,background:"rgba(255,255,255,.045)",border:"1px solid rgba(255,255,255,.12)",margin:"22px 0"}}>
+          <div style={{display:"flex",justifyContent:"space-between",gap:12}}><strong>Test subscription</strong><strong style={{fontSize:25}}>$1.00 USD</strong></div>
+          <p style={{color:"#c6d5e8",fontSize:14,lineHeight:1.6,marginBottom:0}}>One monthly billing cycle · One cycle only · $0 setup fee · No tax.</p>
+        </div>
+        {status === "ready" && <button type="button" onClick={start} disabled={busy} style={{width:"100%",minHeight:56,border:0,borderRadius:12,background:"linear-gradient(105deg,#4ce0d0,#8be7c2)",color:"#071b2a",fontSize:16,fontWeight:800,cursor:busy?"wait":"pointer"}}>{busy ? "Connecting to PayPal…" : "Continue to PayPal · $1.00"}</button>}
+        {status === "verifying" && <p role="status">Verifying subscription directly with PayPal…</p>}
+        {finished && <div role="status" style={{padding:18,borderRadius:14,background:"rgba(255,255,255,.05)",border:"1px solid rgba(255,255,255,.12)"}}><strong>{status === "success" ? "Subscription verified" : status === "cancelled" ? "Approval cancelled" : status === "pending" ? "Verification pending" : "Verification issue"}</strong><p style={{color:"#c6d5e8",lineHeight:1.65}}>{message}</p>{reference && <small style={{color:"#a9bad1",wordBreak:"break-all"}}>PayPal subscription: {reference}</small>}</div>}
+        {message && status !== "success" && status !== "cancelled" && status !== "pending" && <p role="alert" style={{color:"#ffb7ae"}}>{message}</p>}
+        <p style={{color:"#a9bad1",fontSize:12,lineHeight:1.6,marginTop:22}}>This is a live PayPal test. PayPal will display the final billing terms before you approve. Do not approve if the amount or billing schedule differs from $1.00 for one monthly cycle.</p>
+        <a href="/" style={{display:"inline-block",marginTop:20,color:"#63e4d4",fontWeight:700,textDecoration:"none"}}>← Return to Biz3X</a>
+      </section>
+    </main>
+  );
+}
+
 function CheckoutTestPage() {
   const params = new URLSearchParams(window.location.search);
   const initialPackage = params.get("packageKey") || (window.location.pathname === "/checkout" ? "starter_bundle" : "checkout_test");
@@ -825,6 +890,7 @@ function App() {
   const isAdmin = profile?.role === "owner" || profile?.role === "admin";
   const loginModal = authMode && <AuthModal mode={authMode} recoveryAuthorized={recoveryAuthorized} onClose={() => setAuthMode(null)} />;
   const page = (node, contactHref = "#contact") => <SiteChrome currentPath={currentPath} contactHref={contactHref} onLogin={openLogin} showAdmin={isAdmin}>{node}{loginModal}</SiteChrome>;
+  if (currentPath === "/checkout-subscription-test") return <SubscriptionCheckoutTestPage />;
   if (currentPath === "/checkout-test" || currentPath === "/payment-status" || currentPath === "/checkout") return <CheckoutTestPage />;
   if (currentPath === "/about") return page(<AboutBiz3X contactForm={contactForm} />);
   if (currentPath.replace(/\/+$/, "") === "/web-development") return page(<WebDevelopmentPage contactForm={contactForm} />);
