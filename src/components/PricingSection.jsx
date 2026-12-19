@@ -62,7 +62,7 @@ export const websitePrices = [
   ["5-page business website", "$1,199"],
   ["10-page business website", "$2,499"],
   ["E-commerce website", "From $2,999"],
-  ["Website redesign", "From $499"],
+  ["Website redesign", "From $599"],
 ];
 
 // AI Visibility & GEO (service 09). Shared with the service page so prices never drift.
