@@ -59,6 +59,7 @@ const adsTerms = [
 
 export const websitePrices = [
   ["Landing Page", "$399"],
+  ["Small Business Starter Bundle", "$699", "recommended"],
   ["5-page business website", "$1,199"],
   ["10-page business website", "$2,499"],
   ["E-commerce website", "From $2,999"],
@@ -218,14 +219,37 @@ export default function PricingSection() {
           <p className="pricing-group-lede">Every website has a one-time build fee plus required website hosting at $49/month.</p>
           <div className="pricing-onetime-layout">
             <ul className="pricing-price-list">
-              {websitePrices.map(([label, price]) => (
-                <li key={label}><span>{label}</span><b>{price}</b><small>one-time</small></li>
+              {websitePrices.map(([label, price, badge]) => (
+                <li key={label} className={badge === "recommended" ? "pricing-recommended-row" : ""}>
+                  <span>{label}{badge === "recommended" && <em className="pricing-recommended-badge">Recommended Pack</em>}</span>
+                  <b>{price}</b><small>one-time</small>
+                </li>
               ))}
               <li className="pricing-host-row"><span>Website hosting (required)</span><b>$49</b><small>per month</small></li>
             </ul>
-            <div className="pricing-includes-box">
-              <h4>Landing Page includes</h4>
-              <CheckList items={landingPageIncludes} />
+            <div className="pricing-includes-stack">
+              <div className="pricing-includes-box pricing-starter-bundle">
+                <span className="pricing-recommended-badge">Recommended Pack</span>
+                <h4>Small Business Starter Bundle — $699 one-time</h4>
+                <p className="pricing-bundle-summary">A practical three-page website package for small businesses getting their digital presence started.</p>
+                <CheckList items={[
+                  "Up to 3 professionally designed pages: Home, About Us and Services / Products / Menu",
+                  "Mobile-responsive design",
+                  "Contact form for email enquiries",
+                  "Click-to-call and WhatsApp buttons",
+                  "Google Maps integration",
+                  "Social media links",
+                  "Basic on-page SEO",
+                  "Sitemap, robots.txt and favicon",
+                  "Basic analytics integration",
+                  "Website testing and deployment",
+                ]} />
+                <p className="pricing-bundle-hosting"><strong>Required hosting: $49/month</strong> — billed separately. First 30 days of hosting are free. Domain registration and renewal are separate unless expressly included.</p>
+              </div>
+              <div className="pricing-includes-box">
+                <h4>Landing Page includes</h4>
+                <CheckList items={landingPageIncludes} />
+              </div>
             </div>
           </div>
           <div className="pricing-hosting">
