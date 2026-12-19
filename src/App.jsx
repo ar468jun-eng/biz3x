@@ -265,7 +265,7 @@ function CheckoutTestPage() {
           </div>
         </div>}
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:16,padding:"20px 0",borderTop:"1px solid rgba(255,255,255,.12)",borderBottom:"1px solid rgba(255,255,255,.12)",marginBottom:18}}>
-          <div><strong style={{display:"block",fontSize:17}}>{product.name}</strong><small style={{color:"#9db2b9"}}>One-time payment · USD{includeAiAudit && packageKey !== "checkout_test" ? " + AI Visibility Audit" : ""}</small></div>
+          <div><strong style={{display:"block",fontSize:17}}>{product.name}</strong><small style={{color:"#9db2b9"}}>Total due today · USD</small></div>
           <strong style={{fontSize:30,whiteSpace:"nowrap"}}>{money(total)}</strong>
         </div>
         {packageKey !== "checkout_test" && <div style={{padding:"16px 18px",borderRadius:14,background:"rgba(255,255,255,.04)",border:"1px solid rgba(255,255,255,.12)",marginBottom:18}}>
