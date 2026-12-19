@@ -289,7 +289,7 @@ function CheckoutTestPage() {
     try {
       const response = await fetch("https://biz3x-checkout.ar468jun.workers.dev/api/create-order", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ packageKey, addons: [...(includeAds && supportPlan !== "none" ? ["ads_management"] : [])], supportPlan })
+        body: JSON.stringify(packageKey === "checkout_test" ? { packageKey, addons: [], supportPlan: "none" } : { packageKey, addons: [...(includeAds && supportPlan !== "none" ? ["ads_management"] : [])], supportPlan })
       });
       const data = await response.json();
       if (!response.ok || !data.approvalUrl) throw new Error(data.error || "Checkout could not be started.");
