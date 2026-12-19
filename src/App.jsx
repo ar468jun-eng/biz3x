@@ -165,6 +165,7 @@ function CheckoutTestPage() {
   const [packageKey, setPackageKey] = useState(initialPackage);
   const [supportPlan, setSupportPlan] = useState("essential");
   const [includeAds, setIncludeAds] = useState(true);
+  const [includeSeo, setIncludeSeo] = useState(false);
   const bundle = packageKey === "starter_bundle";
   const packages = {
     basic: { name: "Business Starter", amount: 399, pages: "Landing Page", description: "A professional, conversion-focused landing page to establish your business online." },
@@ -254,9 +255,9 @@ function CheckoutTestPage() {
             <strong style={{color:"#ff9b3d"}}>{product.pages}</strong><br/>{product.description}
           </div>
           <div style={{padding:"15px 16px",borderRadius:12,border:"1px solid rgba(74,221,204,.3)",background:"linear-gradient(120deg,rgba(41,193,179,.13),rgba(71,105,190,.13))",marginTop:8}}>
-            <label style={{display:"flex",alignItems:"center",gap:9,color:"#6de8d7",fontWeight:800,fontSize:14}}><input type="checkbox" checked={false} readOnly style={{accentColor:"#f28c28"}}/> Optional add-on: AI Search Visibility &amp; SEO Monitoring — $79/month</label>
+            <label style={{display:"flex",alignItems:"center",gap:9,color:"#6de8d7",fontWeight:800,fontSize:14,cursor:"pointer"}}><input type="checkbox" checked={includeSeo} onChange={event=>setIncludeSeo(event.target.checked)} style={{width:18,height:18,accentColor:"#f28c28",cursor:"pointer",flexShrink:0}}/> Optional add-on: AI Search Visibility &amp; SEO Monitoring — $79/month</label>
             <p style={{margin:"7px 0 10px",color:"#c6d5e8",fontSize:13,lineHeight:1.6}}>Give your new website a better chance of being found. We monitor keyword rankings and Google search visibility, identify SEO issues, improve search readiness and track visibility across supported AI search platforms. Our goal is to help your business climb towards Google's first page—not promise a position no provider can guarantee.</p>
-            <small style={{display:"block",color:"#a9bad1",lineHeight:1.5}}>Available to add after your website purchase. Ask Biz3X to activate it; exact scope and recurring billing authorisation will be confirmed before activation.</small>
+            <small style={{display:"block",color:"#a9bad1",lineHeight:1.5}}>Optional monthly service. Select the checkbox above to add it to your requested services. Recurring billing will only begin after separate authorisation and confirmation by Biz3X.</small>
             <a href="/#contact" style={{display:"inline-block",marginTop:9,color:"#6de8d7",fontWeight:800,textDecoration:"none"}}>Ask about adding this service →</a>
           </div>
          <label style={{fontSize:13,fontWeight:700,color:"#b9cbe2",marginTop:8}}>Choose your ongoing growth support</label>
