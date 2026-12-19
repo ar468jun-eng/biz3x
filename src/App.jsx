@@ -163,7 +163,8 @@ function CheckoutTestPage() {
   const params = new URLSearchParams(window.location.search);
   const initialPackage = params.get("packageKey") || (window.location.pathname === "/checkout" ? "starter_bundle" : "checkout_test");
   const [packageKey, setPackageKey] = useState(initialPackage);
-  const [includeAiAudit, setIncludeAiAudit] = useState(false);\n  const [supportPlan, setSupportPlan] = useState("none");
+  const [includeAiAudit, setIncludeAiAudit] = useState(false);
+  const [supportPlan, setSupportPlan] = useState("none");
   const bundle = packageKey === "starter_bundle";
   const packages = {
     basic: { name: "Landing Page", amount: 399, pages: "1 focused landing page", description: "A polished, conversion-focused landing page for your business." },
