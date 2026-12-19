@@ -1,5 +1,7 @@
 // Single source of truth for page-level SEO. Used by the build step (scripts/prerender-seo.mjs) to write
 // real HTML for each page, and by the browser (applySeo.js) to keep tags right while visitors navigate.
+import { industryExtras } from "../data/industryExtras.js";
+
 export const SITE = "https://biz3x.pages.dev";
 export const ORG_ID = `${SITE}/#organization`;
 export const EMAIL = "biz3xofficial@gmail.com";
@@ -81,6 +83,13 @@ export const routes = [
   { path: "/services/ai-visibility-geo", type: "service", name: "AI visibility & GEO", title: "AI Visibility & Generative Engine Optimisation (GEO) | Biz3X", description: "See whether ChatGPT, Gemini, Perplexity and Google AI mention your business, and fix the listings and website details they rely on. No guaranteed rankings.", h1: "When customers ask AI where to go, does it name you?", summary: "Biz3X checks what AI assistants such as ChatGPT, Gemini, Perplexity and Google AI Mode say about your business and your competitors, fixes the listings and website details they rely on, then checks again. Services: AI Visibility Audit, AI Competitor Analysis, Website AI Readiness Audit, Generative Engine Optimisation (GEO) and AI Visibility Monitoring. No guaranteed AI rankings or recommendations." },
   { path: "/services/online-platform-management", type: "service", name: "Online platform management", title: "Online Platform & Marketplace Management | Biz3X", description: "Maintain restaurant delivery menus, marketplace listings, online store catalogues, grocery delivery details and booking profiles across supported platforms.", h1: "Online platform management", summary: "Accurate listings on delivery apps, marketplaces and booking platforms." },
 ];
+
+// Industry pages show their FAQs on the page (IndustryExtras.jsx); mirror them here for FAQPage markup.
+routes.forEach((r) => {
+  if (r.type !== "industry" || r.faqs) return;
+  const extras = industryExtras[r.path.slice("/industries/".length)];
+  if (extras) r.faqs = extras.faqs;
+});
 
 export const byPath = (path) => {
   const norm = (p) => (p.length > 1 ? p.replace(/\/+$/, "") : p);
