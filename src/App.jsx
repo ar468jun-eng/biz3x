@@ -164,19 +164,22 @@ function CheckoutTestPage() {
   const initialPackage = params.get("packageKey") || (window.location.pathname === "/checkout" ? "starter_bundle" : "checkout_test");
   const [packageKey, setPackageKey] = useState(initialPackage);
   const [includeAiAudit, setIncludeAiAudit] = useState(false);
-  const [supportPlan, setSupportPlan] = useState("none");
+  const [supportPlan, setSupportPlan] = useState("essential");
+  const [includeAds, setIncludeAds] = useState(true);
   const bundle = packageKey === "starter_bundle";
   const packages = {
-    basic: { name: "Landing Page", amount: 399, pages: "1 focused landing page", description: "A polished, conversion-focused landing page for your business." },
-    starter_bundle: { name: "Small Business Starter Bundle", amount: 699, pages: "Up to 3 pages", description: "Home, About and Services / Products / Menu pages, mobile-responsive design, contact form, click-to-call and WhatsApp buttons, Google Maps, social links, basic SEO, sitemap, robots.txt, favicon, basic analytics, testing and deployment." },
-    five_page: { name: "5-page Business Website", amount: 1199, pages: "Up to 5 pages", description: "A complete small-business website with five core pages, responsive design, contact options, SEO basics, testing and deployment." },
-    ten_page: { name: "10-page Business Website", amount: 2499, pages: "Up to 10 pages", description: "A larger business website with up to ten pages, responsive design, contact options, SEO basics, testing and deployment." }
+    basic: { name: "Business Starter", amount: 399, pages: "1 focused landing page", description: "A professional, conversion-focused landing page to establish your business online." },
+    starter_bundle: { name: "Small Business Bundle", amount: 699, pages: "Up to 3 pages", description: "Home, About and Services / Products / Menu pages, mobile-responsive design, contact form, click-to-call and WhatsApp buttons, Google Maps, social links, basic SEO, sitemap, robots.txt, favicon, basic analytics, testing and deployment." },
+    five_page: { name: "Business Professional Bundle", amount: 1199, pages: "Up to 5 pages", description: "A polished five-page business website with responsive design, contact options, SEO basics, testing and deployment." },
+    ten_page: { name: "Corporate Bundle", amount: 2499, pages: "Up to 10 pages", description: "A comprehensive corporate website with up to ten pages, responsive design, structured content, contact options, SEO basics, testing and deployment." },
+    ecommerce: { name: "E-Commerce Bundle", amount: 2999, pages: "Online store", description: "A tailored e-commerce website with product catalogue, shopping cart and checkout. Final scope confirmed before payment." }
   };
   const product = packages[packageKey] || { name: "Biz3X Checkout Test", amount: 1, pages: "Test", description: "A fixed-value live payment test." };
   const buildAndAuditTotal = product.amount + (includeAiAudit && packageKey !== "checkout_test" ? 199 : 0);
   const supportMonthly = supportPlan === "growth" ? 599 : supportPlan === "essential" ? 399 : 0;
-  const recurringMonthly = packageKey === "checkout_test" ? 0 : 49 + supportMonthly;
-  const total = buildAndAuditTotal + (packageKey === "checkout_test" ? 0 : supportMonthly);
+  const adsMonthly = includeAds && supportPlan !== "none" ? 99 : 0;
+  const recurringMonthly = packageKey === "checkout_test" ? 0 : 49 + supportMonthly + adsMonthly;
+  const total = buildAndAuditTotal + (packageKey === "checkout_test" ? 0 : supportMonthly + adsMonthly);
   const money = value => "$" + value.toLocaleString("en-US", {minimumFractionDigits:2,maximumFractionDigits:2});
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("ready");
@@ -221,7 +224,7 @@ function CheckoutTestPage() {
     try {
       const response = await fetch("https://biz3x-checkout.ar468jun.workers.dev/api/create-order", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ packageKey, addons: includeAiAudit ? ["ai_audit"] : [], supportPlan })
+        body: JSON.stringify({ packageKey, addons: [...(includeAiAudit ? ["ai_audit"] : []), ...(includeAds && supportPlan !== "none" ? ["ads_management"] : [])], supportPlan })
       });
       const data = await response.json();
       if (!response.ok || !data.approvalUrl) throw new Error(data.error || "Checkout could not be started.");
@@ -242,10 +245,11 @@ function CheckoutTestPage() {
         {packageKey !== "checkout_test" && status === "ready" && <div style={{display:"grid",gap:10,marginBottom:20}}>
           <label style={{fontSize:13,fontWeight:700,color:"#b9d0d5"}}>Choose your website package</label>
           <select value={packageKey} onChange={event=>setPackageKey(event.target.value)} style={{width:"100%",padding:"15px 14px",borderRadius:10,border:"1px solid rgba(255,255,255,.18)",background:"#102d3a",color:"#fff",fontSize:15}}>
-            <option value="basic">Landing Page — $399</option>
-            <option value="starter_bundle">Small Business Starter Bundle — $699 (Recommended)</option>
-            <option value="five_page">5-page Business Website — $1,199</option>
-            <option value="ten_page">10-page Business Website — $2,499</option>
+            <option value="basic">Business Starter — $399</option>
+            <option value="starter_bundle">Small Business Bundle — $699 (Recommended)</option>
+            <option value="five_page">Business Professional Bundle — $1,199</option>
+            <option value="ten_page">Corporate Bundle — $2,499</option>
+            <option value="ecommerce">E-Commerce Bundle — From $2,999</option>
           </select>
           <div style={{padding:"13px 15px",borderRadius:10,background:"rgba(255,255,255,.04)",color:"#b9cbd0",fontSize:13,lineHeight:1.6}}>
             <strong style={{color:"#e8f2f3"}}>{product.pages}</strong><br/>{product.description}
@@ -254,15 +258,19 @@ function CheckoutTestPage() {
             <input type="checkbox" checked={includeAiAudit} onChange={event=>setIncludeAiAudit(event.target.checked)} style={{marginTop:4,accentColor:"#8fd0c5"}}/>
             <span><strong style={{display:"block",color:"#e5f3ef"}}>Add AI Visibility Audit — $199 one-time</strong><small style={{display:"block",color:"#b5c9cb",lineHeight:1.55,marginTop:4}}>Customer-style AI searches, up to 3 competitors, website AI readiness review, mention/source analysis and prioritised recommendations.</small></span>
           </label>
-          <label style={{fontSize:13,fontWeight:700,color:"#b9d0d5",marginTop:8}}>Choose your ongoing support package (optional)</label>
-          <select value={supportPlan} onChange={event=>setSupportPlan(event.target.value)} style={{width:"100%",padding:"15px 14px",borderRadius:10,border:"1px solid rgba(255,255,255,.18)",background:"#102d3a",color:"#fff",fontSize:15}}>
-            <option value="none">No support package — $0/month</option>
-            <option value="essential">Essential Support — $399/month</option>
-            <option value="growth">Growth Support — $599/month</option>
+          <label style={{fontSize:13,fontWeight:700,color:"#b9d0d5",marginTop:8}}>Choose your ongoing growth support</label>
+          <select value={supportPlan} onChange={event=>{const value=event.target.value;setSupportPlan(value);if(value==="none")setIncludeAds(false);}} style={{width:"100%",padding:"15px 14px",borderRadius:10,border:"1px solid rgba(255,255,255,.18)",background:"#102d3a",color:"#fff",fontSize:15}}>
+            <option value="none">No growth support — $0/month</option>
+            <option value="essential">Small Business Growth — $399/month</option>
+            <option value="growth">Business Growth Plus — $599/month</option>
           </select>
-          <div style={{padding:"13px 15px",borderRadius:10,background:"rgba(255,255,255,.04)",color:"#b9cbd0",fontSize:13,lineHeight:1.6}}>
-            {supportPlan === "essential" ? <><strong style={{color:"#e8f2f3"}}>Essential Support — $399/month</strong><br/>10 social posts and 10 short videos monthly, content planning, captions, scheduling, publishing, Google Business Profile management, standard local SEO, basic website maintenance, quarterly AI visibility check and monthly activity report.</> : supportPlan === "growth" ? <><strong style={{color:"#e8f2f3"}}>Growth Support — $599/month</strong><br/>15 social posts and 15 short videos monthly, content planning, captions, scheduling, publishing, Google Business Profile management, enhanced local SEO, enhanced website maintenance, monthly AI visibility check with competitor comparison, performance report and priority support.</> : "Select Essential or Growth if you would like Biz3X to manage ongoing marketing and business growth activities."}
+          <div style={{padding:"13px 15px",borderRadius:10,background:"rgba(255,255,255,.04)",color:"#b9cbd0",fontSize:13,lineHeight:1.65}}>
+            {supportPlan === "essential" ? <><strong style={{color:"#e8f2f3"}}>Small Business Growth — $399/month</strong><br/>Designed for businesses that need consistent visibility without hiring an in-house marketing team.<ul style={{paddingLeft:19,margin:"8px 0"}}><li>10 social media posts + 10 short-form videos every month</li><li>Content calendar, creative design, captions and hashtags</li><li>Scheduling and publishing across agreed platforms</li><li>Google Business Profile management</li><li>Standard local SEO and business listing updates</li><li>Basic website maintenance and content updates</li><li>Quarterly AI visibility check and monthly activity report</li></ul><strong style={{color:"#d5eee7"}}>Why it matters:</strong> Your business stays active and discoverable, while you spend less time creating posts, updating listings and managing routine digital tasks.</> : supportPlan === "growth" ? <><strong style={{color:"#e8f2f3"}}>Business Growth Plus — $599/month</strong><br/>For businesses ready for a more active, insight-led growth programme.<ul style={{paddingLeft:19,margin:"8px 0"}}><li>15 social media posts + 15 short-form videos every month</li><li>Content planning, creative design, captions and publishing</li><li>Google Business Profile management</li><li>Enhanced local SEO and listing optimisation</li><li>Enhanced website maintenance and content updates</li><li>Monthly AI visibility review with competitor comparison</li><li>Monthly performance report and priority support</li></ul><strong style={{color:"#d5eee7"}}>Why upgrade:</strong> More frequent content, stronger local optimisation and monthly competitor/AI visibility insights help identify gaps and guide better marketing decisions.</> : "No ongoing growth services selected. Ads Campaign Management will also be removed."}
           </div>
+          <label style={{display:"flex",alignItems:"flex-start",gap:11,padding:"14px",borderRadius:10,border:"1px solid rgba(143,208,197,.22)",background:"rgba(143,208,197,.06)",cursor:supportPlan==="none"?"not-allowed":"pointer",opacity:supportPlan==="none"?.55:1}}>
+            <input type="checkbox" checked={includeAds && supportPlan!=="none"} disabled={supportPlan==="none"} onChange={event=>setIncludeAds(event.target.checked)} style={{marginTop:4,accentColor:"#8fd0c5"}}/>
+            <span><strong style={{display:"block",color:"#e5f3ef"}}>Add Ads Campaign Management — $99/month</strong><small style={{display:"block",color:"#b5c9cb",lineHeight:1.55,marginTop:4}}>Selected by default with a growth package. Includes campaign setup, management and optimisation. Advertising budget is not included; you pay Google/Meta directly and approve the spend. If you select No growth support, this add-on is automatically removed.</small></span>
+          </label>
         </div>}
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:16,padding:"20px 0",borderTop:"1px solid rgba(255,255,255,.12)",borderBottom:"1px solid rgba(255,255,255,.12)",marginBottom:18}}>
           <div><strong style={{display:"block",fontSize:17}}>{product.name}</strong><small style={{color:"#9db2b9"}}>Total due today · USD</small></div>
@@ -271,10 +279,12 @@ function CheckoutTestPage() {
         {packageKey !== "checkout_test" && <div style={{padding:"16px 18px",borderRadius:14,background:"rgba(255,255,255,.04)",border:"1px solid rgba(255,255,255,.12)",marginBottom:18}}>
           <strong style={{display:"block",color:"#e8f2f3",marginBottom:8}}>Your payment summary</strong>
           <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7"}}><span>Website package + selected audit</span><strong>{money(buildAndAuditTotal)}</strong></div>
-          {supportMonthly > 0 && <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7",marginTop:7}}><span>First {supportPlan === "growth" ? "Growth" : "Essential"} Support payment due today</span><strong>{money(supportMonthly)}</strong></div>}
+          {supportMonthly > 0 && <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7",marginTop:7}}><span>First growth support payment due today</span><strong>{money(supportMonthly)}</strong></div>}
+          {adsMonthly > 0 && <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7",marginTop:7}}><span>First Ads Campaign Management payment due today</span><strong>{money(adsMonthly)}</strong></div>}
           <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#e8f2f3",marginTop:7}}><strong>Total due today</strong><strong>{money(total)}</strong></div>
           <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7",marginTop:7}}><span>Required hosting after 30 days free</span><strong>$49.00/month</strong></div>
-          {supportMonthly > 0 && <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7",marginTop:7}}><span>{supportPlan === "growth" ? "Growth Support" : "Essential Support"}</span><strong>{money(supportMonthly)}/month</strong></div>}
+          {supportMonthly > 0 && <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7",marginTop:7}}><span>{supportPlan === "growth" ? "Business Growth Plus" : "Small Business Growth"}</span><strong>{money(supportMonthly)}/month</strong></div>}
+          {adsMonthly > 0 && <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7",marginTop:7}}><span>Ads Campaign Management</span><strong>{money(adsMonthly)}/month</strong></div>}
           <div style={{borderTop:"1px solid rgba(255,255,255,.12)",marginTop:10,paddingTop:10,display:"flex",justifyContent:"space-between",gap:12,color:"#bde7dc"}}><strong>Ongoing monthly total after hosting trial</strong><strong>{money(recurringMonthly)}/month</strong></div>
           <small style={{display:"block",color:"#9db2b9",lineHeight:1.55,marginTop:8}}>The website and audit are one-time charges. The first selected support payment is due today; its monthly subscription will be authorised separately. Hosting is free for the first 30 days, then $49/month. The combined recurring total after the hosting trial is shown above.</small>
         </div>}
