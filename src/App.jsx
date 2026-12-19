@@ -163,7 +163,6 @@ function CheckoutTestPage() {
   const params = new URLSearchParams(window.location.search);
   const initialPackage = params.get("packageKey") || (window.location.pathname === "/checkout" ? "starter_bundle" : "checkout_test");
   const [packageKey, setPackageKey] = useState(initialPackage);
-  const [includeAiAudit, setIncludeAiAudit] = useState(false);
   const [supportPlan, setSupportPlan] = useState("essential");
   const [includeAds, setIncludeAds] = useState(true);
   const bundle = packageKey === "starter_bundle";
@@ -175,7 +174,7 @@ function CheckoutTestPage() {
     ecommerce: { name: "E-Commerce Bundle", amount: 2999, pages: "Online store", description: "A tailored e-commerce website with product catalogue, shopping cart and checkout. Final scope confirmed before payment." }
   };
   const product = packages[packageKey] || { name: "Biz3X Checkout Test", amount: 1, pages: "Test", description: "A fixed-value live payment test." };
-  const buildAndAuditTotal = product.amount + (includeAiAudit && packageKey !== "checkout_test" ? 199 : 0);
+  const buildAndAuditTotal = product.amount;
   const supportMonthly = supportPlan === "growth" ? 599 : supportPlan === "essential" ? 399 : 0;
   const adsMonthly = includeAds && supportPlan !== "none" ? 99 : 0;
   const recurringMonthly = packageKey === "checkout_test" ? 0 : 49 + supportMonthly + adsMonthly;
@@ -224,7 +223,7 @@ function CheckoutTestPage() {
     try {
       const response = await fetch("https://biz3x-checkout.ar468jun.workers.dev/api/create-order", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ packageKey, addons: [...(includeAiAudit ? ["ai_audit"] : []), ...(includeAds && supportPlan !== "none" ? ["ads_management"] : [])], supportPlan })
+        body: JSON.stringify({ packageKey, addons: [...(includeAds && supportPlan !== "none" ? ["ads_management"] : [])], supportPlan })
       });
       const data = await response.json();
       if (!response.ok || !data.approvalUrl) throw new Error(data.error || "Checkout could not be started.");
@@ -254,11 +253,7 @@ function CheckoutTestPage() {
           <div style={{padding:"13px 15px",borderRadius:10,background:"linear-gradient(120deg,rgba(51,91,130,.32),rgba(34,53,87,.45))",border:"1px solid rgba(123,177,224,.15)",color:"#c6d5e8",fontSize:13,lineHeight:1.6}}>
             <strong style={{color:"#f3f7ff"}}>{product.pages}</strong><br/>{product.description}
           </div>
-          <label style={{display:"flex",alignItems:"flex-start",gap:11,padding:"14px",borderRadius:10,border:"1px solid rgba(74,221,204,.28)",background:"linear-gradient(110deg,rgba(48,194,181,.11),rgba(95,113,220,.10))",cursor:"pointer"}}>
-            <input type="checkbox" checked={includeAiAudit} onChange={event=>setIncludeAiAudit(event.target.checked)} style={{marginTop:4,accentColor:"#8fd0c5"}}/>
-            <span><strong style={{display:"block",color:"#e5f3ef"}}>Add AI Visibility Audit — $199 one-time</strong><small style={{display:"block",color:"#b5c9cb",lineHeight:1.55,marginTop:4}}>Customer-style AI searches, up to 3 competitors, website AI readiness review, mention/source analysis and prioritised recommendations.</small></span>
-          </label>
-          <label style={{fontSize:13,fontWeight:700,color:"#b9cbe2",marginTop:8}}>Choose your ongoing growth support</label>
+         <label style={{fontSize:13,fontWeight:700,color:"#b9cbe2",marginTop:8}}>Choose your ongoing growth support</label>
           <select value={supportPlan} onChange={event=>{const value=event.target.value;setSupportPlan(value);if(value==="none")setIncludeAds(false);}} style={{width:"100%",padding:"15px 14px",borderRadius:10,border:"1px solid rgba(255,255,255,.18)",background:"#172b49",color:"#fff",fontSize:15}}>
             <option value="none">No growth support — $0/month</option>
             <option value="essential">Small Business Growth — $399/month</option>
@@ -296,7 +291,7 @@ function CheckoutTestPage() {
         {status === "verifying" && <p role="status">Verifying the payment directly with PayPal…</p>}
         {done && <div role="status" style={{padding:18,borderRadius:14,background:"rgba(255,255,255,.05)",border:"1px solid rgba(255,255,255,.12)"}}><strong>{status==="success"?"Payment completed":status==="cancelled"?"Payment cancelled":status==="pending"?"Payment pending":"Verification issue"}</strong><p style={{lineHeight:1.65,color:"#c2d0d4"}}>{message}</p>{orderId&&<small style={{color:"#a9bad1",wordBreak:"break-all"}}>PayPal order: {orderId}</small>}</div>}
         {message && status !== "success" && status !== "cancelled" && status !== "pending" && <p role="alert" style={{color:"#ffb7ae",lineHeight:1.6}}>{message}</p>}
-        {packageKey !== "checkout_test" && <p style={{color:"#a9bad1",fontSize:12,lineHeight:1.6,margin:"22px 0 0"}}>Your selected website package and optional AI Visibility Audit are one-time charges. Required hosting is separate at $49/month after the first 30 days free. No domain purchase is included.</p>}
+        {packageKey !== "checkout_test" && <p style={{color:"#a9bad1",fontSize:12,lineHeight:1.6,margin:"22px 0 0"}}>Your selected website package is a one-time charge. Required hosting is separate at $49/month after the first 30 days free. No domain purchase is included.</p>}
         {!bundle && <p style={{color:"#a9bad1",fontSize:12,lineHeight:1.6,margin:"24px 0 0"}}>Only proceed if you intend to make this $1.00 live charge. Your bank or PayPal may apply its own currency conversion or fees. Biz3X does not capture the payment until PayPal returns and server-side verification succeeds.</p>}
         <a href="/" style={{display:"inline-block",marginTop:22,color:"#63e4d4",fontWeight:700,textDecoration:"none"}}>← Return to Biz3X</a>
       </section>
