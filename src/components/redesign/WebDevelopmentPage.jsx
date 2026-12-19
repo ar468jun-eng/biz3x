@@ -2,14 +2,14 @@ import React, { useEffect, useState } from "react";
 import { ArrowRight, Check, Globe, LayoutDashboard, Palette, ShoppingCart, Smartphone, Search, Plug, Rocket, Wrench } from "lucide-react";
 import ConsultationSection from "./ConsultationSection.jsx";
 import useReveal from "./useReveal.js";
-import { websitePrices, basicWebsiteIncludes, hostingIncludes, hostingNotes } from "../PricingSection.jsx";
+import { websitePrices, landingPageIncludes, hostingIncludes, hostingNotes } from "../PricingSection.jsx";
 
 // Everything on this page comes from what Biz3X already publishes: the website service page
 // ("Website & software solutions") and the pricing page. Prices are imported, not retyped, so they
 // can never drift from the pricing page.
 
 export const webDevFaqs = [
-  ["How much does a website cost?", "Website prices are listed on our pricing page: a basic one-page website is $399, a 5-page website is $1,199, a 10-page website is $2,499, an e-commerce website starts from $2,999 and a redesign starts from $499. Every website also needs hosting at $49 per month. Your proposal confirms the exact scope and price before you commit."],
+  ["How much does a website cost?", "Website prices are listed on our pricing page: a Landing Page is $399, a 5-page website is $1,199, a 10-page website is $2,499, an e-commerce website starts from $2,999 and a redesign starts from $499. Every website also needs hosting at $49 per month. Your proposal confirms the exact scope and price before you commit."],
   ["Is hosting really required?", "Yes. Website hosting at $49 per month is required for every website Biz3X builds. It includes hosting, SSL configuration, basic uptime monitoring, routine backups where supported by the hosting setup and basic technical support."],
   ["Is the domain name included?", "Not unless your proposal says so. Domain registration and renewal are charged separately unless expressly included."],
   ["Will my website rank first on Google?", "We can't promise rankings. A basic on-page SEO setup is part of the basic website, and our Digital marketing & SEO service can build on it. Search results depend on many things outside anyone's control."],
@@ -17,7 +17,7 @@ export const webDevFaqs = [
 ];
 
 const kinds = [
-  [Globe, "One-page website", "A focused page with your business details, services and a way to get in touch.", "Basic one-page business website"],
+  [Globe, "Landing Page", "A focused page with your business details, services and a way to get in touch.", "Landing Page"],
   [Smartphone, "Multi-page business website", "Service pages, an about page and clear paths to contact you, for businesses that need more room.", "5-page business website"],
   [ShoppingCart, "Online store", "A storefront with a product catalogue and enquiry or checkout journeys, planned around how you sell.", "E-commerce website"],
   [Palette, "Website redesign", "A refresh for an outdated site, so it looks professional and works on every screen.", "Website redesign"],
@@ -26,7 +26,7 @@ const kinds = [
 
 const essentials = [
   [Smartphone, "Responsive on every screen", "Mobile-friendly design, tested across devices before launch."],
-  [Search, "SEO-ready foundations", "Basic on-page SEO setup on every basic website. Our SEO service can build on it."],
+  [Search, "SEO-ready foundations", "Basic on-page SEO setup on every Landing Page. Our SEO service can build on it."],
   [Plug, "Forms & integrations", "Enquiry forms, notifications, API connections and third-party system integrations, as agreed."],
   [Check, "Secure hosting", "SSL configuration, basic uptime monitoring and routine backups where supported."],
   [Rocket, "Launch & handover", "Deployment, launch support and documentation, so you know how your site works."],
@@ -108,7 +108,7 @@ export default function WebDevelopmentPage({ contactForm }) {
     document.title = "Website Design & Development | Biz3X";
     let meta = document.querySelector('meta[name="description"]');
     if (!meta) { meta = document.createElement("meta"); meta.name = "description"; document.head.appendChild(meta); }
-    meta.content = "Responsive business websites, online stores, redesigns and web apps from Biz3X. One-page websites from $399. Scope and price agreed in writing before work begins.";
+    meta.content = "Responsive business websites, online stores, redesigns and web apps from Biz3X. Landing Pages from $399. Scope and price agreed in writing before work begins.";
     return () => { document.title = prev; };
   }, []);
   const priceOf = (label) => (websitePrices.find(([l]) => l === label) || [])[1];
@@ -119,14 +119,14 @@ export default function WebDevelopmentPage({ contactForm }) {
           <p className="rd-lab">Website design &amp; development</p>
           <h1 className="rd-ind-h1">A website that makes it easy for customers to choose you.</h1>
           <div className="rd-hero-row">
-            <p className="rd-hero-copy rd-panel rd-rv">From a simple one-page site to an online store or a custom web app, Biz3X plans, designs, builds and launches a website around how your business works. Remotely, with the scope and price agreed in writing first.</p>
+            <p className="rd-hero-copy rd-panel rd-rv">From a focused Landing Page to an online store or a custom web app, Biz3X plans, designs, builds and launches a website around how your business works. Remotely, with the scope and price agreed in writing first.</p>
             <div className="rd-ctas rd-rv">
               <a className="rd-btn" href="#contact">Schedule a consultation <ArrowRight size={18} /></a>
               <a className="rd-ul rd-light" href="/pricing">See pricing</a>
             </div>
           </div>
           <div className="rd-chips rd-ind-chips rd-rv" style={{ marginTop: 28 }}>
-            <b>Websites from {priceOf("Basic one-page business website")}</b>
+            <b>Websites from {priceOf("Landing Page")}</b>
             <span>Hosting $49/month required</span>
           </div>
         </div>
@@ -176,10 +176,10 @@ export default function WebDevelopmentPage({ contactForm }) {
                 {hostingNotes.filter((n) => !/Essential and Growth/.test(n)).map((t) => <li className="rd-rv" key={t}><Check size={18} /><span>{t}</span></li>)}
               </ul>
             </div>
-            <aside className="rd-listing rd-rv" aria-label="What a basic website and hosting include">
+            <aside className="rd-listing rd-rv" aria-label="What a Landing Page and hosting include">
               <span className="rd-listing-tag">What is included</span>
-              <div className="rd-listing-top"><div className="rd-listing-pin"><Globe size={22} /></div><div><b>Basic one-page website</b><small>{priceOf("Basic one-page business website")} one-time build</small></div></div>
-              <ul>{basicWebsiteIncludes.map((r) => <li key={r}><Check size={16} /><span>{r}</span></li>)}</ul>
+              <div className="rd-listing-top"><div className="rd-listing-pin"><Globe size={22} /></div><div><b>Landing Page</b><small>{priceOf("Basic one-page business website")} one-time build</small></div></div>
+              <ul>{landingPageIncludes.map((r) => <li key={r}><Check size={16} /><span>{r}</span></li>)}</ul>
               <div className="rd-listing-top" style={{ marginTop: 22 }}><div className="rd-listing-pin"><Check size={22} /></div><div><b>Hosting, $49/month</b><small>Required for every website we build</small></div></div>
               <ul>{hostingIncludes.map((r) => <li key={r}><Check size={16} /><span>{r}</span></li>)}</ul>
             </aside>
