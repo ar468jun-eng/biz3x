@@ -1,6 +1,7 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
+import ChristmasOverlay from "./components/ChristmasOverlay.jsx";
 import "./styles.css";
 
 class AppErrorBoundary extends React.Component {
@@ -35,7 +36,10 @@ const rootElement = document.getElementById("root");
 if (rootElement) {
   try {
     createRoot(rootElement).render(
-      <React.StrictMode><AppErrorBoundary><App /></AppErrorBoundary></React.StrictMode>
+      <React.StrictMode>
+        <AppErrorBoundary><App /></AppErrorBoundary>
+        <ChristmasOverlay />
+      </React.StrictMode>
     );
   } catch (error) {
     console.error("Biz3X failed to start:", error);
