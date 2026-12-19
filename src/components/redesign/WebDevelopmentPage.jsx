@@ -178,7 +178,7 @@ export default function WebDevelopmentPage({ contactForm }) {
             </div>
             <aside className="rd-listing rd-rv" aria-label="What a Landing Page and hosting include">
               <span className="rd-listing-tag">What is included</span>
-              <div className="rd-listing-top"><div className="rd-listing-pin"><Globe size={22} /></div><div><b>Landing Page</b><small>{priceOf("Basic one-page business website")} one-time build</small></div></div>
+              <div className="rd-listing-top"><div className="rd-listing-pin"><Globe size={22} /></div><div><b>Landing Page</b><small>{priceOf("Landing Page")} one-time build</small></div></div>
               <ul>{landingPageIncludes.map((r) => <li key={r}><Check size={16} /><span>{r}</span></li>)}</ul>
               <div className="rd-listing-top" style={{ marginTop: 22 }}><div className="rd-listing-pin"><Check size={22} /></div><div><b>Hosting, $49/month</b><small>Required for every website we build</small></div></div>
               <ul>{hostingIncludes.map((r) => <li key={r}><Check size={16} /><span>{r}</span></li>)}</ul>
