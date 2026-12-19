@@ -58,7 +58,7 @@ const adsTerms = [
 ];
 
 export const websitePrices = [
-  ["Basic one-page business website", "$399"],
+  ["Landing Page", "$399"],
   ["5-page business website", "$1,199"],
   ["10-page business website", "$2,499"],
   ["E-commerce website", "From $2,999"],
@@ -88,7 +88,7 @@ export const aiNotes = [
   "Essential and Growth packages include a lighter AI visibility check; the audit is a deeper one-time review.",
 ];
 
-export const basicWebsiteIncludes = [
+export const landingPageIncludes = [
   "Responsive, mobile-friendly design",
   "Business information and service details",
   "Contact and enquiry section",
@@ -224,8 +224,8 @@ export default function PricingSection() {
               <li className="pricing-host-row"><span>Website hosting (required)</span><b>$49</b><small>per month</small></li>
             </ul>
             <div className="pricing-includes-box">
-              <h4>Basic one-page website includes</h4>
-              <CheckList items={basicWebsiteIncludes} />
+              <h4>Landing Page includes</h4>
+              <CheckList items={landingPageIncludes} />
             </div>
           </div>
           <div className="pricing-hosting">
