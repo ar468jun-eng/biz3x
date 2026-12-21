@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import ChristmasOverlay from "./components/ChristmasOverlay.jsx";
 import WhatsAppButton from "./components/WhatsAppButton.jsx";
-import { MobileCtaBar, ChatNudge } from "./components/ConversionKit.jsx";
+import { MobileCtaBar, ChatNudge, PersistentLaunchOfferCta } from "./components/ConversionKit.jsx";
 import { initAnalytics, trackClicks, trackChat } from "./lib/analytics.js";
 import "./styles.css";
 
@@ -47,6 +47,7 @@ if (rootElement) {
         <AppErrorBoundary><App /></AppErrorBoundary>
         <ChristmasOverlay />
         <WhatsAppButton />
+        <PersistentLaunchOfferCta />
         <MobileCtaBar />
         <ChatNudge />
       </React.StrictMode>
