@@ -1,14 +1,34 @@
 import React, { useEffect, useState } from "react";
-import { CalendarCheck, MessageCircle, Mail, X } from "lucide-react";
+import { CalendarCheck, MessageCircle, Mail, X, ArrowRight, Sparkles } from "lucide-react";
 import { whatsappHref, CONTACT_EMAIL } from "../lib/contact.js";
 import { track } from "../lib/analytics.js";
 import "./conversion.css";
 
-const HIDDEN_PATHS = ["/checkout", "/payment-status", "/unsubscribe"];
+const HIDDEN_PATHS = ["/checkout", "/payment-status", "/unsubscribe", "/business-launch", "/checkout-subscription-test", "/checkout-test"];
 const hiddenHere = () => {
-  const p = window.location.pathname.replace(/\/+$/, "") || "/";
+  const p = window.location.pathname.replace(/\\/+$/, "") || "/";
   return HIDDEN_PATHS.some((x) => p.startsWith(x));
 };
+
+// A site-wide route back to the active $99 Business Launch Offer. This stays available
+// while visitors browse other pages; it sends them to the registration page, never directly
+// to payment, so they can review the offer and explicitly authorize checkout.
+export function PersistentLaunchOfferCta() {
+  if (hiddenHere()) return null;
+  return (
+    <a
+      className="b3x-launch-cta"
+      href="https://biz3xglobal.com/business-launch/"
+      data-cta="persistent-business-launch"
+      onClick={() => track("business_launch_cta_click", { source: "persistent_sitewide" })}
+      aria-label="Return to the Biz3X Business Launch Offer: 99 dollars setup and 49 dollars monthly hosting"
+    >
+      <span className="b3x-launch-cta-icon" aria-hidden="true"><Sparkles size={17} /></span>
+      <span className="b3x-launch-cta-copy"><strong>Business Launch Offer</strong><small>$99 setup · $49/month hosting</small></span>
+      <span className="b3x-launch-cta-action">Get started <ArrowRight size={16} /></span>
+    </a>
+  );
+}
 
 // Opens the live chat inside the current page. It never opens a new tab or window: if the chat widget
 // is still loading, the request is held and the chat opens the moment the widget is ready.
