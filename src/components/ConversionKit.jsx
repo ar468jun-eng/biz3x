@@ -10,21 +10,20 @@ const hiddenHere = () => {
   return HIDDEN_PATHS.some((x) => p.startsWith(x));
 };
 
-// Opens the live chat. If the chat widget is unavailable (blocked, still loading or not
-// configured for this domain), fall back to the hosted Tawk chat page in a new tab.
+// Opens the live chat inside the current page. It never opens a new tab or window: if the chat widget
+// is still loading, the request is held and the chat opens the moment the widget is ready.
 export function openChat(source = "button") {
   track("chat_open_request", { source });
-  const api = window.Tawk_API;
-  if (api && typeof api.maximize === "function") {
-    try { api.maximize(); } catch { /* fall through to the fallback below */ }
-    window.setTimeout(() => {
-      let open = false;
-      try { open = !!api.isChatMaximized?.(); } catch { /* ignore */ }
-      if (!open) window.open("/chat", "_blank", "noopener");
-    }, 1400);
+  const api = (window.Tawk_API = window.Tawk_API || {});
+  if (typeof api.maximize === "function" && (api.onLoaded || api.isChatMaximized)) {
+    try { api.maximize(); } catch { /* the widget will open on load below */ }
     return;
   }
-  window.open("/chat", "_blank", "noopener");
+  const previous = api.onLoad;
+  api.onLoad = function (...args) {
+    if (typeof previous === "function") previous.apply(this, args);
+    try { api.maximize(); } catch { /* ignore */ }
+  };
 }
 
 // Mobile only: a bottom bar with the three fastest ways to reach us. It appears after the

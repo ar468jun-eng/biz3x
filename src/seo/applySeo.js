@@ -1,4 +1,4 @@
-import { byPath, SITE } from "./routes.js";
+import { byPath, pageUrl } from "./routes.js";
 
 const setMeta = (selector, attr, key, value) => {
   let el = document.head.querySelector(selector);
@@ -11,7 +11,7 @@ const setMeta = (selector, attr, key, value) => {
 export default function applySeo(pathname) {
   const r = byPath(pathname);
   if (!r) return;
-  const canonicalUrl = `${SITE}${r.path}`;
+  const canonicalUrl = pageUrl(r);
   if (document.title !== r.title) document.title = r.title;
   setMeta('meta[name="description"]', "name", "description", r.description);
   setMeta('meta[property="og:title"]', "property", "og:title", r.title);

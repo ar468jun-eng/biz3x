@@ -1,15 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { routes, homeFaqs, SITE } from "../src/seo/routes.js";
+import { routes, homeFaqs, SITE, pageUrl } from "../src/seo/routes.js";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
 test("every SEO route is listed in the sitemap, and the sitemap only lists real pages", () => {
   const xml = read("public/sitemap.xml");
   const listed = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  for (const r of routes) assert.ok(listed.includes(`${SITE}${r.path}`), `sitemap is missing ${r.path}`);
-  const known = new Set(routes.map((r) => `${SITE}${r.path}`));
+  for (const r of routes) assert.ok(listed.includes(pageUrl(r)), `sitemap is missing ${r.path}`);
+  const known = new Set(routes.map((r) => pageUrl(r)));
   for (const u of listed) {
     if (u.includes("/insights/")) continue; // articles are published from the admin area
     assert.ok(known.has(u), `sitemap lists ${u}, which has no SEO entry`);

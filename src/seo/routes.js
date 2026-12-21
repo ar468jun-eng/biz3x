@@ -80,7 +80,20 @@ export const routes = [
   { path: "/services/e-commerce-order-processing-support", type: "service", name: "E-commerce & order processing support", title: "E-Commerce & Online Order Processing Support | Biz3X", description: "Manage product listings, catalogue updates, order queues, fulfilment coordination, returns administration and customer enquiries with Biz3X e-commerce support.", h1: "E-commerce & order processing support", summary: "Product listings, catalogue updates, order monitoring and customer enquiries." },
   { path: "/services/ai-visibility-geo", type: "service", name: "AI visibility & GEO", title: "AI Visibility & Generative Engine Optimisation (GEO) | Biz3X", description: "See whether ChatGPT, Gemini, Perplexity and Google AI mention your business, and fix the listings and website details they rely on. No guaranteed rankings.", h1: "When customers ask AI where to go, does it name you?", summary: "Biz3X checks what AI assistants such as ChatGPT, Gemini, Perplexity and Google AI Mode say about your business and your competitors, fixes the listings and website details they rely on, then checks again. Services: AI Visibility Audit, AI Competitor Analysis, Website AI Readiness Audit, Generative Engine Optimisation (GEO) and AI Visibility Monitoring. No guaranteed AI rankings or recommendations." },
   { path: "/services/online-platform-management", type: "service", name: "Online platform management", title: "Online Platform & Marketplace Management | Biz3X", description: "Maintain restaurant delivery menus, marketplace listings, online store catalogues, grocery delivery details and booking profiles across supported platforms.", h1: "Online platform management", summary: "Accurate listings on delivery apps, marketplaces and booking platforms." },
+  { path: "/business-launch", origin: "https://biz3xglobal.com", type: "offer", title: "$99 Business Website Launch Offer | Biz3X",
+    description: "Get a custom, mobile-ready business landing page for a $99 one-time setup plus $49/month hosting. Register in minutes and check out securely with PayPal.",
+    h1: "Your business deserves a better first impression.",
+    summary: "The Biz3X Business Launch offer gives a small business a professional, mobile-ready landing page where customers can see what it does and get in touch. Pay a $99 one-time setup fee and $49 per month for hosting, both authorized through PayPal.",
+    points: ["$99 one-time setup fee, then $49 per month hosting subscription.", "A custom business landing page that works on mobile, tablet and desktop.", "A business details and contact enquiry section.", "Secure checkout through PayPal; payment is complete only when PayPal confirms the subscription.", "No artificial customer limit."],
+    faqs: [
+      ["What do I pay for the Business Launch offer?", "A one-time $99 setup fee, then a $49 monthly hosting subscription. Both are authorized through PayPal at checkout."],
+      ["Do I need a website already?", "No. Biz3X builds a custom business landing page from the details you share in the registration form."],
+      ["Is checkout secure?", "Yes. Payment is handled by PayPal, and your order is not complete until PayPal confirms the subscription."],
+      ["Can I use my own domain name?", "Enter your preferred domain name in the registration form and the Biz3X team will follow up with you."]
+    ] },
 ];
+
+export const pageUrl = (r) => `${r.origin || SITE}${r.path}`;
 
 export const byPath = (path) => {
   const norm = (p) => (p.length > 1 ? p.replace(/\/+$/, "") : p);
