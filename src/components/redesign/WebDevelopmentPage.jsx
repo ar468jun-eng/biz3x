@@ -9,7 +9,7 @@ import { websitePrices, landingPageIncludes, hostingIncludes, hostingNotes } fro
 // can never drift from the pricing page.
 
 export const webDevFaqs = [
-  ["How much does a website cost?", "Website prices are listed on our pricing page: a Landing Page is $399, a 5-page website is $1,199, a 10-page website is $2,499, an e-commerce website starts from $2,999 and a redesign starts from $499. Every website also needs hosting at $49 per month. Your proposal confirms the exact scope and price before you commit."],
+  ["How much does a website cost?", "Website prices are listed on our pricing page: a Landing Page is $399, a 5-page website is $1,199, a 10-page website is $2,499, an e-commerce website starts from $2,999 and a redesign starts from $599. Every website also needs hosting at $49 per month. Your proposal confirms the exact scope and price before you commit."],
   ["Is hosting really required?", "Yes. Website hosting at $49 per month is required for every website Biz3X builds. It includes hosting, SSL configuration, basic uptime monitoring, routine backups where supported by the hosting setup and basic technical support."],
   ["Is the domain name included?", "Not unless your proposal says so. Domain registration and renewal are charged separately unless expressly included."],
   ["Will my website rank first on Google?", "We can't promise rankings. A basic on-page SEO setup is part of the basic website, and our Digital marketing & SEO service can build on it. Search results depend on many things outside anyone's control."],
