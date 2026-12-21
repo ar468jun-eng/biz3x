@@ -23,9 +23,12 @@
 .rd-cta-stack{display:flex;flex-direction:column;gap:12px}
 /* On phones the booking button must be visible without scrolling past the long intro. */
 @media(max-width:760px){
-  .rd-hero-row{flex-direction:column;align-items:stretch}
-  .rd-hero-row .rd-ctas{order:-1;width:100%}
-  .rd-hero-row .rd-ctas .rd-btn{width:100%;justify-content:center}
+  .rd-hero-row{flex-direction:column;align-items:stretch;margin-top:24px}
+  .rd-hero-row .rd-cta-stack{order:-1;width:100%}
+  .rd-hero-row .rd-cta-stack .rd-ctas{flex-direction:column;align-items:stretch;gap:14px}
+  .rd-hero-row .rd-cta-stack .rd-btn{width:100%;justify-content:center}
+  .rd-hero-row .rd-cta-stack .rd-ul{text-align:center}
+  .rd-hero-proof{flex-direction:column;gap:6px}
 }
 /* Form helper text */
 .form-promise{display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 0 0;color:#475569;font-size:13.5px}
