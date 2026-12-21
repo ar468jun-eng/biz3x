@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ArrowRight, CheckCircle2, ShieldCheck, LoaderCircle, MessageCircle, Eye } from "lucide-react";
-import { supabase } from "../lib/supabase";
+import { ArrowRight, CheckCircle2, ShieldCheck, LoaderCircle, MessageCircle } from "lucide-react";
 import { openChat } from "./ConversionKit.jsx";
 import "./business-launch.css";
 import "./business-launch-motion.css";
@@ -26,19 +25,6 @@ export default function BusinessLaunchPage() {
   const [error,setError] = useState("");
   const [registrationId,setRegistrationId] = useState("");
   const [paymentState,setPaymentState] = useState("ready");
-  const [visits,setVisits] = useState(null);
-
-  // Visit counter: counts once per browser session, then only reads. Hidden if the counter is unavailable.
-  useEffect(() => {
-    if (!supabase) return;
-    let counted = false;
-    try { counted = window.sessionStorage.getItem("b3x_launch_visit") === "1"; } catch { /* storage unavailable */ }
-    supabase.rpc("record_page_visit", { p_slug:"business-launch", p_count:!counted }).then(({ data, error:rpcError }) => {
-      if (rpcError || typeof data !== "number") return;
-      try { window.sessionStorage.setItem("b3x_launch_visit","1"); } catch { /* ignore */ }
-      setVisits(data);
-    }).catch(() => {});
-  },[]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -117,7 +103,6 @@ export default function BusinessLaunchPage() {
 
   return (
     <main className="bl">
-      {visits !== null && <div className="bl-visits" role="status"><Eye size={16} aria-hidden="true"/> <strong>{visits.toLocaleString("en-US")}</strong> visits to this offer page</div>}
       <header className="bl-top"><div className="bl-wrap">
         <nav className="bl-nav"><a className="bl-logo" href="https://biz3xglobal.com" aria-label="Biz3X home">BIZ<i>3</i>X</a><a href="https://biz3xglobal.com">Back to Biz3X</a></nav>
         {paymentState === "verifying" ? <section className="bl-status"><LoaderCircle size={38}/><h1>Verifying your subscription</h1><p>We're confirming the payment directly with PayPal. Please keep this page open.</p></section> :

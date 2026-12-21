@@ -1,6 +1,6 @@
 /* Business Launch page — intentional motion and hero-space treatment */
 .bl-top{position:relative;isolation:isolate;overflow:hidden}
-.bl-top::before,.bl-top::after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(2px)}
+.bl-top::before,.bl-top::after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;}
 .bl-top::before{width:560px;height:560px;right:-120px;top:70px;background:radial-gradient(circle,rgba(255,184,28,.15),rgba(0,163,163,.09) 38%,transparent 70%);animation:bl-aura-drift 13s ease-in-out infinite alternate}
 .bl-top::after{width:420px;height:420px;left:-250px;top:120px;border:1px solid rgba(255,255,255,.09);box-shadow:0 0 0 38px rgba(255,255,255,.018),0 0 0 76px rgba(255,255,255,.014);animation:bl-orbit-breathe 10s ease-in-out infinite}
 .bl-hero{position:relative}
@@ -9,7 +9,7 @@
 .bl-hero h1::after{content:"";display:block;width:76px;height:4px;margin-top:22px;border-radius:9px;background:linear-gradient(90deg,var(--amber),rgba(255,184,28,0))}
 .bl-mock{position:relative;isolation:isolate;transform:perspective(1100px) rotateY(-8deg) rotateX(3deg) rotate(1deg);transform-origin:center;animation:bl-mock-float 7s ease-in-out infinite;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
 .bl-mock:hover{transform:perspective(1100px) rotateY(-2deg) rotateX(0) rotate(0);box-shadow:0 38px 90px -20px rgba(0,0,0,.68)}
-.bl-mock::before,.bl-mock::after{position:absolute;z-index:3;display:flex;align-items:center;gap:9px;padding:12px 16px;border:1px solid rgba(255,255,255,.62);border-radius:13px;background:rgba(255,255,255,.94);box-shadow:0 16px 40px rgba(0,0,0,.22);color:var(--navy);font:700 13px/1.2 Inter,system-ui,sans-serif;backdrop-filter:blur(14px);white-space:nowrap}
+.bl-mock::before,.bl-mock::after{position:absolute;z-index:3;display:flex;align-items:center;gap:9px;padding:12px 16px;border:1px solid rgba(255,255,255,.62);border-radius:13px;background:rgba(255,255,255,.94);box-shadow:0 16px 40px rgba(0,0,0,.22);color:var(--navy);font:700 13px/1.2 Inter,system-ui,sans-serif;white-space:nowrap}
 .bl-mock::before{content:"✦  Made for your business";right:-24px;top:16%;animation:bl-chip-float 5.5s ease-in-out infinite}
 .bl-mock::after{content:"↗  Ready to grow";left:-28px;bottom:13%;animation:bl-chip-float 6.5s ease-in-out infinite reverse}
 .bl-bar{background:#e8edf5}

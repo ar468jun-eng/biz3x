@@ -130,14 +130,20 @@
       var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
       // Keep the chat in the bottom-right corner, a little closer to the edge on small screens.
       Tawk_API.customStyle = { visibility: { desktop: { position: "br", xOffset: 16, yOffset: 16 }, mobile: { position: "br", xOffset: 10, yOffset: 10 } } };
-      (function () {
-        var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
-        s1.async = true;
-        s1.src = "https://embed.tawk.to/6b1b4883d2407843c541ba95/1k9h96gtt";
-        s1.charset = "UTF-8";
-        s1.setAttribute("crossorigin", "*");
-        s0.parentNode.insertBefore(s1, s0);
-      })();
+      // Defer the third-party chat bundle until the page has had time to render.
+      // If a visitor clicks Chat before then, ConversionKit's onLoad handler is already queued.
+      window.setTimeout(function () {
+        (function () {
+          if (window.Tawk_API && window.Tawk_API.__biz3xLoaded) return;
+          var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
+          s1.async = true;
+          s1.src = "https://embed.tawk.to/6b1b4883d2407843c541ba95/1k9h96gtt";
+          s1.charset = "UTF-8";
+          s1.setAttribute("crossorigin", "*");
+          window.Tawk_API.__biz3xLoaded = true;
+          s0.parentNode.insertBefore(s1, s0);
+        })();
+      }, 4500);
     </script>
     <!--End of Tawk.to Script-->
 
