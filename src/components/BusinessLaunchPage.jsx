@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ArrowRight, CheckCircle2, ShieldCheck, LoaderCircle, MessageCircle, Eye } from "lucide-react";
-import { supabase } from "../lib/supabase";
+import { ArrowRight, CheckCircle2, ShieldCheck, LoaderCircle, MessageCircle } from "lucide-react";
 import { openChat } from "./ConversionKit.jsx";
 import "./business-launch.css";
 import "./business-launch-motion.css";
