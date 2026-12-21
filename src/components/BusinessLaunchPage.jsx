@@ -3,7 +3,8 @@ import { ArrowRight, CheckCircle2, ShieldCheck, LoaderCircle, MessageCircle, Eye
 import { supabase } from "../lib/supabase";
 import { openChat } from "./ConversionKit.jsx";
 import "./business-launch.css";
-
+import "./business-launch-motion.css";
+ 
 const CHECKOUT_API = "https://biz3x-checkout.ar468jun.workers.dev";
 const INDUSTRIES = [
   "Restaurant / Food & Beverage","Retail / Grocery / Liquor Store","Salon / Beauty / Makeup Artist",
