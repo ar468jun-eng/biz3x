@@ -1,7 +1,15 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
+import ChristmasOverlay from "./components/ChristmasOverlay.jsx";
+import WhatsAppButton from "./components/WhatsAppButton.jsx";
+import { MobileCtaBar, ChatNudge } from "./components/ConversionKit.jsx";
+import { initAnalytics, trackClicks, trackChat } from "./lib/analytics.js";
 import "./styles.css";
+
+initAnalytics();
+trackClicks();
+trackChat();
 
 class AppErrorBoundary extends React.Component {
   constructor(props) {
@@ -35,7 +43,13 @@ const rootElement = document.getElementById("root");
 if (rootElement) {
   try {
     createRoot(rootElement).render(
-      <React.StrictMode><AppErrorBoundary><App /></AppErrorBoundary></React.StrictMode>
+      <React.StrictMode>
+        <AppErrorBoundary><App /></AppErrorBoundary>
+        <ChristmasOverlay />
+        <WhatsAppButton />
+        <MobileCtaBar />
+        <ChatNudge />
+      </React.StrictMode>
     );
   } catch (error) {
     console.error("Biz3X failed to start:", error);

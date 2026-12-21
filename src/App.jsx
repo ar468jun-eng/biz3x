@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { track } from "./lib/analytics.js";
+import { whatsappHref, BOOKING_URL } from "./lib/contact.js";
 import AuthModal from "./components/AuthModal.jsx";
 import ClientDashboard from "./components/ClientDashboard.jsx";
 import WorkspaceErrorBoundary from "./components/WorkspaceErrorBoundary.jsx";
@@ -19,6 +21,7 @@ import SiteChrome, { SiteHeader, SiteFooter } from "./components/redesign/SiteCh
 import "./components/redesign/redesign.css";
 import "./components/redesign/polish.css";
 import FirstVisitPage from "./components/FirstVisitPage.jsx";
+import BusinessLaunchPage from "./components/BusinessLaunchPage.jsx";
 import { InsightsHome, InsightsArticle, InsightsAdmin, LegalPage } from "./components/InsightsBlog.jsx";
 import { supabase } from "./lib/supabase";
 import { buildEnquiryPayload, validateEnquiry } from "./lib/validation.js";
@@ -154,6 +157,220 @@ function UnsubscribePage() {
         )}
         <p style={{ color: "#91a5ad", fontSize:14, lineHeight: 1.6, margin: "26px 0 0" }}>This request applies to Biz3X marketing communications and newsletters. Essential service or account messages, if applicable, may still be sent.</p>
         <a href="/" style={{ display: "inline-block", marginTop: 24, color: "#9edbd0", fontSize: 13, fontWeight: 700, textDecoration: "none" }}>← Return to Biz3X</a>
+      </section>
+    </main>
+  );
+}
+
+
+function SubscriptionCheckoutTestPage() {
+  const query = new URLSearchParams(window.location.search);
+  const subscriptionId = query.get("subscription_id") || query.get("subscriptionID");
+  const approved = query.get("subscription") === "approved" || Boolean(subscriptionId);
+  const cancelled = query.get("subscription") === "cancelled";
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState(cancelled ? "cancelled" : approved ? "verifying" : "ready");
+  const [message, setMessage] = useState(cancelled ? "You cancelled the PayPal subscription approval. No subscription was activated." : "");
+  const [reference, setReference] = useState(subscriptionId || "");
+  useEffect(() => {
+    if (!subscriptionId) {
+      if (approved) { setStatus("pending"); setMessage("PayPal returned without a subscription reference. Please contact Biz3X before retrying."); }
+      return;
+    }
+    let active = true;
+    fetch("https://biz3x-checkout.ar468jun.workers.dev/api/verify-subscription", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ subscriptionID: subscriptionId })
+    }).then(async response => {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Subscription verification failed.");
+      if (!active) return;
+      setStatus(data.status === "ACTIVE" ? "success" : "pending");
+      setMessage(data.status === "ACTIVE" ? "PayPal has confirmed the $1.00 test subscription is ACTIVE. Biz3X has verified the subscription server-side." : data.error || "PayPal has not confirmed an active subscription yet. Do not retry until checked.");
+    }).catch(error => { if (active) { setStatus("error"); setMessage(error.message || "We could not verify this subscription."); } });
+    return () => { active = false; };
+  }, [subscriptionId, approved]);
+  const start = async () => {
+    if (busy) return;
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("https://biz3x-checkout.ar468jun.workers.dev/api/create-subscription", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ service: "test" })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.approvalUrl) throw new Error(data.error || "Could not create the test subscription.");
+      setReference(data.id || "");
+      window.location.assign(data.approvalUrl);
+    } catch (error) { setMessage(error.message || "Could not start subscription approval."); setBusy(false); }
+  };
+  const finished = ["success", "cancelled", "pending", "error"].includes(status);
+  return (
+    <main className="biz3x-checkout-page" style={{minHeight:"100vh",display:"grid",placeItems:"center",padding:"36px 18px",background:"radial-gradient(ellipse at 12% 8%,rgba(44,214,204,.22),transparent 36%),radial-gradient(ellipse at 88% 85%,rgba(245,130,31,.13),transparent 34%),#080f20",color:"#f4f7f8"}}>
+      <section className="biz3x-checkout-card" style={{width:"100%",maxWidth:660,padding:"clamp(26px,5vw,48px)",border:"1px solid rgba(119,210,225,.22)",borderRadius:24,background:"linear-gradient(155deg,rgba(20,39,64,.98),rgba(13,25,45,.98))",boxShadow:"0 28px 90px rgba(0,0,0,.48)"}}>
+        <a href="/" style={{display:"inline-flex",marginBottom:30}}><img src="/biz3x-logo-600.png" alt="Biz3X" style={{width:126,height:"auto",background:"#fff",borderRadius:10,padding:8}} /></a>
+        <p style={{color:"#55e2d2",fontSize:12,fontWeight:800,letterSpacing:".18em"}}>PAYPAL SUBSCRIPTION TEST</p>
+        <h1 style={{fontSize:"clamp(32px,6vw,46px)",lineHeight:1.08,letterSpacing:"-.04em"}}>Biz3X test product</h1>
+        <p style={{color:"#c6d5e8",lineHeight:1.7}}>A dedicated live PayPal subscription test using the plan you created in PayPal.</p>
+        <div style={{padding:18,borderRadius:14,background:"rgba(255,255,255,.045)",border:"1px solid rgba(255,255,255,.12)",margin:"22px 0"}}>
+          <div style={{display:"flex",justifyContent:"space-between",gap:12}}><strong>Test subscription</strong><strong style={{fontSize:25}}>$1.00 USD</strong></div>
+          <p style={{color:"#c6d5e8",fontSize:14,lineHeight:1.6,marginBottom:0}}>One monthly billing cycle · One cycle only · $0 setup fee · No tax.</p>
+        </div>
+        {status === "ready" && <button type="button" onClick={start} disabled={busy} style={{width:"100%",minHeight:56,border:0,borderRadius:12,background:"linear-gradient(105deg,#4ce0d0,#8be7c2)",color:"#071b2a",fontSize:16,fontWeight:800,cursor:busy?"wait":"pointer"}}>{busy ? "Connecting to PayPal…" : "Continue to PayPal · $1.00"}</button>}
+        {status === "verifying" && <p role="status">Verifying subscription directly with PayPal…</p>}
+        {finished && <div role="status" style={{padding:18,borderRadius:14,background:"rgba(255,255,255,.05)",border:"1px solid rgba(255,255,255,.12)"}}><strong>{status === "success" ? "Subscription verified" : status === "cancelled" ? "Approval cancelled" : status === "pending" ? "Verification pending" : "Verification issue"}</strong><p style={{color:"#c6d5e8",lineHeight:1.65}}>{message}</p>{reference && <small style={{color:"#a9bad1",wordBreak:"break-all"}}>PayPal subscription: {reference}</small>}</div>}
+        {message && status !== "success" && status !== "cancelled" && status !== "pending" && <p role="alert" style={{color:"#ffb7ae"}}>{message}</p>}
+        <p style={{color:"#a9bad1",fontSize:12,lineHeight:1.6,marginTop:22}}>This is a live PayPal test. PayPal will display the final billing terms before you approve. Do not approve if the amount or billing schedule differs from $1.00 for one monthly cycle.</p>
+        <a href="/" style={{display:"inline-block",marginTop:20,color:"#63e4d4",fontWeight:700,textDecoration:"none"}}>← Return to Biz3X</a>
+      </section>
+    </main>
+  );
+}
+
+function CheckoutTestPage() {
+  const params = new URLSearchParams(window.location.search);
+  const initialPackage = params.get("packageKey") || (window.location.pathname === "/checkout" ? "starter_bundle" : "checkout_test");
+  const [packageKey, setPackageKey] = useState(initialPackage);
+  const [supportPlan, setSupportPlan] = useState("essential");
+  const [includeAds, setIncludeAds] = useState(true);
+  const [includeSeo, setIncludeSeo] = useState(false);
+  const bundle = packageKey === "starter_bundle";
+  const packages = {
+    basic: { name: "Business Starter", amount: 399, pages: "Landing Page", description: "A professional, conversion-focused landing page to establish your business online." },
+    starter_bundle: { name: "Small Business Bundle", amount: 699, pages: "Up to 3 pages", description: "Home, About and Services / Products / Menu pages, mobile-responsive design, contact form, click-to-call and WhatsApp buttons, Google Maps, social links, basic SEO, sitemap, robots.txt, favicon, basic analytics, testing and deployment." },
+    five_page: { name: "Business Professional Bundle", amount: 1199, pages: "Up to 5 pages", description: "A polished five-page business website with responsive design, contact options, SEO basics, testing and deployment." },
+    ten_page: { name: "Corporate Bundle", amount: 2499, pages: "Up to 10 pages", description: "A comprehensive corporate website with up to ten pages, responsive design, structured content, contact options, SEO basics, testing and deployment." },
+    ecommerce: { name: "E-Commerce Bundle", amount: 2999, pages: "Online store", description: "A tailored e-commerce website with product catalogue, shopping cart and checkout. Final scope confirmed before payment." }
+  };
+  const product = packages[packageKey] || { name: "Biz3X Checkout Test", amount: 1, pages: "Test", description: "A fixed-value live payment test." };
+  const buildAndAuditTotal = product.amount;
+  const supportMonthly = supportPlan === "growth" ? 599 : supportPlan === "essential" ? 399 : 0;
+  const adsMonthly = includeAds && supportPlan !== "none" ? 99 : 0;
+  const recurringMonthly = packageKey === "checkout_test" ? 0 : 49 + supportMonthly + adsMonthly;
+  const total = buildAndAuditTotal + (packageKey === "checkout_test" ? 0 : supportMonthly + adsMonthly);
+  const money = value => "$" + value.toLocaleString("en-US", {minimumFractionDigits:2,maximumFractionDigits:2});
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState("ready");
+  const [message, setMessage] = useState("");
+  const [orderId, setOrderId] = useState("");
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    if (query.get("cancelled") === "1") {
+      setStatus("cancelled");
+      setMessage("You cancelled the payment. No payment was captured.");
+      return;
+    }
+    const token = query.get("token");
+    if (!token) return;
+    let active = true;
+    setStatus("verifying");
+    fetch("https://biz3x-checkout.ar468jun.workers.dev/api/capture-order", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ orderID: token, packageKey })
+    }).then(async (response) => {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Payment verification failed.");
+      if (!active) return;
+      setOrderId(data.id || token);
+      if (data.status === "COMPLETED") {
+        setStatus("success");
+        setMessage(packageKey === "checkout_test"
+          ? "PayPal has confirmed and Biz3X has recorded your $1.00 test payment."
+          : `Your ${product.name} payment of ${money(Number(data.amount || total))} has been captured and verified by PayPal. Selected support: ${data.supportPlan === "growth" ? "Business Growth Plus" : data.supportPlan === "essential" ? "Small Business Growth" : "None"}. Biz3X will contact you to arrange the required hosting and any selected support subscription separately.`);
+      } else {
+        setStatus("pending");
+        setMessage("PayPal has not confirmed a completed payment yet. Please do not retry until the status is checked.");
+      }
+    }).catch((error) => {
+      if (active) { setStatus("error"); setMessage(error.message || "We could not verify this payment."); }
+    });
+    return () => { active = false; };
+  }, [packageKey, bundle]);
+  const startPayment = async () => {
+    if (busy) return;
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("https://biz3x-checkout.ar468jun.workers.dev/api/create-order", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify(packageKey === "checkout_test" ? { packageKey, addons: [], supportPlan: "none" } : { packageKey, addons: [...(includeAds && supportPlan !== "none" ? ["ads_management"] : [])], supportPlan })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.approvalUrl) throw new Error(data.error || "Checkout could not be started.");
+      window.location.assign(data.approvalUrl);
+    } catch (error) {
+      setMessage(error.message || "Checkout could not be started.");
+      setBusy(false);
+    }
+  };
+  const done = status === "success" || status === "cancelled" || status === "error" || status === "pending";
+  return (
+    <main className="biz3x-checkout-page" style={{minHeight:"100vh",display:"grid",placeItems:"center",padding:"36px 18px",background:"radial-gradient(ellipse at 12% 8%,rgba(44,214,204,.22),transparent 36%),radial-gradient(ellipse at 88% 85%,rgba(245,130,31,.13),transparent 34%),#080f20",color:"#f4f7f8"}}>
+      <style>{`.biz3x-checkout-page{box-sizing:border-box;width:100%;padding:clamp(16px,3vw,36px)!important}.biz3x-checkout-page *{box-sizing:border-box}.biz3x-checkout-card{width:100%;max-width:720px;min-width:0;padding:clamp(20px,4vw,44px)!important;border-radius:24px!important}.biz3x-checkout-page input,.biz3x-checkout-page select,.biz3x-checkout-page button{font:inherit}.biz3x-checkout-page select,.biz3x-checkout-page input[type=checkbox]{min-height:48px}.biz3x-checkout-page button{touch-action:manipulation}.biz3x-checkout-page a:focus-visible,.biz3x-checkout-page button:focus-visible,.biz3x-checkout-page input:focus-visible,.biz3x-checkout-page select:focus-visible{outline:3px solid #F5821F;outline-offset:3px}@media(max-width:600px){.biz3x-checkout-page{display:block!important;padding:12px!important}.biz3x-checkout-card{padding:20px 16px!important;border-radius:18px!important}.biz3x-checkout-card h1{font-size:clamp(29px,8vw,38px)!important}.biz3x-checkout-card p{overflow-wrap:anywhere}.biz3x-checkout-card select{font-size:16px!important;min-height:52px;padding:13px!important}.biz3x-checkout-card button{width:100%;min-height:54px!important}.biz3x-checkout-card img{max-width:112px}.biz3x-checkout-card [style*='justify-content:space-between']{gap:8px!important;flex-wrap:wrap}.biz3x-checkout-card [style*='fontSize:30']{font-size:25px!important}.biz3x-checkout-card [style*='padding:16px 18px']{padding:14px!important}.biz3x-checkout-card label{line-height:1.45}.biz3x-checkout-card input[type=checkbox]{width:22px!important;height:22px!important;min-width:22px;min-height:22px}.biz3x-checkout-card small{font-size:12px!important}}@media(prefers-reduced-motion:reduce){.biz3x-checkout-page *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}`}</style>
+      <section className="biz3x-checkout-card" style={{width:"100%",maxWidth:660,padding:"clamp(26px,5vw,48px)",border:"1px solid rgba(119,210,225,.22)",borderRadius:24,background:"linear-gradient(155deg,rgba(20,39,64,.98),rgba(13,25,45,.98))",boxShadow:"0 28px 90px rgba(0,0,0,.48),0 0 55px rgba(42,193,190,.08)"}}>
+        <a href="/" style={{display:"inline-flex",alignItems:"center",marginBottom:32}}><img src="/biz3x-logo-600.png" alt="Biz3X" style={{width:126,height:"auto",background:"#fff",borderRadius:10,padding:8}} /></a>
+        <p style={{color:"#55e2d2",fontSize:12,fontWeight:800,letterSpacing:".18em",margin:"0 0 12px"}}>SECURE PAYPAL CHECKOUT</p>
+        <h1 style={{fontSize:"clamp(32px,6vw,46px)",lineHeight:1.08,letterSpacing:"-.04em",margin:"0 0 14px"}}>{packageKey === "checkout_test" ? "Test the Biz3X checkout" : "Build your business website"}</h1>
+        <p style={{color:"#c6d5e8",lineHeight:1.7,margin:"0 0 26px"}}>{product.description}</p>
+        {packageKey !== "checkout_test" && status === "ready" && <div style={{display:"grid",gap:10,marginBottom:20}}>
+          <label style={{fontSize:13,fontWeight:700,color:"#b9cbe2"}}>Choose your website package</label>
+          <select value={packageKey} onChange={event=>setPackageKey(event.target.value)} style={{width:"100%",padding:"15px 14px",borderRadius:10,border:"1px solid rgba(242,140,40,.75)",background:"linear-gradient(120deg,#102b3c,#172b49)",color:"#ff9b3d",fontSize:15,fontWeight:750,boxShadow:"0 0 0 1px rgba(24,183,165,.18),0 8px 24px rgba(0,0,0,.16)"}}>
+            <option value="basic" style={{background:"#102b3c",color:"#ff9b3d"}}>Business Starter — Landing Page — $399</option>
+            <option value="starter_bundle" style={{background:"#102b3c",color:"#ff9b3d"}}>Small Business Bundle — $699 (Recommended)</option>
+            <option value="five_page" style={{background:"#102b3c",color:"#ff9b3d"}}>Business Professional Bundle — $1,199</option>
+            <option value="ten_page" style={{background:"#102b3c",color:"#ff9b3d"}}>Corporate Bundle — $2,499</option>
+            <option value="ecommerce" style={{background:"#102b3c",color:"#ff9b3d"}}>E-Commerce Bundle — From $2,999</option>
+          </select>
+          <div style={{padding:"13px 15px",borderRadius:10,background:"linear-gradient(120deg,rgba(51,91,130,.32),rgba(34,53,87,.45))",border:"1px solid rgba(123,177,224,.15)",color:"#c6d5e8",fontSize:13,lineHeight:1.6}}>
+            <strong style={{color:"#ff9b3d"}}>{product.pages}</strong><br/>{product.description}
+          </div>
+          <div style={{padding:"15px 16px",borderRadius:12,border:"1px solid rgba(74,221,204,.3)",background:"linear-gradient(120deg,rgba(41,193,179,.13),rgba(71,105,190,.13))",marginTop:8}}>
+            <label style={{display:"flex",alignItems:"center",gap:9,color:"#6de8d7",fontWeight:800,fontSize:14,cursor:"pointer"}}><input type="checkbox" checked={includeSeo} onChange={event=>setIncludeSeo(event.target.checked)} style={{width:18,height:18,accentColor:"#f28c28",cursor:"pointer",flexShrink:0}}/> Optional add-on: AI Search Visibility &amp; SEO Monitoring — $79/month</label>
+            <p style={{margin:"7px 0 10px",color:"#c6d5e8",fontSize:13,lineHeight:1.6}}>Give your new website a better chance of being found. We monitor keyword rankings and Google search visibility, identify SEO issues, improve search readiness and track visibility across supported AI search platforms. Our goal is to help your business climb towards Google's first page—not promise a position no provider can guarantee.</p>
+            <small style={{display:"block",color:"#a9bad1",lineHeight:1.5}}>Optional monthly service. Select the checkbox above to add it to your requested services. Recurring billing will only begin after separate authorisation and confirmation by Biz3X.</small>
+            <button type="button" onClick={()=>setIncludeSeo(true)} style={{display:"inline-block",marginTop:9,border:0,borderRadius:8,padding:"10px 14px",background:includeSeo?"rgba(109,232,215,.16)":"linear-gradient(105deg,#f28c28,#ffb45f)",color:includeSeo?"#6de8d7":"#102033",fontWeight:800,cursor:"pointer"}}>{includeSeo?"Service added ✓":"Add this service"}</button>
+          </div>
+         <label style={{fontSize:13,fontWeight:700,color:"#b9cbe2",marginTop:8}}>Choose your ongoing growth support</label>
+          <select value={supportPlan} onChange={event=>{const value=event.target.value;setSupportPlan(value);if(value==="none")setIncludeAds(false);}} style={{width:"100%",padding:"15px 14px",borderRadius:10,border:"1px solid rgba(255,255,255,.18)",background:"#172b49",color:"#fff",fontSize:15}}>
+            <option value="none">No growth support — $0/month</option>
+            <option value="essential">Small Business Growth — $399/month</option>
+            <option value="growth">Business Growth Plus — $599/month</option>
+          </select>
+          <div style={{padding:"13px 15px",borderRadius:10,background:"linear-gradient(120deg,rgba(51,91,130,.32),rgba(34,53,87,.45))",border:"1px solid rgba(123,177,224,.15)",color:"#c6d5e8",fontSize:13,lineHeight:1.65}}>
+            {supportPlan === "essential" ? <><strong style={{color:"#f3f7ff"}}>Small Business Growth — $399/month</strong><br/>Designed for businesses that need consistent visibility without hiring an in-house marketing team.<ul style={{paddingLeft:19,margin:"8px 0"}}><li>10 social media posts + 10 short-form videos every month</li><li>Content calendar, creative design, captions and hashtags</li><li>Scheduling and publishing across agreed platforms</li><li>Google Business Profile management</li><li>Standard local SEO and business listing updates</li><li>Basic website maintenance and content updates</li><li>Quarterly AI visibility check and monthly activity report</li></ul><strong style={{color:"#6de8d7"}}>Why it matters:</strong> Your business stays active and discoverable, while you spend less time creating posts, updating listings and managing routine digital tasks.</> : supportPlan === "growth" ? <><strong style={{color:"#f3f7ff"}}>Business Growth Plus — $599/month</strong><br/>For businesses ready for a more active, insight-led growth programme.<ul style={{paddingLeft:19,margin:"8px 0"}}><li>15 social media posts + 15 short-form videos every month</li><li>Content planning, creative design, captions and publishing</li><li>Google Business Profile management</li><li>Enhanced local SEO and listing optimisation</li><li>Enhanced website maintenance and content updates</li><li>Monthly AI visibility review with competitor comparison</li><li>Monthly performance report and priority support</li></ul><strong style={{color:"#6de8d7"}}>Why upgrade:</strong> More frequent content, stronger local optimisation and monthly competitor/AI visibility insights help identify gaps and guide better marketing decisions.</> : <><strong style={{display:"block",color:"#f3f7ff",fontSize:15,marginBottom:6}}>Give your new website the ongoing attention it needs.</strong><p style={{margin:"0 0 10px",color:"#c6d5e8"}}>A website is the starting point. Consistent content, an up-to-date Google Business Profile and local SEO help customers discover and trust your business. Without ongoing support, you will need to manage these tasks yourself and your website may not reach its full potential.</p><strong style={{color:"#6de8d7"}}>Recommended: Small Business Growth — $399/month</strong><p style={{margin:"6px 0 12px",color:"#b8c9df"}}>Get 10 social posts and 10 short videos every month, publishing support, Google Business Profile management, local SEO updates and website content maintenance.</p><button type="button" onClick={()=>{setSupportPlan("essential");setIncludeAds(true);}} style={{border:0,borderRadius:8,padding:"10px 14px",background:"linear-gradient(105deg,#4ce0d0,#8be7c2)",color:"#071b2a",fontWeight:800,cursor:"pointer"}}>Add Small Business Growth — $399/month</button><p style={{margin:"9px 0 0",fontSize:12,color:"#a9bad1"}}>Prefer to manage everything yourself? You can continue without growth support.</p></>}
+          </div>
+
+          <label style={{display:"flex",alignItems:"flex-start",gap:11,padding:"14px",borderRadius:10,border:"1px solid rgba(74,221,204,.28)",background:"linear-gradient(110deg,rgba(48,194,181,.11),rgba(95,113,220,.10))",cursor:supportPlan==="none"?"not-allowed":"pointer",opacity:supportPlan==="none"?.55:1}}>
+            <input type="checkbox" checked={includeAds && supportPlan!=="none"} disabled={supportPlan==="none"} onChange={event=>setIncludeAds(event.target.checked)} style={{marginTop:4,accentColor:"#8fd0c5"}}/>
+            <span><strong style={{display:"block",color:"#e5f3ef"}}>Add Ads Campaign Management — $99/month</strong><small style={{display:"block",color:"#b5c9cb",lineHeight:1.55,marginTop:4}}>Selected by default with a growth package. Includes campaign setup, management and optimisation. Advertising budget is not included; you pay Google/Meta directly and approve the spend. If you select No growth support, this add-on is automatically removed.</small></span>
+          </label>
+        </div>}
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:16,padding:"20px 0",borderTop:"1px solid rgba(130,173,220,.2)",borderBottom:"1px solid rgba(130,173,220,.2)",marginBottom:18}}>
+          <div><strong style={{display:"block",fontSize:17}}>{product.name}</strong><small style={{color:"#a9bad1"}}>Total due today · USD</small></div>
+          <strong style={{fontSize:30,whiteSpace:"nowrap"}}>{money(total)}</strong>
+        </div>
+        {packageKey !== "checkout_test" && <div style={{padding:"16px 18px",borderRadius:14,background:"rgba(255,255,255,.04)",border:"1px solid rgba(255,255,255,.12)",marginBottom:18}}>
+          <strong style={{display:"block",color:"#f3f7ff",marginBottom:8}}>Your payment summary</strong>
+          <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7"}}><span>Website package</span><strong>{money(buildAndAuditTotal)}</strong></div>
+          {supportMonthly > 0 && <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7",marginTop:7}}><span>First growth support payment due today</span><strong>{money(supportMonthly)}</strong></div>}
+          {adsMonthly > 0 && <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7",marginTop:7}}><span>First Ads Campaign Management payment due today</span><strong>{money(adsMonthly)}</strong></div>}
+          <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#f3f7ff",marginTop:7}}><strong>Total due today</strong><strong>{money(total)}</strong></div>
+          <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7",marginTop:7}}><span>Required hosting after 30 days free</span><strong>$49.00/month</strong></div>
+          {supportMonthly > 0 && <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7",marginTop:7}}><span>{supportPlan === "growth" ? "Business Growth Plus" : "Small Business Growth"}</span><strong>{money(supportMonthly)}/month</strong></div>}
+          {adsMonthly > 0 && <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#c4d3d7",marginTop:7}}><span>Ads Campaign Management</span><strong>{money(adsMonthly)}/month</strong></div>}
+          <div style={{borderTop:"1px solid rgba(255,255,255,.12)",marginTop:10,paddingTop:10,display:"flex",justifyContent:"space-between",gap:12,color:"#6de8d7"}}><strong>Ongoing monthly total after hosting trial</strong><strong>{money(recurringMonthly)}/month</strong></div>
+          <small style={{display:"block",color:"#a9bad1",lineHeight:1.55,marginTop:8}}>The website package is a one-time charge. Each selected monthly service is created and authorised as an individual subscription, not combined into one subscription. Complete every PayPal approval requested for your selected services. Please do not cancel any approved subscription while setup is in progress. Keep each one active until Biz3X confirms that all selected subscriptions show Active. Hosting is free for the first 30 days, then $49/month; its separate subscription authorisation is arranged after the website payment is verified. The combined recurring total after the hosting trial is shown above.</small>
+        </div>}
+        {packageKey !== "checkout_test" && <div style={{padding:"16px 18px",borderRadius:14,background:"linear-gradient(120deg,rgba(41,193,179,.13),rgba(71,105,190,.13))",border:"1px solid rgba(76,224,208,.28)",marginBottom:22}}>
+          <strong style={{display:"block",marginBottom:6,color:"#6de8d7"}}>Required website hosting — included in every website package</strong>
+          <p style={{margin:0,color:"#c6d5e8",fontSize:14,lineHeight:1.65}}>$49/month, billed separately. First 30 days are free. Hosting is mandatory and cannot be removed from a Biz3X-built website. Domain registration and renewal are separate. Hosting subscription authorisation will be arranged after the build payment is verified.</p>
+        </div>}
+        {status === "ready" && <button type="button" onClick={startPayment} disabled={busy} style={{width:"100%",minHeight:56,border:0,borderRadius:12,background:"linear-gradient(105deg,#4ce0d0,#8be7c2)",color:"#071b2a",fontSize:16,fontWeight:800,cursor:busy?"wait":"pointer"}}>{busy?"Connecting to PayPal…":`Buy Now · ${money(total)}`}</button>}
+        {status === "verifying" && <p role="status">Verifying the payment directly with PayPal…</p>}
+        {done && <div role="status" style={{padding:18,borderRadius:14,background:"rgba(255,255,255,.05)",border:"1px solid rgba(255,255,255,.12)"}}><strong>{status==="success"?"Payment completed":status==="cancelled"?"Payment cancelled":status==="pending"?"Payment pending":"Verification issue"}</strong><p style={{lineHeight:1.65,color:"#c2d0d4"}}>{message}</p>{orderId&&<small style={{color:"#a9bad1",wordBreak:"break-all"}}>PayPal order: {orderId}</small>}</div>}
+        {message && status !== "success" && status !== "cancelled" && status !== "pending" && <p role="alert" style={{color:"#ffb7ae",lineHeight:1.6}}>{message}</p>}
+        {packageKey !== "checkout_test" && <p style={{color:"#a9bad1",fontSize:12,lineHeight:1.6,margin:"22px 0 0"}}>Your selected website package is a one-time charge. Required hosting is separate at $49/month after the first 30 days free. No domain purchase is included.</p>}
+        {!bundle && <p style={{color:"#a9bad1",fontSize:12,lineHeight:1.6,margin:"24px 0 0"}}>Only proceed if you intend to make this $1.00 live charge. Your bank or PayPal may apply its own currency conversion or fees. Biz3X does not capture the payment until PayPal returns and server-side verification succeeds.</p>}
+        <a href="/" style={{display:"inline-block",marginTop:22,color:"#63e4d4",fontWeight:700,textDecoration:"none"}}>← Return to Biz3X</a>
       </section>
     </main>
   );
@@ -381,7 +598,9 @@ function App() {
       setAuthLoading(false);
     }
   };
+  const formStartedRef = useRef(false);
   const update = (key) => (event) => {
+    if (!formStartedRef.current && key !== "website") { formStartedRef.current = true; track("form_start", { field: key }); }
     setForm((old) => ({ ...old, [key]: event.target.value }));
     setSubmitted(false);
     setSubmitError("");
@@ -394,6 +613,7 @@ function App() {
 
     const validationError = validateEnquiry(form);
     if (validationError) {
+      track("form_error", { reason: validationError.slice(0, 60) });
       setSubmitError(validationError);
       return;
     }
@@ -426,6 +646,8 @@ function App() {
       // The database insert is the submission's success condition. Trigger
       // email delivery in the background so SMTP latency never holds the form open.
       setSubmitted(true);
+      track("generate_lead", { service: String(form.service || "").slice(0, 60), has_phone: Boolean(form.phone.trim()) });
+      formStartedRef.current = false;
       setForm({ name: "", business: "", email: "", phone: "", phoneCountryCode: "US", service: "Not sure yet", message: "", projectDetails: "", requestType: "general", startDate: "", consultationDate: "", budget: "", website: "", aiCity: "", aiSite: "", aiCompetitor: "" });
 
       void supabase.functions.invoke("public-enquiry-notification", {
@@ -437,6 +659,7 @@ function App() {
       });
     } catch (error) {
       console.error("Biz3X enquiry submission failed:", error);
+      track("form_error", { reason: "submit_failed" });
       setSubmitError("We couldn't submit your enquiry. Please try again or email biz3xofficial@gmail.com.");
     } finally {
       setSubmitBusy(false);
@@ -663,19 +886,22 @@ function App() {
   const visibleFaqs = faqs.filter((item) => (faqCategory === "All industries" || item.category === faqCategory) && (!faqQuery.trim() || `${item.q} ${item.a} ${item.category}`.toLowerCase().includes(faqQuery.trim().toLowerCase())));
 
 
-  const contactForm = (<form className="contact-form" onSubmit={submitEnquiry} noValidate><div className="form-heading"><span>LET'S START A CONVERSATION</span><small>Tell us a little about your business.</small></div><label aria-hidden="true" style={{position:"absolute",left:"-10000px",width:1,height:1,overflow:"hidden"}}>Leave this field empty<input tabIndex={-1} autoComplete="off" name="website" value={form.website} onChange={update("website")} /></label><div className="form-row"><label>Your name<input required value={form.name} onChange={update("name")} placeholder="Name" /></label><label>Business name<input value={form.business} onChange={update("business")} placeholder="Business name" /></label></div><div className="form-row"><label>Email address<input required type="email" value={form.email} onChange={update("email")} placeholder="you@company.com" /></label></div>{onAiVisibilityPage&&<><div className="form-row"><label>City or area<input value={form.aiCity} onChange={update("aiCity")} placeholder="e.g. Austin, TX" /></label><label>Business website<input value={form.aiSite} onChange={update("aiSite")} placeholder="yourbusiness.com" /></label></div><label>One competitor to compare<input value={form.aiCompetitor} onChange={update("aiCompetitor")} placeholder="Competitor's business name" /></label></>}<label className="contact-phone-field">Phone number <span className="required-indicator">Required</span><div className="phone-input-group"><CountrySearchSelect value={form.phoneCountryCode} onChange={code=>update("phoneCountryCode")({target:{value:code}})} label="Search country and calling code" placeholder="Search country or dial code…" /><input required type="tel" inputMode="numeric" autoComplete="tel-national" value={form.phone} onChange={update("phone")} placeholder="Phone number" /></div></label><label>What can we help with?<select value={form.service} onChange={update("service")}>
+  const contactForm = (<form className="contact-form" onSubmit={submitEnquiry} noValidate><div className="form-heading"><span>LET'S START A CONVERSATION</span><small>{onAiVisibilityPage ? "Tell us a little about your business." : "Takes about a minute. Your first consultation is free."}</small></div><label aria-hidden="true" style={{position:"absolute",left:"-10000px",width:1,height:1,overflow:"hidden"}}>Leave this field empty<input tabIndex={-1} autoComplete="off" name="website" value={form.website} onChange={update("website")} /></label><div className="form-row"><label>Your name<input required value={form.name} onChange={update("name")} placeholder="Name" /></label><label>Business name<input value={form.business} onChange={update("business")} placeholder="Business name" /></label></div><div className="form-row"><label>Email address<input required type="email" value={form.email} onChange={update("email")} placeholder="you@company.com" /></label></div>{onAiVisibilityPage&&<><div className="form-row"><label>City or area<input value={form.aiCity} onChange={update("aiCity")} placeholder="e.g. Austin, TX" /></label><label>Business website<input value={form.aiSite} onChange={update("aiSite")} placeholder="yourbusiness.com" /></label></div><label>One competitor to compare<input value={form.aiCompetitor} onChange={update("aiCompetitor")} placeholder="Competitor's business name" /></label></>}<label className="contact-phone-field">Phone number <span style={{fontWeight:400,color:"#64748B",fontSize:"0.85em"}}>(optional, if you prefer a call)</span><div className="phone-input-group"><CountrySearchSelect value={form.phoneCountryCode} onChange={code=>update("phoneCountryCode")({target:{value:code}})} label="Search country and calling code" placeholder="Search country or dial code…" /><input type="tel" inputMode="tel" autoComplete="tel-national" value={form.phone} onChange={update("phone")} placeholder="Phone number" /></div></label><label>What can we help with?<select value={form.service} onChange={update("service")}>
 <option value="Not sure yet">Not sure yet — help me choose</option>
 <optgroup label="Remote Business Support"><option>Invoice Processing & Accounts Administration</option><option>Bookkeeping & Reconciliation Support</option><option>Payroll Administration Support</option><option>Inventory & Product Management</option><option>Virtual Assistant & Back-Office Support</option><option>Customer Support & Helpdesk</option><option>Data Entry, Management & Reporting</option><option>Order Processing & Operations Support</option></optgroup>
 <optgroup label="Digital Solutions"><option>Website Design & Development</option><option>E-Commerce Website Development</option><option>Custom Software & Web Applications</option><option>Website Maintenance & Support</option><option>Workflow Automation & Integrations</option><option>Digital Marketing & SEO</option><option>AI Visibility & GEO</option><option>{AI_SNAPSHOT_SERVICE}</option><option>Social Media Management</option><option>Google Ads Management</option><option>Meta Ads Management</option><option>Email Marketing & Automation</option><option>Restaurant Menu Design & Digital Menu Management</option></optgroup>
 <optgroup label="Platform & Marketplace Management"><option>Restaurant & Food Delivery Platform Management</option><option>DoorDash Management</option><option>Uber Eats Management</option><option>Grubhub Management</option><option>Online Marketplace Management</option><option>Amazon Seller Central Management</option><option>Walmart Marketplace Management</option><option>eBay Store Management</option><option>Shopify Store Management</option><option>WooCommerce Store Management</option><option>Grocery & On-Demand Platform Management</option><option>Reservations & Appointment Platform Management</option><option>Third-Party Delivery Menu & Listing Management</option></optgroup>
 <optgroup label="Custom Business Solutions"><option>Custom Service Request</option><option>Multiple Services / Combined Requirements</option><option>Other / Not Listed</option></optgroup>
-</select></label><label>Anything else we should know?<textarea rows="4" value={form.message} onChange={update("message")} placeholder="Tell us about your goals, challenges or project..." /></label><button className="button button-primary form-submit" type="submit" disabled={submitBusy}>{submitBusy ? "Sending…" : onAiVisibilityPage ? "Request my free snapshot" : "Schedule my consultation"} <ArrowRight size={18}/></button>{submitError&&<p className="form-feedback form-feedback-error" role="alert">{submitError}</p>}{submitted&&<p className="form-feedback" role="status">Thank you. Your enquiry has been received by Biz3X. Our team will review it and get back to you.</p>}<small className="form-privacy">By submitting, you agree that Biz3X may use these details to respond to your enquiry.</small></form>);
+</select></label><label>Anything else we should know?<textarea rows="4" value={form.message} onChange={update("message")} placeholder="Tell us about your goals, challenges or project..." /></label><button className="button button-primary form-submit" type="submit" disabled={submitBusy}>{submitBusy ? "Sending…" : onAiVisibilityPage ? "Request my free snapshot" : "Book my free consultation"} <ArrowRight size={18}/></button>{!onAiVisibilityPage&&<p className="form-promise"><span>✓ Free first call</span><span>✓ Price and scope agreed in writing</span><span>✓ No obligation</span></p>}{submitError&&<p className="form-feedback form-feedback-error" role="alert">{submitError}</p>}{submitted&&<p className="form-feedback" role="status">Thank you. Your enquiry has been received by Biz3X. Our team will review it and get back to you. Want to speak sooner? <a href={whatsappHref} target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a> or <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer">pick a time for a call</a>.</p>}{!onAiVisibilityPage&&!submitted&&<p className="form-quick">Prefer to talk now? <a href={whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp</a><a href={BOOKING_URL} target="_blank" rel="noopener noreferrer">Book a time</a><a href="mailto:biz3xofficial@gmail.com">Email</a></p>}<small className="form-privacy">By submitting, you agree that Biz3X may use these details to respond to your enquiry.</small></form>);
 
   const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
   const openLogin = () => setAuthMode("login");
   const isAdmin = profile?.role === "owner" || profile?.role === "admin";
   const loginModal = authMode && <AuthModal mode={authMode} recoveryAuthorized={recoveryAuthorized} onClose={() => setAuthMode(null)} />;
   const page = (node, contactHref = "#contact") => <SiteChrome currentPath={currentPath} contactHref={contactHref} onLogin={openLogin} showAdmin={isAdmin}>{node}{loginModal}</SiteChrome>;
+  if (currentPath === "/business-launch") return <BusinessLaunchPage />;
+  if (currentPath === "/checkout-subscription-test") return <SubscriptionCheckoutTestPage />;
+  if (currentPath === "/checkout-test" || currentPath === "/payment-status" || currentPath === "/checkout") return <CheckoutTestPage />;
   if (currentPath === "/about") return page(<AboutBiz3X contactForm={contactForm} />);
   if (currentPath.replace(/\/+$/, "") === "/web-development") return page(<WebDevelopmentPage contactForm={contactForm} />);
   if (currentPath === "/industries/restaurants") return page(<RestaurantOperations form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />, "#restaurant-enquiry");

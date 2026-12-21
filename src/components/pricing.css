@@ -63,6 +63,17 @@
 .pricing-includes-box{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:24px}
 .pricing-includes-box .pricing-checklist{margin-top:0}
 
+.pricing-includes-stack{display:grid;gap:16px}
+.pricing-recommended-row{background:#F0FBF8}
+.pricing-recommended-row>span{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.pricing-recommended-badge{display:inline-flex;align-items:center;width:max-content;border-radius:999px;padding:5px 10px;background:#DDF7EC;color:#08744D;font-size:10px;font-style:normal;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.pricing-starter-bundle{border:1px solid #9ADFC4;box-shadow:0 8px 24px rgba(8,116,77,.07)}
+.pricing-starter-bundle h4{margin-top:12px}
+.pricing-bundle-summary{font-size:13px;line-height:1.65;color:#4A5568;margin:0 0 12px}
+.pricing-starter-bundle .pricing-checklist{margin-top:12px}
+.pricing-bundle-hosting{margin:18px 0 0;padding:14px;border-radius:10px;background:#F0FBF8;color:#245647;font-size:12px;line-height:1.65}
+.pricing-bundle-hosting strong{color:#08744D}
+
 .pricing-hosting{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:28px}
 .pricing-hosting h4{font:700 15px 'Space Grotesk',sans-serif;margin:0 0 4px;color:#0B1D3A}
 .pricing-host-row{background:#FFF8F1}.pricing-host-row b{color:#B4560C}

@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { routes, SITE, ORG_ID, EMAIL } from "../src/seo/routes.js";
+import { routes, SITE, ORG_ID, EMAIL, pageUrl } from "../src/seo/routes.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
@@ -38,12 +38,13 @@ const trail = (r) => {
 function graphFor(r, faqs) {
   const page = {
     "@type": r.path === "/about/" ? "AboutPage" : r.path === "/faqs" ? "FAQPage" : "WebPage",
-    "@id": `${url(r.path)}#webpage`, url: url(r.path), name: r.title, description: r.description,
+    "@id": `${pageUrl(r)}#webpage`, url: pageUrl(r), name: r.title, description: r.description,
     isPartOf: { "@id": `${SITE}/#website` }, about: { "@id": ORG_ID }, inLanguage: "en",
   };
   const g = [page];
   if (r.path !== "/") g.push(trail(r));
   if (r.type === "service") g.push({ "@type": "Service", name: r.name, description: r.description, url: url(r.path), provider: { "@id": ORG_ID }, serviceType: r.name, areaServed: ["United States", "United Kingdom"] });
+  if (r.type === "offer") g.push({ "@type": "Service", name: "Biz3X Business Launch", serviceType: "Business landing page design and hosting", description: r.description, url: pageUrl(r), provider: { "@id": ORG_ID }, areaServed: "Worldwide", offers: { "@type": "Offer", price: "99.00", priceCurrency: "USD", url: pageUrl(r), description: "One-time $99 setup fee. Hosting subscription of $49 per month billed through PayPal." } });
   if (r.type === "industry") g.push({ "@type": "Service", name: `Business support for ${r.name.toLowerCase()}`, description: r.description, url: url(r.path), provider: { "@id": ORG_ID }, areaServed: ["United States", "United Kingdom"] });
   if (faqs.length) {
     const fq = { "@type": "FAQPage", mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
@@ -72,10 +73,10 @@ function build(r) {
   const set = (re, val) => { html = html.replace(re, val); };
   set(/<title>[\s\S]*?<\/title>/, `<title>${esc(r.title)}</title>`);
   set(/<meta name="description" content="[^"]*"\s*\/>/, `<meta name="description" content="${esc(r.description)}" />`);
-  set(/<link rel="canonical" href="[^"]*"\s*\/>/, `<link rel="canonical" href="${url(r.path)}" />`);
+  set(/<link rel="canonical" href="[^"]*"\s*\/>/, `<link rel="canonical" href="${pageUrl(r)}" />`);
   set(/<meta property="og:title" content="[^"]*"\s*\/>/, `<meta property="og:title" content="${esc(r.title)}" />`);
   set(/<meta property="og:description" content="[^"]*"\s*\/>/, `<meta property="og:description" content="${esc(r.description)}" />`);
-  set(/<meta property="og:url" content="[^"]*"\s*\/>/, `<meta property="og:url" content="${url(r.path)}" />`);
+  set(/<meta property="og:url" content="[^"]*"\s*\/>/, `<meta property="og:url" content="${pageUrl(r)}" />`);
   set(/<meta name="twitter:title" content="[^"]*"\s*\/>/, `<meta name="twitter:title" content="${esc(r.title)}" />`);
   set(/<meta name="twitter:description" content="[^"]*"\s*\/>/, `<meta name="twitter:description" content="${esc(r.description)}" />`);
   // Keep the site-wide Organization and WebSite data, replace the page node with this page's own.
@@ -100,7 +101,7 @@ for (const r of routes) {
 const parts = [`# Biz3X: full site content\n\n> Biz3X is a remote business operations and digital growth partner for small businesses in the US and the UK. Contact: ${EMAIL}\n`];
 for (const r of routes) {
   const faqs = r.faqsFromApp ? appFaqs() : (r.faqs || []);
-  parts.push(`\n## ${r.h1}\nURL: ${url(r.path)}\n\n${r.summary}\n` + (r.points ? "\n" + r.points.map((p) => `- ${p}`).join("\n") + "\n" : "") + (faqs.length ? "\n" + faqs.map(([q, a]) => `Q: ${q}\nA: ${a}`).join("\n\n") + "\n" : ""));
+  parts.push(`\n## ${r.h1}\nURL: ${pageUrl(r)}\n\n${r.summary}\n` + (r.points ? "\n" + r.points.map((p) => `- ${p}`).join("\n") + "\n" : "") + (faqs.length ? "\n" + faqs.map(([q, a]) => `Q: ${q}\nA: ${a}`).join("\n\n") + "\n" : ""));
 }
 writeFileSync(join(dist, "llms-full.txt"), parts.join(""));
 console.log(`SEO: wrote ${n} static pages and llms-full.txt (${appFaqs().length} FAQs read from the app)`);

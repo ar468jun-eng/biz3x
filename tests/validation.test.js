@@ -14,7 +14,16 @@ test("password reset accepts matching passwords of sufficient length", () => {
 test("enquiry validation requires a contact name, valid email and phone", () => {
   assert.match(validateEnquiry({ name: "", email: "person@example.com", phone: "1234567890", phoneCountryCode: "+91", service: "Support" }), /name/);
   assert.match(validateEnquiry({ name: "Alex", email: "not-an-email", phone: "1234567890", phoneCountryCode: "+91", service: "Support" }), /valid email/);
-  assert.match(validateEnquiry({ name: "Alex", email: "alex@example.com", phone: "", phoneCountryCode: "+91", service: "Support" }), /phone number/);
+  // Phone is optional: an email alone is enough to follow up.
+  assert.equal(validateEnquiry({ name: "Alex", email: "alex@example.com", phone: "", phoneCountryCode: "+91", service: "Support" }), "");
+});
+test("enquiry validation accepts UK and other non-10-digit numbers", () => {
+  assert.equal(validateEnquiry({ name: "Sam", email: "sam@example.co.uk", phone: "07123 456789", phoneCountryCode: "GB", service: "Support" }), "");
+  assert.equal(validateEnquiry({ name: "Sam", email: "sam@example.co.uk", phone: "7123456789", phoneCountryCode: "GB", service: "Support" }), "");
+  assert.match(validateEnquiry({ name: "Sam", email: "sam@example.co.uk", phone: "1234567890123456", phoneCountryCode: "GB", service: "Support" }), /valid phone number/);
+});
+test("a blank phone is stored as null, not as a bare calling code", () => {
+  assert.equal(buildEnquiryPayload({ name: "Alex", email: "alex@example.com", phone: "", phoneCountryCode: "+1", service: "Support" }).phone, null);
 });
 test("enquiry validation accepts valid international phone and rejects short phone", () => {
   assert.equal(validateEnquiry({ name: " Alex ", email: "alex@example.com", phone: "9876543210", phoneCountryCode: "+91", service: "Support" }), "");
@@ -187,4 +196,23 @@ test("Email Centre previews the exact HTML and subject from immutable database v
   assert.match(ui, /subject: v\.subject/);
   assert.match(ui, /html: v\.html_content/);
   assert.match(ui, /v\.id/);
+});
+
+test("shared Biz3X email footer is applied to every non-locked template with all seven social icons", async () => {
+  const { readFile, stat } = await import("node:fs/promises");
+  const { FOOTER_NOTES, renderFooter } = await import("../scripts/apply-email-footer.mjs");
+  const partial = await readFile(new URL("../email-templates/partials/biz3x-footer.html", import.meta.url), "utf8");
+  const icons = { facebook: "https://www.facebook.com/biz3xofficial/", linkedin: "https://www.linkedin.com/company/biz3x/", youtube: "https://www.youtube.com/@biz3xOfficial", instagram: "https://www.instagram.com/biz3xofficial/", github: "https://github.com/ar468jun-eng/biz3x", email: "mailto:biz3xofficial@gmail.com", x: "https://x.com/biz3xofficial" };
+  for (const [name, href] of Object.entries(icons)) {
+    assert.ok(partial.includes(`href="${href}"`), `${name} link`);
+    assert.ok(partial.includes(`src="https://biz3x.pages.dev/email/icons/${name}.png" width="32" height="32"`), `${name} image`);
+    assert.ok((await stat(new URL(`../public/email/icons/${name}.png`, import.meta.url))).size > 0);
+  }
+  assert.match(partial, /Block 9, Meerpet, Hyderabad, India 500097/);
+  for (const [file, note] of Object.entries(FOOTER_NOTES)) {
+    const html = await readFile(new URL(`../email-templates/${file}`, import.meta.url), "utf8");
+    assert.ok(html.includes(await renderFooter(note)), `${file} footer is in sync with the partial`);
+  }
+  const unsub = await readFile(new URL("../email-templates/marketing-newsletter.html", import.meta.url), "utf8");
+  assert.match(unsub, /href="\{\{unsubscribe_url\}\}"/);
 });

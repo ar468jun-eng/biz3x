@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Payment status</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--brand:#2563eb;--ink:#111827;--muted:#64748b;--paper:#f4f6fa;--card:#fff}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:"DM Sans",sans-serif;display:flex;flex-direction:column}
+    header{padding:22px max(6vw,20px);background:#111827;color:#fff;font:700 20px "Space Grotesk",sans-serif}
+    header span{color:#93c5fd}main{width:min(620px,92%);margin:auto;padding:44px 0}
+    .card{background:var(--card);border:1px solid #e2e8f0;border-radius:22px;padding:clamp(26px,6vw,52px);box-shadow:0 24px 70px #0f172a12;text-align:center}
+    .mark{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;margin:0 auto 22px;background:#eff6ff;color:var(--brand);font-size:28px;font-weight:700}
+    .mark.success{background:#dcfce7;color:#166534}.mark.error{background:#fee2e2;color:#991b1b}
+    .eyebrow{font-size:10px;letter-spacing:.18em;font-weight:700;color:var(--brand);text-transform:uppercase}
+    h1{font:700 clamp(30px,7vw,46px)/1.05 "Space Grotesk",sans-serif;margin:14px 0}
+    p{font-size:14px;line-height:1.75;color:var(--muted)}
+    .details{margin:26px 0;padding:16px 0;border-block:1px solid #e2e8f0;text-align:left}
+    .line{display:flex;justify-content:space-between;gap:16px;padding:8px 0;font-size:12px}.line span{color:var(--muted)}.line strong{text-align:right;overflow-wrap:anywhere}
+    .btn{display:inline-block;margin-top:12px;padding:14px 22px;border-radius:999px;background:var(--brand);color:white;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:.08em}
+    .fine{font-size:11px}footer{text-align:center;padding:22px;color:#94a3b8;font-size:10px}
+    .loader{width:26px;height:26px;border:3px solid #dbeafe;border-top-color:var(--brand);border-radius:50%;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.loader{animation:none}}
+  </style>
+</head>
+<body>
+  <header><span id="brand-name">YOUR BUSINESS</span> <small style="font:500 11px 'DM Sans';color:#cbd5e1">· SECURE PAYMENT</small></header>
+  <main><section class="card" aria-live="polite">
+    <div class="mark" id="mark"><div class="loader"></div></div>
+    <div class="eyebrow">PAYMENT UPDATE</div>
+    <h1 id="heading">Checking your payment</h1>
+    <p id="message">Please keep this page open while Biz3X verifies the transaction directly with PayPal.</p>
+    <div class="details" id="details" hidden>
+      <div class="line"><span>Payment status</span><strong id="status">Checking</strong></div>
+      <div class="line"><span>Reference</span><strong id="reference">—</strong></div>
+      <div class="line"><span>Item</span><strong id="item">—</strong></div>
+    </div>
+    <p class="fine" id="fine">A PayPal approval screen alone does not mean payment is complete. Your order is confirmed only after server-side verification.</p>
+    <a class="btn" id="return-link" href="/">RETURN TO WEBSITE</a>
+  </section></main>
+  <footer>Secure payments powered by Biz3X · Simplify. Strengthen. Scale.</footer>
+<script>
+/*
+  UNIVERSAL BIZ3X PAYMENT STATUS PAGE
+  Copy this file to /payment-status.html on each client website.
+  Optional branding: edit BUSINESS_NAME, BRAND_COLOR and HOME_URL below.
+  All payment verification remains on the shared Biz3X Worker.
+*/
+(() => {
+  const CONFIG = {
+    BUSINESS_NAME: "YOUR BUSINESS",
+    BRAND_COLOR: "#2563eb",
+    HOME_URL: "/",
+    WORKER_URL: "https://biz3x-checkout.ar468jun.workers.dev"
+  };
+  const q = new URLSearchParams(location.search);
+  const orderID = q.get("token") || q.get("orderID") || "";
+  const packageKey = q.get("packageKey") || "";
+  const cancelled = q.get("cancelled") === "1";
+  const subscriptionState = q.get("subscription") || "";
+  const subscriptionID = q.get("subscription_id") || q.get("subscriptionId") || "";
+  const labels = {
+    basic:"Basic one-page website", five_page:"5-page website",
+    ten_page:"10-page website", ecommerce:"E-commerce website",
+    redesign:"Website redesign", checkout_test:"$1 live checkout test"
+  };
+  const $ = id => document.getElementById(id);
+  document.documentElement.style.setProperty("--brand", CONFIG.BRAND_COLOR);
+  $("brand-name").textContent = CONFIG.BUSINESS_NAME;
+  $("return-link").href = CONFIG.HOME_URL;
+  function render(type,title,message,status,reference,item) {
+    $("mark").className = "mark" + (type === "success" ? " success" : type === "error" ? " error" : "");
+    $("mark").textContent = type === "success" ? "✓" : type === "error" ? "!" : "…";
+    $("heading").textContent = title;
+    $("message").textContent = message;
+    $("status").textContent = status || "—";
+    $("reference").textContent = reference || "Not available";
+    $("item").textContent = item || labels[packageKey] || "Website order";
+    $("details").hidden = false;
+  }
+  async function post(path,payload) {
+    const response = await fetch(CONFIG.WORKER_URL + path,{
+      method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)
+    });
+    const data = await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data.error || "The payment service could not verify this request.");
+    return data;
+  }
+  async function run() {
+    if(cancelled) {
+      render("error","Checkout cancelled","PayPal returned you to this website without confirming a completed payment. No successful payment is recorded by this page.","Cancelled",orderID,"");
+      $("fine").textContent = "You can return to the website. If you believe you were charged, contact the business before trying again.";
+      return;
+    }
+    if(subscriptionState === "cancelled") {
+      render("error","Subscription not activated","The subscription approval was cancelled. No active subscription has been confirmed.","Not active",subscriptionID,"Subscription");
+      return;
+    }
+    if(subscriptionState === "approved") {
+      if(!subscriptionID) throw new Error("The PayPal subscription reference is missing. Contact the business before retrying.");
+      const data = await post("/api/verify-subscription",{subscriptionID});
+      if(data.status !== "ACTIVE") {
+        render("pending","Subscription not yet active","PayPal has not confirmed an active subscription. Please do not retry yet.","Pending",subscriptionID,"Subscription");
+        return;
+      }
+      render("success","Subscription confirmed","PayPal has confirmed the subscription and Biz3X has updated its payment record.","Active",subscriptionID,data.service || "Subscription");
+      $("fine").textContent = "Your subscription is active. The business can now proceed with the selected service.";
+      return;
+    }
+    if(!orderID || !labels[packageKey]) throw new Error("The order reference or package information is missing. Do not make another payment; contact the business.");
+    const data = await post("/api/capture-order",{orderID,packageKey});
+    if(data.status !== "COMPLETED") {
+      render("pending","Payment not yet confirmed","PayPal has not confirmed a completed payment. Please do not pay again while this order is being checked.",data.status || "Pending",orderID);
+      return;
+    }
+    render("success","Payment confirmed","Your payment has been captured and verified by Biz3X. The business has a confirmed payment record.","Completed",orderID);
+    $("fine").textContent = "Thank you. You may safely return to the business website.";
+  }
+  run().catch(error => {
+    render("error","We could not verify this payment",error.message,"Needs review",orderID);
+    $("fine").textContent = "Please contact the business with the reference above. Do not submit another payment until the status is checked.";
+  });
+})();
+</script>
+</body>
+</html>
