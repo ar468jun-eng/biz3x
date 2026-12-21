@@ -6,7 +6,7 @@ import "./conversion.css";
 
 const HIDDEN_PATHS = ["/checkout", "/payment-status", "/unsubscribe", "/business-launch", "/checkout-subscription-test", "/checkout-test"];
 const hiddenHere = () => {
-  const p = window.location.pathname.replace(/\\/+$/, "") || "/";
+  const p = window.location.pathname.replace(/\/+$/, "") || "/";
   return HIDDEN_PATHS.some((x) => p.startsWith(x));
 };
 
