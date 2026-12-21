@@ -1,11 +1,13 @@
 /* Sticky mobile CTA bar, chat nudge and small conversion helpers. */
 .b3x-mbar{display:none}
 @media(max-width:720px){
-  .b3x-mbar{display:flex;gap:8px;align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:9990;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(11,29,58,.97);box-shadow:0 -8px 24px rgba(0,0,0,.22);transform:translateY(110%);transition:transform .28s ease}
+  .b3x-mbar{display:flex;gap:8px;align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:9990;padding:10px 100px calc(10px + env(safe-area-inset-bottom)) 12px;background:rgba(11,29,58,.97);box-shadow:0 -8px 24px rgba(0,0,0,.22);transform:translateY(110%);transition:transform .28s ease}
   .b3x-mbar-on{transform:none}
   .b3x-mbar-main{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:12px;background:#F5821F;color:#0B1D3A;font:600 16px/1 inherit;text-decoration:none}
   .b3x-mbar-ico{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#1B2F52;color:#fff;text-decoration:none}
   .b3x-mbar-ico.b3x-wa{background:#25D366;color:#fff}
+  /* The chat bubble sits at the right end of the bar, so keep that corner free and drop the email icon here. */
+  .b3x-mbar-ico:not(.b3x-wa){display:none}
   /* The bar already offers WhatsApp, so retire the floating button and lift the chat bubble above the bar. */
   .biz3x-whatsapp-float{display:none!important}
 }
