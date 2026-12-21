@@ -50,9 +50,9 @@ test("llms.txt links every industry and service page", () => {
 
 test("pricing facts in the SEO text match the pricing component", () => {
   const src = read("src/components/PricingSection.jsx");
-  for (const f of ["price: 399", "price: 599", '"$1,199"', '"$2,499"', '"From $2,999"', '"From $299"', "$49/month"]) assert.ok(src.includes(f), `pricing component lost ${f}`);
+  for (const f of ["price: 399", "price: 599", '"$1,199"', '"$2,499"', '"From $2,999"', '$"From $599"', "$49/month"]) assert.ok(src.includes(f), `pricing component lost ${f}`);
   const pricing = routes.find((r) => r.path === "/pricing");
-  for (const f of ["$399", "$599", "$1,199", "$2,499", "$2,999", "$299", "$49"]) assert.ok(pricing.points.join(" ").includes(f), `SEO pricing text missing ${f}`);
+  for (const f of ["$399", "$599", "$1,199", "$2,499", "$2,999", $599, "$49"]) assert.ok(pricing.points.join(" ").includes(f), `SEO pricing text missing ${f}`);
 });
 
 test("web development page: prices and FAQs match the pricing source and the page component", async () => {
