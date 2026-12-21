@@ -122,9 +122,16 @@ export default function RedesignHome({ contactForm }) {
               We take time to understand your business, your challenges and your goals, then give you the right support to move forward: website design and development, digital marketing, online store management and back-office support, under one roof.
               <b>You focus on running your business. We'll help you manage, strengthen and grow it.</b>
             </p>
-            <div className="rd-ctas rd-rv">
-              <a className="rd-btn" href="#contact">Schedule a consultation <ArrowRight size={18} /></a>
-              <a className="rd-ul rd-light" href="#services">See what we do</a>
+            <div className="rd-cta-stack rd-rv">
+              <div className="rd-ctas">
+                <a className="rd-btn" href="#contact">Book a free consultation <ArrowRight size={18} /></a>
+                <a className="rd-ul rd-light" href="#services">See what we do</a>
+              </div>
+              <p className="rd-hero-proof">
+                <span><Check size={15} /> Free first consultation</span>
+                <span><Check size={15} /> Scope and price agreed in writing</span>
+                <span><Check size={15} /> Remote, for US and UK businesses</span>
+              </p>
             </div>
           </div>
         </div>
@@ -160,7 +167,7 @@ export default function RedesignHome({ contactForm }) {
             ))}
           </div>
           <div className="rd-ctas rd-rv" style={{ marginTop: 36 }}>
-            <a className="rd-btn" href="#contact">Schedule a consultation <ArrowRight size={18} /></a>
+            <a className="rd-btn" href="#contact">Book a free consultation <ArrowRight size={18} /></a>
             <a className="rd-ul rd-tealtx" href="#services">See all nine services</a>
           </div>
         </div>

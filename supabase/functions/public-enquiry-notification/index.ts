@@ -2,12 +2,28 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import nodemailer from "npm:nodemailer@6.10.1";
 
+const SITE_URL = "https://biz3xglobal.com";
 const allowedOrigins = new Set([
+  "https://biz3xglobal.com",
+  "https://www.biz3xglobal.com",
   "https://biz3x.pages.dev",
+  "https://ai-visibility.biz3x.pages.dev",
   "http://localhost:5173",
 ]);
+// Cloudflare Pages preview deployments, e.g. https://feature-cta.biz3x.pages.dev
+const previewOrigin = /^https:\/\/[a-z0-9-]+\.biz3x\.pages\.dev$/;
+const isAllowedOrigin = (origin: string) => allowedOrigins.has(origin) || previewOrigin.test(origin);
+const trustedSourceHost = (value: unknown) => {
+  try {
+    const url = new URL(String(value || ""));
+    const host = url.hostname;
+    return url.protocol === "https:" && (
+      host === "biz3xglobal.com" || host === "www.biz3xglobal.com" || host === "biz3x.pages.dev" || host.endsWith(".biz3x.pages.dev")
+    );
+  } catch { return false; }
+};
 const corsHeaders = (origin: string) => ({
-  "Access-Control-Allow-Origin": allowedOrigins.has(origin) ? origin : "https://biz3x.pages.dev",
+  "Access-Control-Allow-Origin": isAllowedOrigin(origin) ? origin : SITE_URL,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
@@ -25,11 +41,11 @@ const clean = (value: unknown, max = 4000) => String(value ?? "").trim().slice(0
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin") || "";
   if (req.method === "OPTIONS") {
-    if (origin && !allowedOrigins.has(origin)) return new Response("Forbidden", { status: 403 });
+    if (origin && !isAllowedOrigin(origin)) return new Response("Forbidden", { status: 403 });
     return new Response("ok", { headers: corsHeaders(origin) });
   }
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405, origin);
-  if (!allowedOrigins.has(origin)) return json({ error: "Origin not allowed." }, 403, origin);
+  if (!isAllowedOrigin(origin)) return json({ error: "Origin not allowed." }, 403, origin);
 
   try {
     const { enquiryId } = await req.json();
@@ -46,7 +62,7 @@ Deno.serve(async (req: Request) => {
       .select("id,contact_name,business_name,email,phone,interested_services,message,request_type,expected_start_date,consultation_or_target_date,estimated_budget,source_url,created_at")
       .eq("id", enquiryId).maybeSingle();
     if (enquiryError || !enquiry) return json({ error: "Enquiry not found." }, 404, origin);
-    if (!String(enquiry.source_url || "").startsWith("https://biz3x.pages.dev/")) {
+    if (!trustedSourceHost(enquiry.source_url)) {
       return json({ error: "Enquiry source could not be verified." }, 403, origin);
     }
     const createdAt = new Date(enquiry.created_at).getTime();
@@ -84,15 +100,40 @@ Deno.serve(async (req: Request) => {
       ["Consultation / target date", enquiry.consultation_or_target_date || "Not provided"],
       ["Estimated budget", enquiry.estimated_budget || "Not provided"],
       ["Message", enquiry.message || "No additional details provided"],
+      ["Page", enquiry.source_url || "Not provided"],
       ["Received", enquiry.created_at],
     ];
     const adminText = "A new enquiry has been submitted on the Biz3X website.\n\n" +
       details.map(([label, value]) => label + ": " + clean(value)).join("\n");
     const adminHtml = "<h2>New Biz3X website enquiry</h2><table cellpadding='7' cellspacing='0' border='1' style='border-collapse:collapse;border-color:#ddd'>" +
       details.map(([label, value]) => "<tr><th align='left'>" + escapeHtml(label) + "</th><td>" + escapeHtml(clean(value)) + "</td></tr>").join("") +
-      "</table><p><a href='https://biz3x.pages.dev/'>Open Biz3X website</a></p>";
-    const customerText = "Hello " + clean(enquiry.contact_name, 120) + ",\n\nThank you for contacting Biz3X. We have received your enquiry and our team will review your requirements and get back to you.\n\nBiz3X\nbiz3xofficial@gmail.com\nhttps://biz3x.pages.dev/";
-    const customerHtml = "<p>Hello " + escapeHtml(clean(enquiry.contact_name, 120)) + ",</p><p>Thank you for contacting Biz3X. We have received your enquiry and our team will review your requirements and get back to you.</p><p><strong>Biz3X</strong><br><a href='mailto:biz3xofficial@gmail.com'>biz3xofficial@gmail.com</a><br><a href='https://biz3x.pages.dev/'>biz3x.pages.dev</a></p>";
+      "</table><p><a href='" + SITE_URL + "/'>Open Biz3X website</a></p>";
+    const customerText = "Hello " + clean(enquiry.contact_name, 120) + ",\n\nThank you for contacting Biz3X. We have received your enquiry and our team will review your requirements and get back to you.\n\nBiz3X\nbiz3xofficial@gmail.com\n" + SITE_URL + "/";
+    const customerHtml = "<p>Hello " + escapeHtml(clean(enquiry.contact_name, 120)) + ",</p><p>Thank you for contacting Biz3X. We have received your enquiry and our team will review your requirements and get back to you.</p><p><strong>Biz3X</strong><br><a href='mailto:biz3xofficial@gmail.com'>biz3xofficial@gmail.com</a><br><a href='" + SITE_URL + "/'>biz3xglobal.com</a></p>";
+
+    // AI visibility self-check leads: the customer gets their score and fixes by email.
+    const SELF_CHECK = "AI Visibility Self-Check";
+    const isSelfCheck = Array.isArray(enquiry.interested_services) && enquiry.interested_services.includes(SELF_CHECK);
+    let customerSubject = "We received your enquiry — Biz3X";
+    let adminSubject = "New Biz3X website enquiry — " + clean(enquiry.contact_name, 100);
+    let customerBodyText = customerText;
+    let customerBodyHtml = customerHtml;
+    if (isSelfCheck) {
+      const results = clean(enquiry.message, 4000);
+      const name = clean(enquiry.contact_name, 120);
+      customerSubject = "Your AI visibility self-check results — Biz3X";
+      adminSubject = "New AI self-check lead — " + clean(enquiry.contact_name, 100);
+      customerBodyText = "Hello " + name + ",\n\nThank you for taking the Biz3X AI visibility self-check. Here are your results:\n\n" + results +
+        "\n\nThis self-check scores the foundations AI assistants rely on, based on your answers. It does not measure what any AI assistant says about you.\n\n" +
+        "Want to see what ChatGPT, Gemini and Google's AI actually say about your business? Reply to this email for a free AI visibility snapshot, or book a 30-minute call: https://cal.com/biz3xofficial/30min\n\nBiz3X\nbiz3xofficial@gmail.com\n" + SITE_URL + "/services/ai-visibility-geo";
+      customerBodyHtml = "<div style='font-family:Arial,sans-serif;color:#0B1D3A;line-height:1.55;max-width:600px'>" +
+        "<p>Hello " + escapeHtml(name) + ",</p><p>Thank you for taking the Biz3X AI visibility self-check. Here are your results:</p>" +
+        "<div style='background:#F5F7FA;border:1px solid #E2E8F0;border-radius:10px;padding:16px 18px;white-space:pre-line'>" + escapeHtml(results) + "</div>" +
+        "<p style='font-size:13px;color:#475569'>This self-check scores the foundations AI assistants rely on, based on your answers. It does not measure what any AI assistant says about you.</p>" +
+        "<p><strong>Want to see what ChatGPT, Gemini and Google's AI actually say about your business?</strong> Reply to this email for a free AI visibility snapshot, or " +
+        "<a href='https://cal.com/biz3xofficial/30min'>book a 30-minute call</a>.</p>" +
+        "<p><strong>Biz3X</strong><br><a href='mailto:biz3xofficial@gmail.com'>biz3xofficial@gmail.com</a><br><a href='" + SITE_URL + "/services/ai-visibility-geo'>biz3xglobal.com</a></p></div>";
+    }
 
     const transporter = nodemailer.createTransport({
       host: settings.smtp_host,
@@ -143,8 +184,8 @@ Deno.serve(async (req: Request) => {
     };
 
     const [adminResult, customerResult] = await Promise.all([
-      sendLogged("biz3xofficial@gmail.com", "New Biz3X website enquiry — " + clean(enquiry.contact_name, 100), adminText, adminHtml, "public_enquiry_admin"),
-      sendLogged(enquiry.email, "We received your enquiry — Biz3X", customerText, customerHtml, "public_enquiry_confirmation"),
+      sendLogged("biz3xofficial@gmail.com", adminSubject, adminText, adminHtml, "public_enquiry_admin"),
+      sendLogged(enquiry.email, customerSubject, customerBodyText, customerBodyHtml, "public_enquiry_confirmation"),
     ]);
     try { transporter.close(); } catch { /* already closed */ }
     return json({ ok: adminResult.sent, admin_notified: adminResult.sent, customer_acknowledged: customerResult.sent }, adminResult.sent ? 200 : 502, origin);

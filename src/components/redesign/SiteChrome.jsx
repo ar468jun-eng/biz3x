@@ -23,9 +23,9 @@ export function SiteHeader({ currentPath = "/", contactHref = "#contact", onLogi
           <nav className="rd-links" id="rd-links" aria-label="Main">
             {links.map(([label, href, current]) => <a key={label} className="rd-ul" href={href} onClick={close} aria-current={current ? "page" : undefined}>{label}</a>)}
             {onLogin && <button className="rd-login rd-ul" type="button" onClick={() => { close(); onLogin(); }}>Log in</button>}
-            <a className="rd-btn" href={contactHref} onClick={close}>Schedule a consultation</a>
+            <a className="rd-btn" href={contactHref} onClick={close}>Book a free consultation</a>
           </nav>
-          <a className="rd-btn rd-cta" href={contactHref} onClick={close}>Schedule a consultation</a>
+          <a className="rd-btn rd-cta" href={contactHref} onClick={close}>Book a free consultation</a>
           <button className="rd-menu" type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="rd-links">{open ? <X size={18} /> : <Menu size={18} />}Menu</button>
         </div>
       </div>
@@ -51,7 +51,7 @@ export function SiteFooter({ contactHref = "/#contact", onLogin, showAdmin = fal
         <div className="rd-foot-brand"><span className="rd-logo-badge"><img src="/biz3x-logo-600.png" alt="Biz3X" width="138" height="48" /></span><strong>SIMPLIFY. STRENGTHEN. SCALE.</strong><p>Your business operations and digital growth partner, working remotely with small businesses in the US and UK.</p></div>
         <div className="rd-foot-links">
           <div><b>Explore</b><a href="/#services">Services</a><a href="/pricing">Pricing</a><a href="/#our-work">Our work</a><a href="/insights">Insights &amp; Blog</a><a href="/about/">About Biz3X</a><a href="/faqs">FAQs</a></div>
-          <div><b>Get started</b><a href={contactHref}>Schedule a consultation</a><a href={contactHref}>Request a quote</a><a href="/get-started">Create account</a>{onLogin && <button type="button" onClick={onLogin}>Log in</button>}</div>
+          <div><b>Get started</b><a href={contactHref}>Book a free consultation</a><a href={contactHref}>Request a quote</a><a href="/get-started">Create account</a>{onLogin && <button type="button" onClick={onLogin}>Log in</button>}</div>
           <div><b>Information</b><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="/refund-policy">Refund policy</a><a href="/unsubscribe">Unsubscribe</a>{showAdmin && <a href="/insights/manage">Manage Insights</a>}</div>
         </div>
       </div>

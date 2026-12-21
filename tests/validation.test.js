@@ -14,7 +14,16 @@ test("password reset accepts matching passwords of sufficient length", () => {
 test("enquiry validation requires a contact name, valid email and phone", () => {
   assert.match(validateEnquiry({ name: "", email: "person@example.com", phone: "1234567890", phoneCountryCode: "+91", service: "Support" }), /name/);
   assert.match(validateEnquiry({ name: "Alex", email: "not-an-email", phone: "1234567890", phoneCountryCode: "+91", service: "Support" }), /valid email/);
-  assert.match(validateEnquiry({ name: "Alex", email: "alex@example.com", phone: "", phoneCountryCode: "+91", service: "Support" }), /phone number/);
+  // Phone is optional: an email alone is enough to follow up.
+  assert.equal(validateEnquiry({ name: "Alex", email: "alex@example.com", phone: "", phoneCountryCode: "+91", service: "Support" }), "");
+});
+test("enquiry validation accepts UK and other non-10-digit numbers", () => {
+  assert.equal(validateEnquiry({ name: "Sam", email: "sam@example.co.uk", phone: "07123 456789", phoneCountryCode: "GB", service: "Support" }), "");
+  assert.equal(validateEnquiry({ name: "Sam", email: "sam@example.co.uk", phone: "7123456789", phoneCountryCode: "GB", service: "Support" }), "");
+  assert.match(validateEnquiry({ name: "Sam", email: "sam@example.co.uk", phone: "1234567890123456", phoneCountryCode: "GB", service: "Support" }), /valid phone number/);
+});
+test("a blank phone is stored as null, not as a bare calling code", () => {
+  assert.equal(buildEnquiryPayload({ name: "Alex", email: "alex@example.com", phone: "", phoneCountryCode: "+1", service: "Support" }).phone, null);
 });
 test("enquiry validation accepts valid international phone and rejects short phone", () => {
   assert.equal(validateEnquiry({ name: " Alex ", email: "alex@example.com", phone: "9876543210", phoneCountryCode: "+91", service: "Support" }), "");

@@ -1,0 +1,33 @@
+/* Sticky mobile CTA bar, chat nudge and small conversion helpers. */
+.b3x-mbar{display:none}
+@media(max-width:720px){
+  .b3x-mbar{display:flex;gap:8px;align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:9990;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(11,29,58,.97);box-shadow:0 -8px 24px rgba(0,0,0,.22);transform:translateY(110%);transition:transform .28s ease}
+  .b3x-mbar-on{transform:none}
+  .b3x-mbar-main{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:12px;background:#F5821F;color:#0B1D3A;font:600 16px/1 inherit;text-decoration:none}
+  .b3x-mbar-ico{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#1B2F52;color:#fff;text-decoration:none}
+  .b3x-mbar-ico.b3x-wa{background:#25D366;color:#fff}
+  /* The bar already offers WhatsApp, so retire the floating button and lift the chat bubble above the bar. */
+  .biz3x-whatsapp-float{display:none!important}
+}
+.b3x-nudge{position:fixed;right:16px;bottom:96px;z-index:9995;width:min(300px,calc(100vw - 32px));display:flex;flex-direction:column;gap:6px;padding:16px 16px 14px;border-radius:16px;background:#fff;color:#0B1D3A;box-shadow:0 14px 40px rgba(11,29,58,.28);font-size:14.5px;line-height:1.4;animation:b3xNudge .4s ease both}
+.b3x-nudge b{font-size:15.5px}.b3x-nudge span{color:#475569}
+.b3x-nudge-x{position:absolute;top:8px;right:8px;border:0;background:none;color:#64748B;cursor:pointer;padding:4px;line-height:0}
+.b3x-nudge-go{align-self:flex-start;margin-top:6px;border:0;border-radius:10px;padding:10px 16px;background:#F5821F;color:#0B1D3A;font-weight:600;cursor:pointer}
+@media(max-width:720px){.b3x-nudge{bottom:150px}}
+@keyframes b3xNudge{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.b3x-nudge{animation:none}.b3x-mbar{transition:none}}
+/* Hero: proof line and secondary booking link under the primary button. */
+.rd-hero-proof{margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px 18px;color:#C8D3E3;font-size:14.5px}
+.rd-hero-proof span{display:inline-flex;align-items:center;gap:6px}
+.rd-hero-proof svg{color:#5EEAD4;flex:none}
+.rd-cta-stack{display:flex;flex-direction:column;gap:12px}
+/* On phones the booking button must be visible without scrolling past the long intro. */
+@media(max-width:760px){
+  .rd-hero-row{flex-direction:column;align-items:stretch}
+  .rd-hero-row .rd-ctas{order:-1;width:100%}
+  .rd-hero-row .rd-ctas .rd-btn{width:100%;justify-content:center}
+}
+/* Form helper text */
+.form-promise{display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 0 0;color:#475569;font-size:13.5px}
+.form-quick{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:10px;font-size:14px;color:#475569}
+.form-quick a{color:#0F766E;font-weight:600}

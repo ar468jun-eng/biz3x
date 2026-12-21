@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { track } from "./lib/analytics.js";
+import { whatsappHref, BOOKING_URL } from "./lib/contact.js";
 import AuthModal from "./components/AuthModal.jsx";
 import ClientDashboard from "./components/ClientDashboard.jsx";
 import WorkspaceErrorBoundary from "./components/WorkspaceErrorBoundary.jsx";
@@ -595,7 +597,9 @@ function App() {
       setAuthLoading(false);
     }
   };
+  const formStartedRef = useRef(false);
   const update = (key) => (event) => {
+    if (!formStartedRef.current && key !== "website") { formStartedRef.current = true; track("form_start", { field: key }); }
     setForm((old) => ({ ...old, [key]: event.target.value }));
     setSubmitted(false);
     setSubmitError("");
@@ -608,6 +612,7 @@ function App() {
 
     const validationError = validateEnquiry(form);
     if (validationError) {
+      track("form_error", { reason: validationError.slice(0, 60) });
       setSubmitError(validationError);
       return;
     }
@@ -640,6 +645,8 @@ function App() {
       // The database insert is the submission's success condition. Trigger
       // email delivery in the background so SMTP latency never holds the form open.
       setSubmitted(true);
+      track("generate_lead", { service: String(form.service || "").slice(0, 60), has_phone: Boolean(form.phone.trim()) });
+      formStartedRef.current = false;
       setForm({ name: "", business: "", email: "", phone: "", phoneCountryCode: "US", service: "Not sure yet", message: "", projectDetails: "", requestType: "general", startDate: "", consultationDate: "", budget: "", website: "", aiCity: "", aiSite: "", aiCompetitor: "" });
 
       void supabase.functions.invoke("public-enquiry-notification", {
@@ -651,6 +658,7 @@ function App() {
       });
     } catch (error) {
       console.error("Biz3X enquiry submission failed:", error);
+      track("form_error", { reason: "submit_failed" });
       setSubmitError("We couldn't submit your enquiry. Please try again or email biz3xofficial@gmail.com.");
     } finally {
       setSubmitBusy(false);
@@ -877,13 +885,13 @@ function App() {
   const visibleFaqs = faqs.filter((item) => (faqCategory === "All industries" || item.category === faqCategory) && (!faqQuery.trim() || `${item.q} ${item.a} ${item.category}`.toLowerCase().includes(faqQuery.trim().toLowerCase())));
 
 
-  const contactForm = (<form className="contact-form" onSubmit={submitEnquiry} noValidate><div className="form-heading"><span>LET'S START A CONVERSATION</span><small>Tell us a little about your business.</small></div><label aria-hidden="true" style={{position:"absolute",left:"-10000px",width:1,height:1,overflow:"hidden"}}>Leave this field empty<input tabIndex={-1} autoComplete="off" name="website" value={form.website} onChange={update("website")} /></label><div className="form-row"><label>Your name<input required value={form.name} onChange={update("name")} placeholder="Name" /></label><label>Business name<input value={form.business} onChange={update("business")} placeholder="Business name" /></label></div><div className="form-row"><label>Email address<input required type="email" value={form.email} onChange={update("email")} placeholder="you@company.com" /></label></div>{onAiVisibilityPage&&<><div className="form-row"><label>City or area<input value={form.aiCity} onChange={update("aiCity")} placeholder="e.g. Austin, TX" /></label><label>Business website<input value={form.aiSite} onChange={update("aiSite")} placeholder="yourbusiness.com" /></label></div><label>One competitor to compare<input value={form.aiCompetitor} onChange={update("aiCompetitor")} placeholder="Competitor's business name" /></label></>}<label className="contact-phone-field">Phone number <span className="required-indicator">Required</span><div className="phone-input-group"><CountrySearchSelect value={form.phoneCountryCode} onChange={code=>update("phoneCountryCode")({target:{value:code}})} label="Search country and calling code" placeholder="Search country or dial code…" /><input required type="tel" inputMode="numeric" autoComplete="tel-national" value={form.phone} onChange={update("phone")} placeholder="Phone number" /></div></label><label>What can we help with?<select value={form.service} onChange={update("service")}>
+  const contactForm = (<form className="contact-form" onSubmit={submitEnquiry} noValidate><div className="form-heading"><span>LET'S START A CONVERSATION</span><small>{onAiVisibilityPage ? "Tell us a little about your business." : "Takes about a minute. Your first consultation is free."}</small></div><label aria-hidden="true" style={{position:"absolute",left:"-10000px",width:1,height:1,overflow:"hidden"}}>Leave this field empty<input tabIndex={-1} autoComplete="off" name="website" value={form.website} onChange={update("website")} /></label><div className="form-row"><label>Your name<input required value={form.name} onChange={update("name")} placeholder="Name" /></label><label>Business name<input value={form.business} onChange={update("business")} placeholder="Business name" /></label></div><div className="form-row"><label>Email address<input required type="email" value={form.email} onChange={update("email")} placeholder="you@company.com" /></label></div>{onAiVisibilityPage&&<><div className="form-row"><label>City or area<input value={form.aiCity} onChange={update("aiCity")} placeholder="e.g. Austin, TX" /></label><label>Business website<input value={form.aiSite} onChange={update("aiSite")} placeholder="yourbusiness.com" /></label></div><label>One competitor to compare<input value={form.aiCompetitor} onChange={update("aiCompetitor")} placeholder="Competitor's business name" /></label></>}<label className="contact-phone-field">Phone number <span style={{fontWeight:400,color:"#64748B",fontSize:"0.85em"}}>(optional, if you prefer a call)</span><div className="phone-input-group"><CountrySearchSelect value={form.phoneCountryCode} onChange={code=>update("phoneCountryCode")({target:{value:code}})} label="Search country and calling code" placeholder="Search country or dial code…" /><input type="tel" inputMode="tel" autoComplete="tel-national" value={form.phone} onChange={update("phone")} placeholder="Phone number" /></div></label><label>What can we help with?<select value={form.service} onChange={update("service")}>
 <option value="Not sure yet">Not sure yet — help me choose</option>
 <optgroup label="Remote Business Support"><option>Invoice Processing & Accounts Administration</option><option>Bookkeeping & Reconciliation Support</option><option>Payroll Administration Support</option><option>Inventory & Product Management</option><option>Virtual Assistant & Back-Office Support</option><option>Customer Support & Helpdesk</option><option>Data Entry, Management & Reporting</option><option>Order Processing & Operations Support</option></optgroup>
 <optgroup label="Digital Solutions"><option>Website Design & Development</option><option>E-Commerce Website Development</option><option>Custom Software & Web Applications</option><option>Website Maintenance & Support</option><option>Workflow Automation & Integrations</option><option>Digital Marketing & SEO</option><option>AI Visibility & GEO</option><option>{AI_SNAPSHOT_SERVICE}</option><option>Social Media Management</option><option>Google Ads Management</option><option>Meta Ads Management</option><option>Email Marketing & Automation</option><option>Restaurant Menu Design & Digital Menu Management</option></optgroup>
 <optgroup label="Platform & Marketplace Management"><option>Restaurant & Food Delivery Platform Management</option><option>DoorDash Management</option><option>Uber Eats Management</option><option>Grubhub Management</option><option>Online Marketplace Management</option><option>Amazon Seller Central Management</option><option>Walmart Marketplace Management</option><option>eBay Store Management</option><option>Shopify Store Management</option><option>WooCommerce Store Management</option><option>Grocery & On-Demand Platform Management</option><option>Reservations & Appointment Platform Management</option><option>Third-Party Delivery Menu & Listing Management</option></optgroup>
 <optgroup label="Custom Business Solutions"><option>Custom Service Request</option><option>Multiple Services / Combined Requirements</option><option>Other / Not Listed</option></optgroup>
-</select></label><label>Anything else we should know?<textarea rows="4" value={form.message} onChange={update("message")} placeholder="Tell us about your goals, challenges or project..." /></label><button className="button button-primary form-submit" type="submit" disabled={submitBusy}>{submitBusy ? "Sending…" : onAiVisibilityPage ? "Request my free snapshot" : "Schedule my consultation"} <ArrowRight size={18}/></button>{submitError&&<p className="form-feedback form-feedback-error" role="alert">{submitError}</p>}{submitted&&<p className="form-feedback" role="status">Thank you. Your enquiry has been received by Biz3X. Our team will review it and get back to you.</p>}<small className="form-privacy">By submitting, you agree that Biz3X may use these details to respond to your enquiry.</small></form>);
+</select></label><label>Anything else we should know?<textarea rows="4" value={form.message} onChange={update("message")} placeholder="Tell us about your goals, challenges or project..." /></label><button className="button button-primary form-submit" type="submit" disabled={submitBusy}>{submitBusy ? "Sending…" : onAiVisibilityPage ? "Request my free snapshot" : "Book my free consultation"} <ArrowRight size={18}/></button>{!onAiVisibilityPage&&<p className="form-promise"><span>✓ Free first call</span><span>✓ Price and scope agreed in writing</span><span>✓ No obligation</span></p>}{submitError&&<p className="form-feedback form-feedback-error" role="alert">{submitError}</p>}{submitted&&<p className="form-feedback" role="status">Thank you. Your enquiry has been received by Biz3X. Our team will review it and get back to you. Want to speak sooner? <a href={whatsappHref} target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a> or <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer">pick a time for a call</a>.</p>}{!onAiVisibilityPage&&!submitted&&<p className="form-quick">Prefer to talk now? <a href={whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp</a><a href={BOOKING_URL} target="_blank" rel="noopener noreferrer">Book a time</a><a href="mailto:biz3xofficial@gmail.com">Email</a></p>}<small className="form-privacy">By submitting, you agree that Biz3X may use these details to respond to your enquiry.</small></form>);
 
   const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
   const openLogin = () => setAuthMode("login");

@@ -3,7 +3,13 @@ import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import ChristmasOverlay from "./components/ChristmasOverlay.jsx";
 import WhatsAppButton from "./components/WhatsAppButton.jsx";
+import { MobileCtaBar, ChatNudge } from "./components/ConversionKit.jsx";
+import { initAnalytics, trackClicks, trackChat } from "./lib/analytics.js";
 import "./styles.css";
+
+initAnalytics();
+trackClicks();
+trackChat();
 
 class AppErrorBoundary extends React.Component {
   constructor(props) {
@@ -41,6 +47,8 @@ if (rootElement) {
         <AppErrorBoundary><App /></AppErrorBoundary>
         <ChristmasOverlay />
         <WhatsAppButton />
+        <MobileCtaBar />
+        <ChatNudge />
       </React.StrictMode>
     );
   } catch (error) {

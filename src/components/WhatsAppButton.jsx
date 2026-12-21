@@ -1,13 +1,12 @@
 import React from "react";
 
-const PHONE = "918977944703";
-const MESSAGE = "Hi Biz3X! I'd like to know more about your services.";
+import { whatsappHref } from "../lib/contact.js";
 
 export default function WhatsAppButton() {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   if (path.startsWith("/checkout") || path.startsWith("/payment-status") || path.startsWith("/unsubscribe")) return null;
 
-  const href = `https://wa.me/${PHONE}?text=${encodeURIComponent(MESSAGE)}`;
+  const href = whatsappHref;
   return (
     <a
       href={href}
