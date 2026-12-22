@@ -17,8 +17,8 @@ export default function BusinessLaunchCheckoutPage() {
     let cancelled = false;
     async function prepareCheckout() {
       if (!registrationId) {
-        setStatus("error");
-        setError("Your registration reference is missing. Please return to the Business Launch page and submit your details again.");
+        setStatus("missing");
+        setError("Checkout needs a saved business registration before payment can begin. Start with the short registration form; we'll bring you back here automatically.");
         return;
       }
       try {
@@ -123,6 +123,7 @@ export default function BusinessLaunchCheckoutPage() {
         {reference && <p style={{color:"#a9bad1",fontSize:12,overflowWrap:"anywhere"}}>Registration reference: {reference}</p>}
         {status === "loading" && <p style={{display:"flex",alignItems:"center",gap:10,color:"#d5e3f2"}}><LoaderCircle size={18}/> Preparing secure payment options…</p>}
         {status === "verifying" && <p style={{display:"flex",alignItems:"center",gap:10,color:"#d5e3f2"}}><LoaderCircle size={18}/> Verifying your subscription with PayPal…</p>}
+        {status === "missing" && <div role="alert" style={{padding:18,borderRadius:14,background:"rgba(245,166,35,.10)",border:"1px solid rgba(245,166,35,.35)"}}><h2 style={{margin:"0 0 10px"}}>One quick step before payment</h2><p style={{color:"#d5e3f2",lineHeight:1.6}}>{error}</p><a href="https://biz3xglobal.com/business-launch#contact" style={{display:"inline-flex",justifyContent:"center",padding:"13px 18px",borderRadius:9,background:"#f5a623",color:"#101827",fontWeight:800,textDecoration:"none"}}>Complete business registration <ArrowLeft size={16} style={{transform:"rotate(180deg)",marginLeft:8}}/></a></div>}
         {status === "success" ? <div role="status" style={{padding:18,borderRadius:14,background:"rgba(34,197,94,.12)",border:"1px solid rgba(34,197,94,.35)"}}><CheckCircle2 size={28} color="#70e0a0"/><h2 style={{margin:"10px 0"}}>Payment confirmed</h2><p style={{color:"#d5e3f2",lineHeight:1.6}}>{message}</p><a href="https://biz3xglobal.com" style={{color:"#63e4d4",fontWeight:700}}>Return to Biz3X</a></div> :
           <div style={{minHeight:52}}>
             <div ref={containerRef} />
