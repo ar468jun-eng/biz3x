@@ -93,13 +93,7 @@ export default function BusinessLaunchPage() {
       const registration = await registrationResponse.json();
       if (!registrationResponse.ok || !registration.registrationId) throw new Error(registration.error || "We could not save your business details. Please try again.");
       setRegistrationId(registration.registrationId);
-      const checkoutResponse = await fetch(CHECKOUT_API + "/api/create-subscription", {
-        method:"POST", headers:{"content-type":"application/json"},
-        body:JSON.stringify({service:"founder25",registrationId:registration.registrationId})
-      });
-      const checkout = await checkoutResponse.json();
-      if (!checkoutResponse.ok || !checkout.approvalUrl) throw new Error(checkout.error || "Your details were saved, but secure checkout could not be started. Please contact Biz3X and quote " + registration.registrationId + ".");
-      window.location.assign(checkout.approvalUrl);
+      window.location.assign("https://checkout.biz3xglobal.com/business-launch-checkout?registrationId=" + encodeURIComponent(registration.registrationId));
     } catch (err) {
       setError(err.message || "Something went wrong. Please try again.");
     } finally { setBusy(false); }
