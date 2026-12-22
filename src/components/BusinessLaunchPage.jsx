@@ -99,7 +99,14 @@ export default function BusinessLaunchPage() {
       const registration = await registrationResponse.json();
       if (!registrationResponse.ok || !registration.registrationId) throw new Error(registration.error || "We could not save your business details. Please try again.");
       setRegistrationId(registration.registrationId);
-      window.location.assign("https://checkout.biz3xglobal.com/business-launch-checkout?registrationId=" + encodeURIComponent(registration.registrationId));
+      const checkoutParams = new URLSearchParams();
+      checkoutParams.set("registrationId", registration.registrationId);
+      // Preserve campaign attribution from the registration entry URL through to checkout.
+      const entryParams = new URLSearchParams(window.location.search);
+      for (const [key, value] of entryParams.entries()) {
+        if (/^utm_(source|medium|campaign|term|content)$/i.test(key)) checkoutParams.set(key, value);
+      }
+      window.location.assign("https://checkout.biz3xglobal.com/business-launch-checkout?" + checkoutParams.toString());
     } catch (err) {
       setError(err.message || "Something went wrong. Please try again.");
     } finally { setBusy(false); }
