@@ -22,6 +22,7 @@ import "./components/redesign/redesign.css";
 import "./components/redesign/polish.css";
 import FirstVisitPage from "./components/FirstVisitPage.jsx";
 import BusinessLaunchPage from "./components/BusinessLaunchPage.jsx";
+import BusinessLaunchCheckoutPage from "./components/BusinessLaunchCheckoutPage.jsx";
 import { InsightsHome, InsightsArticle, InsightsAdmin, LegalPage } from "./components/InsightsBlog.jsx";
 import { supabase } from "./lib/supabase";
 import { buildEnquiryPayload, validateEnquiry } from "./lib/validation.js";
@@ -899,6 +900,7 @@ function App() {
   const isAdmin = profile?.role === "owner" || profile?.role === "admin";
   const loginModal = authMode && <AuthModal mode={authMode} recoveryAuthorized={recoveryAuthorized} onClose={() => setAuthMode(null)} />;
   const page = (node, contactHref = "#contact") => <SiteChrome currentPath={currentPath} contactHref={contactHref} onLogin={openLogin} showAdmin={isAdmin}>{node}{loginModal}</SiteChrome>;
+  if (currentPath === "/business-launch-checkout") return <BusinessLaunchCheckoutPage />;
   if (currentPath === "/business-launch") return <BusinessLaunchPage />;
   if (currentPath === "/checkout-subscription-test") return <SubscriptionCheckoutTestPage />;
   if (currentPath === "/checkout-test" || currentPath === "/payment-status" || currentPath === "/checkout") return <CheckoutTestPage />;
