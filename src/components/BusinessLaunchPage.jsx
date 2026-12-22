@@ -48,6 +48,12 @@ export default function BusinessLaunchPage() {
     const params = new URLSearchParams(window.location.search);
     const id = params.get("registrationId") || "";
     const subscriptionID = params.get("subscription_id") || params.get("subscriptionID") || "";
+    if (id && params.get("cancelled") === "1") {
+      setRegistrationId(id);
+      setPaymentState("cancelled");
+      setMessage("You cancelled PayPal approval. Your business registration is saved, but no subscription has been activated or payment confirmed.");
+      return;
+    }
     if (!id || !subscriptionID) return;
     setRegistrationId(id);
     setPaymentState("verifying");
@@ -119,6 +125,7 @@ export default function BusinessLaunchPage() {
         <nav className="bl-nav"><a className="bl-logo" href="https://biz3xglobal.com" aria-label="Biz3X home">BIZ<i>3</i>X</a><a href="https://biz3xglobal.com">Back to Biz3X</a></nav>
         {paymentState === "verifying" ? <section className="bl-status"><LoaderCircle size={38}/><h1>Verifying your subscription</h1><p>We're confirming the payment directly with PayPal. Please keep this page open.</p></section> :
          paymentState === "active" ? <section className="bl-status"><CheckCircle2 size={44}/><h1>You're registered with Biz3X.</h1><p>{message}</p><p><strong>Registration reference:</strong> {registrationId}</p><a className="bl-btn bl-amber" href="https://biz3xglobal.com">Return to Biz3X</a></section> :
+         paymentState === "cancelled" ? <section className="bl-status"><ShieldCheck size={40}/><h1>PayPal approval cancelled</h1><p>{message}</p><p><strong>Registration reference:</strong> {registrationId}</p><a className="bl-btn bl-amber" href={"https://checkout.biz3xglobal.com/business-launch-checkout?registrationId=" + encodeURIComponent(registrationId)}>Try checkout again</a></section> :
          paymentState === "pending" ? <section className="bl-status"><ShieldCheck size={40}/><h1>Payment verification pending</h1><p>{error}</p><p><strong>Registration reference:</strong> {registrationId}</p><a href="mailto:hello@biz3xglobal.com">Contact Biz3X</a></section> :
         <div className="bl-hero">
           <div>
