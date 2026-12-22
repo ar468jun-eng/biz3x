@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { ArrowRight, CheckCircle2, ShieldCheck, LoaderCircle, MessageCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, ShieldCheck, LoaderCircle, MessageCircle, Eye } from "lucide-react";
+import { supabase } from "../lib/supabase";
 import { openChat } from "./ConversionKit.jsx";
 import "./business-launch.css";
 import "./business-launch-motion.css";
@@ -25,6 +26,23 @@ export default function BusinessLaunchPage() {
   const [error,setError] = useState("");
   const [registrationId,setRegistrationId] = useState("");
   const [paymentState,setPaymentState] = useState("ready");
+  const [visits,setVisits] = useState(null);
+
+  // Load the counter after the primary page has rendered; it never delays the offer or form.
+  useEffect(() => {
+    if (!supabase) return undefined;
+    const timer = window.setTimeout(() => {
+      let counted = false;
+      try { counted = window.sessionStorage.getItem("b3x_launch_visit") === "1"; } catch { /* storage unavailable */ }
+      supabase.rpc("record_page_visit", { p_slug:"business-launch", p_count:!counted })
+        .then(({ data, error:rpcError }) => {
+          if (rpcError || typeof data !== "number") return;
+          try { window.sessionStorage.setItem("b3x_launch_visit","1"); } catch { /* ignore */ }
+          setVisits(data);
+        }).catch(() => {});
+    }, 1800);
+    return () => window.clearTimeout(timer);
+  },[]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
