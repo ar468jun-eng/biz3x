@@ -6,8 +6,8 @@
 - Name: Biz3X
 - Positioning: Your Business Operations & Digital Growth Partner.
 - Tagline: Simplify. Strengthen. Scale.
-- Website: https://biz3x.pages.dev/
-- About: https://biz3x.pages.dev/about/
+- Website: https://biz3xglobal.com/
+- About: https://biz3xglobal.com/about/
 - Contact: biz3xofficial@gmail.com
 - Delivery model: Remote services for businesses in the United States, United Kingdom and other markets.
 - Enquiries: Contact Biz3X to discuss a tailored project or ongoing support.
@@ -16,7 +16,7 @@
 - What Biz3X is: a remote business operations and digital growth partner for small businesses in the United States and the United Kingdom.
 - Who it is for: independent restaurants and cafés, liquor and wine stores, convenience stores, grocery stores, salons, retail and e-commerce businesses.
 - How it works: a free consultation, then a written proposal with deliverables, pricing and terms, then delivery against the agreed scope with regular check-ins.
-- Pricing (US dollars): Essential Support $399 per month; Growth Support $599 per month; optional Ads Management +$99 per month (advertising spend is paid separately to Google or Meta); one-time Landing Page from $399, 5-page websites from $1,199, $2,499 (10 pages), e-commerce from $2,999, redesign from $299; website hosting is required at $49 per month. Full details: https://biz3x.pages.dev/pricing
+- Pricing (US dollars): Essential Support $399 per month; Growth Support $599 per month; optional Ads Management +$99 per month (advertising spend is paid separately to Google or Meta); one-time Landing Page from $399, 5-page websites from $1,199, $2,499 (10 pages), e-commerce from $2,999, redesign from $599; website hosting is required at $49 per month. Full details: https://biz3xglobal.com/pricing
 - What Biz3X does not do: it does not guarantee leads, sales, clicks, conversions or search rankings, and its accounting administration is record entry and organisation only. It is not licensed accounting, auditing, legal or tax advice.
 - Customers stay in control: prices, offers, policies and final figures remain the customer's decisions.
 
@@ -46,44 +46,48 @@
 - Restaurant and food-delivery platform listing and menu management
 
 ## Industry pages
-- Restaurants: https://biz3x.pages.dev/industries/restaurants
-- Liquor stores: https://biz3x.pages.dev/industries/liquor-stores
-- Convenience stores: https://biz3x.pages.dev/industries/convenience-stores
-- Grocery businesses: https://biz3x.pages.dev/industries/grocery
-- Salons: https://biz3x.pages.dev/industries/salons
+- Restaurants: https://biz3xglobal.com/industries/restaurants
+- Liquor stores: https://biz3xglobal.com/industries/liquor-stores
+- Convenience stores: https://biz3xglobal.com/industries/convenience-stores
+- Grocery businesses: https://biz3xglobal.com/industries/grocery
+- Salons: https://biz3xglobal.com/industries/salons
 
 ## Service pages
-- Invoice processing and accounts administration: https://biz3x.pages.dev/services/invoice-processing-accounts-administration
-- Inventory and product management: https://biz3x.pages.dev/services/inventory-product-management
-- Virtual assistant and back-office support: https://biz3x.pages.dev/services/virtual-assistant-back-office-support
-- Data management and reporting: https://biz3x.pages.dev/services/data-management-reporting
-- Website and software solutions: https://biz3x.pages.dev/services/website-software-solutions
-- Digital marketing and SEO: https://biz3x.pages.dev/services/digital-marketing-seo
-- E-commerce order processing: https://biz3x.pages.dev/services/e-commerce-order-processing-support
-- Online platform management: https://biz3x.pages.dev/services/online-platform-management
-- AI visibility & GEO: https://biz3x.pages.dev/services/ai-visibility-geo
+- Invoice processing and accounts administration: https://biz3xglobal.com/services/invoice-processing-accounts-administration
+- Inventory and product management: https://biz3xglobal.com/services/inventory-product-management
+- Virtual assistant and back-office support: https://biz3xglobal.com/services/virtual-assistant-back-office-support
+- Data management and reporting: https://biz3xglobal.com/services/data-management-reporting
+- Website and software solutions: https://biz3xglobal.com/services/website-software-solutions
+- Digital marketing and SEO: https://biz3xglobal.com/services/digital-marketing-seo
+- E-commerce order processing: https://biz3xglobal.com/services/e-commerce-order-processing-support
+- Online platform management: https://biz3xglobal.com/services/online-platform-management
+- AI visibility & GEO: https://biz3xglobal.com/services/ai-visibility-geo
 
 ## Insights
-- Insights and blog: https://biz3x.pages.dev/insights
-- Back-office outsourcing for small businesses: https://biz3x.pages.dev/insights/outsourcing-back-office-work-small-business
-- Local SEO foundations for small businesses: https://biz3x.pages.dev/insights/local-seo-foundations-small-business
-- Restaurant delivery platform and menu consistency: https://biz3x.pages.dev/insights/restaurant-delivery-platform-menu-consistency
-- E-commerce product listing checklist: https://biz3x.pages.dev/insights/ecommerce-product-listing-catalogue-checklist
+- Insights and blog: https://biz3xglobal.com/insights
+- Back-office outsourcing for small businesses: https://biz3xglobal.com/insights/outsourcing-back-office-work-small-business
+- Local SEO foundations for small businesses: https://biz3xglobal.com/insights/local-seo-foundations-small-business
+- Restaurant delivery platform and menu consistency: https://biz3xglobal.com/insights/restaurant-delivery-platform-menu-consistency
+- E-commerce product listing checklist: https://biz3xglobal.com/insights/ecommerce-product-listing-catalogue-checklist
 
 ## Common questions
-- Pricing and packages: https://biz3x.pages.dev/pricing
-- Frequently asked questions: https://biz3x.pages.dev/faqs
-- Full text of every page in one file: https://biz3x.pages.dev/llms-full.txt
+- Pricing and packages: https://biz3xglobal.com/pricing
+- Frequently asked questions: https://biz3xglobal.com/faqs
+- Full text of every page in one file: https://biz3xglobal.com/llms-full.txt
+
+## Guides
+- Web design trends 2027 for small businesses (trends, cost, checklist): https://biz3xglobal.com/web-design-2027/
+- Virtual assistant services for small business (tasks, cost factors, FAQs): https://biz3xglobal.com/services/virtual-assistant-back-office-support/
 
 ## Policies
-- Website design & development (prices, hosting, FAQs): https://biz3x.pages.dev/web-development
-- Privacy policy: https://biz3x.pages.dev/privacy
-- Terms of service: https://biz3x.pages.dev/terms
-- Refund policy (strict no-refund policy): https://biz3x.pages.dev/refund-policy
+- Website design & development (prices, hosting, FAQs): https://biz3xglobal.com/web-development
+- Privacy policy: https://biz3xglobal.com/privacy
+- Terms of service: https://biz3xglobal.com/terms
+- Refund policy (strict no-refund policy): https://biz3xglobal.com/refund-policy
 
 ## Contact
 - Email: biz3xofficial@gmail.com
-- Website contact form: https://biz3x.pages.dev/#contact
+- Website contact form: https://biz3xglobal.com/#contact
 
 ## Official social profiles
 - LinkedIn: https://www.linkedin.com/company/biz3x/

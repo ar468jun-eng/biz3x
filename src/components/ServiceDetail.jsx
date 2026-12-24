@@ -2,6 +2,8 @@ import React, { useEffect } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2, CalendarDays, ClipboardList, Mail, MessageCircle, ShieldCheck } from "lucide-react";
 import CountrySearchSelect from "./CountrySearchSelect.jsx";
 import { aiVisibilityPrices } from "./PricingSection.jsx";
+import { byPath, urlFor, ORG_ID } from "../seo/routes.js";
+import { virtualAssistant } from "../data/seoContent.js";
 
 const details = {
   "01": {
@@ -138,44 +140,6 @@ const details = {
 };
 
 
-const serviceSeo = {
-  "01": {
-    title: "Invoice Processing & Accounts Administration | Biz3X",
-    description: "Organize supplier invoices, purchase-order matching, expense records and accounts payable tracking with remote invoice administration support from Biz3X."
-  },
-  "02": {
-    title: "Inventory & Product Management Services | Biz3X",
-    description: "Improve product data and stock visibility with SKU setup, supplier price-list updates, catalogue maintenance and inventory reporting support from Biz3X."
-  },
-  "03": {
-    title: "Virtual Assistant & Back-Office Support | Biz3X",
-    description: "Delegate inbox management, calendar coordination, vendor follow-ups, document organization and routine administration to Biz3X's remote support team."
-  },
-  "04": {
-    title: "Data Management & Business Reporting Services | Biz3X",
-    description: "Turn scattered spreadsheets into organized business information with data cleanup, consolidation, operational trackers, dashboards and recurring reports."
-  },
-  "05": {
-    title: "Website Design & Custom Software Development | Biz3X",
-    description: "Plan and build responsive business websites, e-commerce storefronts, customer portals, web applications, dashboards and workflow integrations with Biz3X."
-  },
-  "06": {
-    title: "Digital Marketing, SEO & Social Media Services | Biz3X",
-    description: "Strengthen online visibility with SEO, local search support, social media management, content planning and Google or Meta advertising campaign support."
-  },
-  "07": {
-    title: "E-Commerce & Online Order Processing Support | Biz3X",
-    description: "Manage product listings, catalogue updates, order queues, fulfilment coordination, returns administration and customer enquiries with Biz3X e-commerce support."
-  },
-  "09": {
-    title: "AI Search Visibility & SEO Monitoring | Biz3X",
-    description: "See whether ChatGPT, Gemini, Perplexity and Google AI mention your business, and fix the listings and website details they rely on. No guaranteed rankings."
-  },
-  "08": {
-    title: "Online Platform & Marketplace Management | Biz3X",
-    description: "Maintain restaurant delivery menus, marketplace listings, online store catalogues, grocery delivery details and booking profiles across supported platforms."
-  }
-};
 
 const caseStudies = {
   restaurant: {
@@ -243,9 +207,10 @@ const relatedScenarios = {
 export default function ServiceDetail({ service, services = [], onSelectService, onBack, form, update, onSubmit, submitBusy, submitError, submitted }) {
   if (!service) return null;
   const detail = details[service.number] || details["01"];
-  const seo = serviceSeo[service.number] || serviceSeo["01"];
+  const servicePath = `/services/${service.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+  const seo = byPath(servicePath) || { title: `${service.title} | Biz3X`, description: detail.intro };
   useEffect(() => {
-    const pageUrl = `https://biz3x.pages.dev/services/${service.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+    const pageUrl = urlFor(servicePath);
     document.title = seo.title;
 
     const setMeta = (selector, attribute, value, create) => {
@@ -284,11 +249,11 @@ export default function ServiceDetail({ service, services = [], onSelectService,
       "serviceType": service.title,
       "description": seo.description,
       "url": serviceUrl,
-      "provider": { "@id": "https://biz3x.pages.dev/#organization" },
+      "provider": { "@id": ORG_ID },
       "areaServed": "Worldwide",
       "availableChannel": {
         "@type": "ServiceChannel",
-        "serviceUrl": "https://biz3x.pages.dev/#contact"
+        "serviceUrl": urlFor("/#contact")
       }
     };
     let serviceSchema = document.head.querySelector('script[data-biz3x-service-schema="true"]');
@@ -336,7 +301,7 @@ export default function ServiceDetail({ service, services = [], onSelectService,
       <main>
         <section className="service-detail-hero section-wrap">
           <div className="eyebrow"><span className="eyebrow-line"/> YOUR BUSINESS OPERATIONS &amp; DIGITAL GROWTH PARTNER · SERVICE {service.number}</div>
-          <div className="service-detail-title-row"><div><h1>{service.title}</h1><p>{detail.intro}</p></div><span className="service-detail-icon"><service.icon size={34}/></span></div>
+          <div className="service-detail-title-row"><div><h1>{service.number === "03" ? virtualAssistant.h1 : service.title}</h1><p>{service.number === "03" ? virtualAssistant.intro : detail.intro}</p></div><span className="service-detail-icon"><service.icon size={34}/></span></div>
           <div className="service-detail-cta"><button className="button button-primary" type="button" onClick={() => scrollToForm("quote")}>Request a quotation <ArrowRight size={17}/></button><button className="button button-secondary" type="button" onClick={() => scrollToForm("consultation")}>Schedule a consultation <CalendarDays size={17}/></button></div>
           <figure className="service-hero-image"><img src={detail.image} alt={detail.imageAlt} loading="eager" fetchPriority="high" decoding="async"/><figcaption>{service.title} · Biz3X remote business support</figcaption></figure>
           <div className="service-detail-meta"><span>TAILORED TO YOUR BUSINESS</span><span>FLEXIBLE SCOPE</span><span>REMOTE-FIRST SUPPORT</span></div>
@@ -346,6 +311,19 @@ export default function ServiceDetail({ service, services = [], onSelectService,
           <article className="service-detail-overview"><div className="eyebrow"><span className="eyebrow-line"/> PRACTICAL BUSINESS SUPPORT</div><h2>We understand the work behind your business.<br/><span>Support built around your workflow.</span></h2><p>{detail.overview} We take time to understand the real-life process this service supports, so the work is shaped around your business rather than delivered as a disconnected task.</p><div className="service-fit"><b>Who this is for</b><p>{detail.fit}</p></div></article>
           <article className="service-deliverables"><div className="eyebrow"><span className="eyebrow-line"/> TYPICAL SCOPE</div><h3>What we can take care of</h3><ul>{detail.deliverables.map(item => <li key={item}><CheckCircle2 size={17}/>{item}</li>)}</ul><div className="service-boundary"><ShieldCheck size={18}/><p>{detail.boundary}</p></div></article>
         </section>
+
+        {service.number === "03" && <section className="section-wrap service-va" aria-labelledby="va-tasks-heading">
+          <style>{`.service-va{padding-top:24px;padding-bottom:40px;color:#0B1D3A}.service-va h2{font-size:clamp(26px,3vw,34px);line-height:1.2;margin:44px 0 18px}.service-va p,.service-va li{color:#40506A;font-size:16px;line-height:1.7}.service-va-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}.service-va-card{border:1px solid #D9E1EA;border-radius:14px;padding:22px;background:#fff}.service-va-card h3{margin:0 0 8px;font-size:18px;color:#0B1D3A}.service-va-card h3 a{color:inherit}.service-va-card p{margin:0}.service-va ul{padding-left:22px;margin:12px 0}.service-va details{border-top:1px solid #D9E1EA;padding:16px 0}.service-va summary{cursor:pointer;font-weight:600;font-size:17px}`}</style>
+          <h2 id="va-tasks-heading">What a virtual assistant can do for you</h2>
+          <div className="service-va-grid">{virtualAssistant.tasks.map(([t, x]) => <div className="service-va-card" key={t}><h3>{t}</h3><p>{x}</p></div>)}</div>
+          <h2>How much does a virtual assistant cost?</h2>
+          <p>{virtualAssistant.costNote}</p>
+          <ul>{virtualAssistant.costFactors.map((x) => <li key={x}>{x}</li>)}</ul>
+          <h2>Virtual assistant support by business type</h2>
+          <div className="service-va-grid">{virtualAssistant.industries.map(([t, href, x]) => <div className="service-va-card" key={t}><h3><a href={href}>{t}</a></h3><p>{x}</p></div>)}</div>
+          <h2>Virtual assistant questions</h2>
+          {virtualAssistant.faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+        </section>}
 
         {service.number === "06" && <section className="section-wrap ai-visibility-panel" aria-labelledby="ai-visibility-heading">
           <style>{`.ai-visibility-panel{margin-top:24px;margin-bottom:24px}.aiv-box{background:#0B1D3A;color:#fff;border-radius:18px;padding:44px;display:flex;flex-direction:column;gap:28px}.aiv-top{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-end}.aiv-top>div{flex:1 1 520px}.aiv-kicker{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#F5821F;margin:0 0 10px}.aiv-box h2{color:#fff;margin:0 0 10px;font-size:clamp(26px,3vw,32px);line-height:1.2}.aiv-box p{color:#CBD5E1;margin:0}.aiv-cta{background:#F5821F;color:#0B1D3A;font-weight:600;text-decoration:none;padding:14px 20px;border-radius:12px;display:inline-flex;gap:8px;align-items:center}.aiv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.aiv-card{background:#13284A;border:1px solid #23406B;border-radius:12px;padding:22px}.aiv-card h3{color:#fff;font-size:18px;margin:0 0 8px}.aiv-card b{display:block;color:#5FD4D4;font-size:22px}.aiv-card small{color:#A8B5C8;font-size:13px}.aiv-note{font-size:14px;color:#A8B5C8 !important;border-top:1px solid #23406B;padding-top:18px}@media(max-width:640px){.aiv-box{padding:28px 22px}}`}</style>

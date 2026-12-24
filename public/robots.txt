@@ -56,4 +56,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://biz3x.pages.dev/sitemap.xml
+Sitemap: https://biz3xglobal.com/sitemap.xml

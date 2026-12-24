@@ -16,7 +16,7 @@ export default function RestaurantOperations({ form, update, onSubmit, submitBus
     meta.content = description;
     let canonical = document.querySelector('link[rel="canonical"]');
     if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
-    canonical.href = "https://biz3x.pages.dev/industries/restaurants";
+    canonical.href = "https://biz3xglobal.com/industries/restaurants/";
   }, []);
 
   const jump = (type) => {
