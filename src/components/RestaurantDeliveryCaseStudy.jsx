@@ -20,7 +20,7 @@ export default function RestaurantDeliveryCaseStudy() {
     meta.content = description;
     let canonical = document.querySelector('link[rel="canonical"]');
     if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
-    canonical.href = "https://biz3x.pages.dev/case-studies/restaurant-delivery-menu-management";
+    canonical.href = "https://biz3xglobal.com/case-studies/restaurant-delivery-menu-management";
   }, []);
 
   return <div className="site-shell b3x-article-page">

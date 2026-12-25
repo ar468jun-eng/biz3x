@@ -3,7 +3,8 @@ import { ArrowRight, CheckCircle2, ShieldCheck, LoaderCircle, MessageCircle, Eye
 import { supabase } from "../lib/supabase";
 import { openChat } from "./ConversionKit.jsx";
 import "./business-launch.css";
-
+import "./business-launch-motion.css";
+ 
 const CHECKOUT_API = "https://biz3x-checkout.ar468jun.workers.dev";
 const INDUSTRIES = [
   "Restaurant / Food & Beverage","Retail / Grocery / Liquor Store","Salon / Beauty / Makeup Artist",
@@ -27,22 +28,32 @@ export default function BusinessLaunchPage() {
   const [paymentState,setPaymentState] = useState("ready");
   const [visits,setVisits] = useState(null);
 
-  // Visit counter: counts once per browser session, then only reads. Hidden if the counter is unavailable.
+  // Load the counter after the primary page has rendered; it never delays the offer or form.
   useEffect(() => {
-    if (!supabase) return;
-    let counted = false;
-    try { counted = window.sessionStorage.getItem("b3x_launch_visit") === "1"; } catch { /* storage unavailable */ }
-    supabase.rpc("record_page_visit", { p_slug:"business-launch", p_count:!counted }).then(({ data, error:rpcError }) => {
-      if (rpcError || typeof data !== "number") return;
-      try { window.sessionStorage.setItem("b3x_launch_visit","1"); } catch { /* ignore */ }
-      setVisits(data);
-    }).catch(() => {});
+    if (!supabase) return undefined;
+    const timer = window.setTimeout(() => {
+      let counted = false;
+      try { counted = window.sessionStorage.getItem("b3x_launch_visit") === "1"; } catch { /* storage unavailable */ }
+      supabase.rpc("record_page_visit", { p_slug:"business-launch", p_count:!counted })
+        .then(({ data, error:rpcError }) => {
+          if (rpcError || typeof data !== "number") return;
+          try { window.sessionStorage.setItem("b3x_launch_visit","1"); } catch { /* ignore */ }
+          setVisits(data);
+        }).catch(() => {});
+    }, 1800);
+    return () => window.clearTimeout(timer);
   },[]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const id = params.get("registrationId") || "";
     const subscriptionID = params.get("subscription_id") || params.get("subscriptionID") || "";
+    if (id && params.get("cancelled") === "1") {
+      setRegistrationId(id);
+      setPaymentState("cancelled");
+      setMessage("You cancelled PayPal approval. Your business registration is saved, but no subscription has been activated or payment confirmed.");
+      return;
+    }
     if (!id || !subscriptionID) return;
     setRegistrationId(id);
     setPaymentState("verifying");
@@ -88,13 +99,14 @@ export default function BusinessLaunchPage() {
       const registration = await registrationResponse.json();
       if (!registrationResponse.ok || !registration.registrationId) throw new Error(registration.error || "We could not save your business details. Please try again.");
       setRegistrationId(registration.registrationId);
-      const checkoutResponse = await fetch(CHECKOUT_API + "/api/create-subscription", {
-        method:"POST", headers:{"content-type":"application/json"},
-        body:JSON.stringify({service:"founder25",registrationId:registration.registrationId})
-      });
-      const checkout = await checkoutResponse.json();
-      if (!checkoutResponse.ok || !checkout.approvalUrl) throw new Error(checkout.error || "Your details were saved, but secure checkout could not be started. Please contact Biz3X and quote " + registration.registrationId + ".");
-      window.location.assign(checkout.approvalUrl);
+      const checkoutParams = new URLSearchParams();
+      checkoutParams.set("registrationId", registration.registrationId);
+      // Preserve campaign attribution from the registration entry URL through to checkout.
+      const entryParams = new URLSearchParams(window.location.search);
+      for (const [key, value] of entryParams.entries()) {
+        if (/^utm_(source|medium|campaign|term|content)$/i.test(key)) checkoutParams.set(key, value);
+      }
+      window.location.assign("https://checkout.biz3xglobal.com/business-launch-checkout?" + checkoutParams.toString());
     } catch (err) {
       setError(err.message || "Something went wrong. Please try again.");
     } finally { setBusy(false); }
@@ -116,11 +128,11 @@ export default function BusinessLaunchPage() {
 
   return (
     <main className="bl">
-      {visits !== null && <div className="bl-visits" role="status"><Eye size={16} aria-hidden="true"/> <strong>{visits.toLocaleString("en-US")}</strong> visits to this offer page</div>}
       <header className="bl-top"><div className="bl-wrap">
         <nav className="bl-nav"><a className="bl-logo" href="https://biz3xglobal.com" aria-label="Biz3X home">BIZ<i>3</i>X</a><a href="https://biz3xglobal.com">Back to Biz3X</a></nav>
         {paymentState === "verifying" ? <section className="bl-status"><LoaderCircle size={38}/><h1>Verifying your subscription</h1><p>We're confirming the payment directly with PayPal. Please keep this page open.</p></section> :
          paymentState === "active" ? <section className="bl-status"><CheckCircle2 size={44}/><h1>You're registered with Biz3X.</h1><p>{message}</p><p><strong>Registration reference:</strong> {registrationId}</p><a className="bl-btn bl-amber" href="https://biz3xglobal.com">Return to Biz3X</a></section> :
+         paymentState === "cancelled" ? <section className="bl-status"><ShieldCheck size={40}/><h1>PayPal approval cancelled</h1><p>{message}</p><p><strong>Registration reference:</strong> {registrationId}</p><a className="bl-btn bl-amber" href={"https://checkout.biz3xglobal.com/business-launch-checkout?registrationId=" + encodeURIComponent(registrationId)}>Try checkout again</a></section> :
          paymentState === "pending" ? <section className="bl-status"><ShieldCheck size={40}/><h1>Payment verification pending</h1><p>{error}</p><p><strong>Registration reference:</strong> {registrationId}</p><a href="mailto:hello@biz3xglobal.com">Contact Biz3X</a></section> :
         <div className="bl-hero">
           <div>
@@ -158,7 +170,7 @@ export default function BusinessLaunchPage() {
             <div className="bl-hp" style={{position:"absolute",left:"-10000px",width:1,height:1,overflow:"hidden"}} aria-hidden="true"><label htmlFor="b3x-company">Leave this field empty</label><input id="b3x-company" tabIndex="-1" autoComplete="off" value={form.companyWebsite} onChange={update("companyWebsite")}/></div>
             <label className="bl-chk full"><input type="checkbox" checked={form.privacyConsent} onChange={update("privacyConsent")}/><span>I agree that Biz3X may use the details above to process my registration and contact me about this website order. Read the <a href="https://biz3xglobal.com/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>. *</span></label>
             <label className="bl-chk full"><input type="checkbox" checked={form.marketingConsent} onChange={update("marketingConsent")}/><span>I'd also like to receive occasional Biz3X updates and offers. (Optional)</span></label>
-            <button className="bl-btn bl-amber full" type="submit" disabled={busy}>{busy ? "Saving details & opening PayPal…" : "Register my business & continue to PayPal"} <ArrowRight size={18}/></button>
+            <button className="bl-btn bl-amber full" type="submit" disabled={busy}>{busy ? "Saving details & opening secure checkout…" : "Register my business & continue to secure checkout"} <ArrowRight size={18}/></button>
             <p className="bl-note full">Your business details are saved securely before checkout. Payment is not complete until PayPal confirms the subscription. The $49 hosting charge recurs monthly under the subscription terms shown by PayPal.</p>
             {error && <div className="bl-alert error full" role="alert">{error}</div>}
             {message && <div className="bl-alert success full" role="status">{message}</div>}

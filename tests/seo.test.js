@@ -35,7 +35,7 @@ test("home FAQ markup matches the answers shown on the page", () => {
 
 test("robots.txt points to the sitemap and keeps private pages out", () => {
   const robots = read("public/robots.txt");
-  assert.match(robots, /Sitemap: https:\/\/biz3x\.pages\.dev\/sitemap\.xml/);
+  assert.match(robots, /Sitemap: https:\/\/biz3xglobal\.com\/sitemap\.xml/);
   assert.match(robots, /Disallow: \/insights\/manage/);
   assert.match(robots, /User-agent: OAI-SearchBot/);
   assert.match(robots, /User-agent: Claude-SearchBot/);
@@ -65,4 +65,29 @@ test("web development page: prices and FAQs match the pricing source and the pag
   for (const price of ["$399", "$1,199", "$2,499", "From $2,999", "From $599"]) assert.ok(pricing.includes(`"${price}"`), `pricing has ${price}`);
   for (const [q] of r.faqs) assert.ok(page.includes(q), `component has FAQ: ${q}`);
   assert.ok(!/guarantee(d)? (rank|result|lead|sales)/i.test(r.summary + r.points.join(" ")) || /does not guarantee/i.test(r.points.join(" ")));
+});
+
+test("search engines are only ever pointed at the live domain", () => {
+  assert.equal(SITE, "https://biz3xglobal.com");
+  for (const f of ["index.html", "public/sitemap.xml", "public/robots.txt", "public/llms.txt", "src/seo/routes.js", "src/components/ServiceDetail.jsx", "src/components/InsightsBlog.jsx", "src/components/RestaurantOperations.jsx", "src/components/LiquorStoreOperations.jsx"]) {
+    assert.ok(!read(f).includes("biz3x.pages.dev"), `${f} still points at the old address`);
+  }
+  for (const r of routes) assert.match(pageUrl(r), /\/$/, `${r.path} should use the trailing-slash address`);
+});
+
+test("website prices quoted in SEO text match the pricing page", () => {
+  const text = JSON.stringify(routes);
+  assert.ok(!text.includes("$299 ") && !/from \$299\b/.test(text), "old redesign price is still quoted");
+  const guide = routes.find((r) => r.path === "/web-design-2027");
+  const src = read("src/components/PricingSection.jsx");
+  for (const price of guide.faqs[1][1].match(/\$[\d,]*\d/g)) assert.ok(src.includes(price), `pricing page does not list ${price}`);
+});
+
+test("every website type on the web development page has a published price", () => {
+  const pricing = read("src/components/PricingSection.jsx");
+  const page = read("src/components/redesign/WebDevelopmentPage.jsx");
+  const kinds = page.slice(page.indexOf("const kinds = ["), page.indexOf("];", page.indexOf("const kinds = [")));
+  const labels = [...kinds.matchAll(/, "([^"]+)"\],\n/g)].map((m) => m[1]);
+  assert.equal(labels.length, 4);
+  for (const l of labels) assert.ok(pricing.includes(`["${l}"`), `no price listed for ${l}`);
 });

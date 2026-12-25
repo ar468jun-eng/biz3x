@@ -17,7 +17,7 @@ export default function LiquorStoreOperations({ form, update, onSubmit, submitBu
     meta.content = description;
     let canonical = document.querySelector('link[rel="canonical"]');
     if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
-    canonical.href = "https://biz3x.pages.dev/industries/liquor-stores";
+    canonical.href = "https://biz3xglobal.com/industries/liquor-stores/";
   }, []);
 
   const jump = (service) => {
