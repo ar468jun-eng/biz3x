@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { ArrowRight, Check, Globe, LayoutDashboard, Palette, ShoppingCart, Smartphone, Search, Plug, Rocket, Wrench } from "lucide-react";
 import ConsultationSection from "./ConsultationSection.jsx";
 import useReveal from "./useReveal.js";
@@ -18,8 +18,8 @@ export const webDevFaqs = [
 
 const kinds = [
   [Globe, "Landing Page", "A focused page with your business details, services and a way to get in touch.", "Landing Page"],
-  [Smartphone, "Multi-page business website", "Service pages, an about page and clear paths to contact you, for businesses that need more room.", "5-page business website"],
-  [ShoppingCart, "Online store", "A storefront with a product catalogue and enquiry or checkout journeys, planned around how you sell.", "E-commerce website"],
+  [Smartphone, "Multi-page business website", "Service pages, an about page and clear paths to contact you, for businesses that need more room.", "Business Professional Bundle (up to 5 pages)"],
+  [ShoppingCart, "Online store", "A storefront with a product catalogue and enquiry or checkout journeys, planned around how you sell.", "E-Commerce Bundle"],
   [Palette, "Website redesign", "A refresh for an outdated site, so it looks professional and works on every screen.", "Website redesign"],
   [LayoutDashboard, "Web apps & portals", "Customer portals, dashboards and data-entry workflows built around an internal process. Scoped and quoted separately.", null],
 ];
@@ -103,21 +103,13 @@ function SitePreviewPlayground() {
 
 export default function WebDevelopmentPage({ contactForm }) {
   useReveal([]);
-  useEffect(() => {
-    const prev = document.title;
-    document.title = "Website Design & Development | Biz3X";
-    let meta = document.querySelector('meta[name="description"]');
-    if (!meta) { meta = document.createElement("meta"); meta.name = "description"; document.head.appendChild(meta); }
-    meta.content = "Responsive business websites, online stores, redesigns and web apps from Biz3X. Landing Pages from $399. Scope and price agreed in writing before work begins.";
-    return () => { document.title = prev; };
-  }, []);
   const priceOf = (label) => (websitePrices.find(([l]) => l === label) || [])[1];
   return (
     <div className="rd">
       <section className="rd-hero rd-ind-hero">
         <div className="rd-wrap">
           <p className="rd-lab">Website design &amp; development</p>
-          <h1 className="rd-ind-h1">A website that makes it easy for customers to choose you.</h1>
+          <h1 className="rd-ind-h1">Small business website design that makes it easy for customers to choose you.</h1>
           <div className="rd-hero-row">
             <p className="rd-hero-copy rd-panel rd-rv">From a focused Landing Page to an online store or a custom web app, Biz3X plans, designs, builds and launches a website around how your business works. Remotely, with the scope and price agreed in writing first.</p>
             <div className="rd-ctas rd-rv">
@@ -237,6 +229,7 @@ export default function WebDevelopmentPage({ contactForm }) {
         <div className="rd-wrap">
           <div className="rd-chips rd-ind-chips rd-rv">
             <b>Related:</b>
+            <a href="/web-design-2027">Web design trends 2027</a>
             <a href="/services/website-software-solutions">Full website &amp; software service</a>
             <a href="/services/digital-marketing-seo">Digital marketing &amp; SEO</a>
             <a href="/industries/salons">Salons</a>

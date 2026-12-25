@@ -10,6 +10,7 @@ import LiquorStoreOperations from "./components/LiquorStoreOperations.jsx";
 import AboutBiz3X from "./components/AboutBiz3X.jsx";
 import applySeo from "./seo/applySeo.js";
 import WebDevelopmentPage from "./components/redesign/WebDevelopmentPage.jsx";
+import WebDesign2027Page from "./components/redesign/WebDesign2027Page.jsx";
 import IndustryPage, { industryPages } from "./components/redesign/IndustryPage.jsx";
 import AiVisibilityPage, { AI_SNAPSHOT_SERVICE } from "./components/redesign/AiVisibilityPage.jsx";
 import BrandLoader from "./components/BrandLoader.jsx";
@@ -906,6 +907,7 @@ function App() {
   if (currentPath === "/checkout-test" || currentPath === "/payment-status" || currentPath === "/checkout") return <CheckoutTestPage />;
   if (currentPath === "/about") return page(<AboutBiz3X contactForm={contactForm} />);
   if (currentPath.replace(/\/+$/, "") === "/web-development") return page(<WebDevelopmentPage contactForm={contactForm} />);
+  if (currentPath === "/web-design-2027") return page(<WebDesign2027Page contactForm={contactForm} />);
   if (currentPath === "/industries/restaurants") return page(<RestaurantOperations form={form} update={update} onSubmit={submitEnquiry} submitBusy={submitBusy} submitError={submitError} submitted={submitted} />, "#restaurant-enquiry");
   {
     const industrySlug = currentPath.replace(/\/+$/, "").startsWith("/industries/") ? currentPath.replace(/\/+$/, "").slice("/industries/".length) : "";

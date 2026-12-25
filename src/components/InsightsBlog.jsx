@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, CalendarDays, CheckCircle2, Clock3, FileText, Pencil, Plus, Search, Send, Trash2 } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { SITE, byPath, pageUrl } from "../seo/routes.js";
 import ConsultationSection from "./redesign/ConsultationSection.jsx";
 
 const categories = ["All topics", "Business Operations", "Digital Marketing", "Website & Technology", "E-commerce", "Restaurant Operations", "Business Growth"];
@@ -20,7 +21,8 @@ function setPageMeta(title, description, path, schema = null) {
     canonical.rel = "canonical";
     document.head.appendChild(canonical);
   }
-  canonical.href = window.location.origin + path;
+  const route = byPath(path);
+  canonical.href = route ? pageUrl(route) : SITE + path;
   let structured = document.querySelector('script[data-biz3x-structured-data="true"]');
   if (schema) {
     if (!structured) {
@@ -127,7 +129,7 @@ export function InsightsArticle({ slug, contactForm }) {
       if (queryError || !data) setError("We couldn't find that article. It may have been moved or unpublished.");
       else {
         setPost(data);
-        const canonicalUrl = window.location.origin + "/insights/" + data.slug;
+        const canonicalUrl = SITE + "/insights/" + data.slug;
         setPageMeta(data.seo_title || (data.title + " | Biz3X"), data.seo_description || data.excerpt, "/insights/"+data.slug, {
           "@context":"https://schema.org",
           "@type":"Article",
@@ -137,7 +139,7 @@ export function InsightsArticle({ slug, contactForm }) {
           datePublished:data.published_at,
           dateModified:data.updated_at,
           author:{"@type":"Organization","name":data.author_name || "Biz3X Editorial"},
-          publisher:{"@type":"Organization","name":"Biz3X","url":"https://biz3x.pages.dev/"},
+          publisher:{"@type":"Organization","name":"Biz3X","url":SITE + "/"},
           mainEntityOfPage:{"@type":"WebPage","@id":canonicalUrl}
         });
       }
