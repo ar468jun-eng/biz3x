@@ -21,6 +21,7 @@
 <style>
 :root{--navy:#0B1D3A;--teal:#00A3A3;--teal-ink:#00706F;--orange:#F5821F;--mist:#EFF4F7;--line:#D3DCE5;--muted:#4A5872;color-scheme:light}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{margin:0;background:#fff;color:var(--navy);font:16px/1.65 Inter,system-ui,sans-serif}
 h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.1;margin:0;letter-spacing:-.025em;text-wrap:balance}
@@ -61,7 +62,7 @@ header{position:sticky;top:0;z-index:9;background:#fff;border-bottom:1px solid v
 </style>
 <header><div class="wrap nav">
 <a class="logo" href="https://biz3xglobal.com/" aria-label="Biz3X main website">Biz<i>3</i><b>X</b></a>
-<nav aria-label="Page sections"><a href="#offer">$99 launch</a><a href="#demos">Demos</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a><a class="btn primary" href="https://cal.com/biz3xofficial/30min">Book a free call</a></nav>
+<nav aria-label="Page sections"><a href="#offer" data-offer>$99 launch</a><a href="#demos">Demos</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a><a class="btn primary" href="https://cal.com/biz3xofficial/30min">Book a free call</a></nav>
 </div></header>
 
 <main>
@@ -98,9 +99,9 @@ header{position:sticky;top:0;z-index:9;background:#fff;border-bottom:1px solid v
 <section class="hero"><div class="wrap">
 <div>
 <h1>Your next customer is online. Make sure they find you.</h1>
-<p class="lead">Professional, mobile-friendly websites for independent businesses. Start with our $99 launch offer, or choose a multi-page website built around your goals.</p>
-<div class="actions"><a class="btn primary" href="#offer">See the $99 offer</a><a class="btn line" href="#pricing">Compare website prices</a></div>
-<p class="small">$99 one-time setup, then $49 / month hosting. No long-term lock-in.</p>
+<p class="lead">Professional, mobile-friendly websites for independent businesses. <span data-offer>Start with our $99 launch offer, or choose a multi-page website built around your goals.</span><span data-offer-ended hidden>Choose a landing page or a multi-page website built around your goals.</span></p>
+<div class="actions"><a class="btn primary" href="#offer" data-offer>See the $99 offer</a><a class="btn line" href="#pricing">Compare website prices</a></div>
+<p class="small" data-offer>$99 one-time setup, then $49 / month hosting. No long-term lock-in. For the first 25 businesses, until January 2, 2027.</p>
 </div>
 <div id="demos">
 <div class="tabs" role="tablist" aria-label="Website concepts">
@@ -139,7 +140,7 @@ header{position:sticky;top:0;z-index:9;background:#fff;border-bottom:1px solid v
 .pay .btn{margin-top:26px} .pay .small{color:#C3CDDD;margin-top:20px}
 @media (max-width:820px){.offer{grid-template-columns:1fr}}
 </style>
-<section id="offer"><div class="wrap offer">
+<section id="offer" data-offer><div class="wrap offer">
 <div>
 <h2>Get your business online without the big upfront bill.</h2>
 <p class="muted">The Biz3X Business Launch is a custom landing page that introduces your business, presents your key services or products and gives customers a clear way to contact you.</p>
@@ -156,7 +157,7 @@ header{position:sticky;top:0;z-index:9;background:#fff;border-bottom:1px solid v
 <div class="big">$99</div>
 <div class="then">Then $49 USD / month for hosting</div>
 <a class="btn primary" href="https://biz3xglobal.com/business-launch/">Register your business</a>
-<p class="small">The $99 is the initial setup fee. The $49 monthly hosting subscription continues while your website is hosted with Biz3X. A custom domain name, if required, may have a separate registration or renewal cost. Any additional features or scope are quoted before work begins.</p>
+<p class="small">For the first 25 businesses. Ends 11:59 PM Pacific, January 2, 2027, or sooner if all 25 places are taken. The $99 is the initial setup fee. The $49 monthly hosting subscription continues while your website is hosted with Biz3X. A custom domain name, if required, may have a separate registration or renewal cost. Any additional features or scope are quoted before work begins.</p>
 </div>
 </div></section>
 
@@ -192,7 +193,7 @@ header{position:sticky;top:0;z-index:9;background:#fff;border-bottom:1px solid v
 <article class="row"><div><h3>Hosting</h3><p>Required for websites hosted and maintained by Biz3X.</p></div><ul><li>Managed website hosting</li><li>HTTPS / SSL delivery</li><li>Ongoing hosting subscription</li><li>First month free on standard website packages</li></ul><div class="end"><div class="amount">$49 <small>/ month</small></div></div></article>
 <article class="row"><div><h3>AI Search Visibility &amp; SEO Monitoring</h3><p>Optional add-on.</p></div><p>Monitor how your business appears across search and AI discovery, with ongoing visibility insights.</p><div class="end"><div class="amount">$79 <small>/ month</small></div></div></article>
 </div>
-<p class="small">Pricing is in USD. Website build prices are one-time fees unless stated otherwise. Hosting is mandatory for websites hosted by Biz3X. The first hosting month is free on standard website packages; the $99 launch offer is separately priced at $99 setup plus $49/month hosting. Custom domain registration/renewal, paid third-party services, advanced integrations and out-of-scope work may cost extra and will be disclosed before approval.</p>
+<p class="small">Pricing is in USD. Website build prices are one-time fees unless stated otherwise. Hosting is mandatory for websites hosted by Biz3X. The first hosting month is free on standard website packages<span data-offer>; the $99 launch offer is separately priced at $99 setup plus $49/month hosting</span>. Custom domain registration/renewal, paid third-party services, advanced integrations and out-of-scope work may cost extra and will be disclosed before approval.</p>
 </div></section>
 
 <style>
@@ -221,7 +222,7 @@ details p{margin:0 0 20px;color:var(--muted)}
 <section id="faq"><div class="wrap">
 <h2>Questions before you start.</h2>
 <div>
-<details open><summary>What do I pay for the $99 launch?</summary><p>A one-time $99 setup fee, then $49 per month for hosting. Both are authorised through your PayPal subscription at checkout.</p></details>
+<details open data-offer><summary>What do I pay for the $99 launch?</summary><p>A one-time $99 setup fee, then $49 per month for hosting. Both are authorised through your PayPal subscription at checkout.</p></details>
 <details><summary>Do I need a website already?</summary><p>No. We build your landing page from the details you share in the registration form.</p></details>
 <details><summary>Can I use my own domain name?</summary><p>Enter your preferred domain in the form and the team will follow up with you. Registration or renewal may cost extra.</p></details>
 <details><summary>What if I need more than one page?</summary><p>Choose a 5-page, 10-page or e-commerce website, or book a call and we will agree the scope and price before work begins.</p></details>
@@ -235,8 +236,8 @@ details p{margin:0 0 20px;color:var(--muted)}
 .cta .actions{margin:0} .cta .line{border-color:#fff} .cta .line:hover{background:#fff;color:var(--navy)}
 </style>
 <section class="cta"><div class="wrap">
-<div><h2>Ready to give your business a better first impression?</h2><p>Start with the $99 launch offer or tell us about a larger website project.</p></div>
-<div class="actions"><a class="btn primary" href="https://biz3xglobal.com/business-launch/">Register your business</a><a class="btn line" href="https://cal.com/biz3xofficial/30min">Book a free call</a></div>
+<div><h2>Ready to give your business a better first impression?</h2><p data-offer>Start with the $99 launch offer or tell us about a larger website project.</p><p data-offer-ended hidden>Compare the website packages or book a free call to talk through your project.</p></div>
+<div class="actions"><a class="btn primary" href="https://biz3xglobal.com/business-launch/" data-offer>Register your business</a><a class="btn primary" href="#pricing" data-offer-ended hidden>Compare website prices</a><a class="btn line" href="https://cal.com/biz3xofficial/30min">Book a free call</a></div>
 </div></section>
 </main>
 
@@ -256,9 +257,14 @@ footer nav{display:flex;gap:20px;flex-wrap:wrap}
 <nav aria-label="Footer"><a href="https://biz3xglobal.com/">Main website</a><a href="https://biz3xglobal.com/pricing">All service pricing</a><a href="https://biz3xglobal.com/terms">Terms</a><a href="https://biz3xglobal.com/privacy">Privacy</a><a href="mailto:biz3xofficial@gmail.com">biz3xofficial@gmail.com</a></nav></div>
 <p class="small">Biz3X sample concepts are illustrative portfolio demonstrations. Final website scope, deliverables, payment terms and launch schedule are confirmed in writing before a project begins.</p>
 </div></footer>
-<div class="dock"><a class="btn primary" href="https://biz3xglobal.com/business-launch/">Start for $99</a><a class="btn line" href="https://cal.com/biz3xofficial/30min">Book a call</a></div>
+<div class="dock"><a class="btn primary" href="https://biz3xglobal.com/business-launch/" data-offer>Start for $99</a><a class="btn primary" href="#pricing" data-offer-ended hidden>See prices</a><a class="btn line" href="https://cal.com/biz3xofficial/30min">Book a call</a></div>
 
 <script>
+// Founding 25 offer: same end time as src/data/foundingOffer.js in the main site.
+if(Date.now()>=Date.parse('2027-01-03T08:00:00Z')){
+ document.querySelectorAll('[data-offer]').forEach(e=>e.remove());
+ document.querySelectorAll('[data-offer-ended]').forEach(e=>{e.hidden=false});
+}
 const tabs=[...document.querySelectorAll('[role=tab]')],link=document.getElementById('demo-link');
 function pick(t){
  tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on});

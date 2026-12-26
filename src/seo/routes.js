@@ -89,7 +89,7 @@ export const routes = [
     description: "Get a custom, mobile-ready business landing page for a $99 one-time setup plus $49/month hosting. Register in minutes and check out securely with PayPal.",
     h1: "Your business deserves a better first impression.",
     summary: "The Biz3X Business Launch offer gives a small business a professional, mobile-ready landing page where customers can see what it does and get in touch. Pay a $99 one-time setup fee and $49 per month for hosting, both authorized through PayPal.",
-    points: ["$99 one-time setup fee, then $49 per month hosting subscription.", "A custom business landing page that works on mobile, tablet and desktop.", "A business details and contact enquiry section.", "Secure checkout through PayPal; payment is complete only when PayPal confirms the subscription.", "No artificial customer limit."],
+    points: ["$99 one-time setup fee, then $49 per month hosting subscription.", "A custom business landing page that works on mobile, tablet and desktop.", "A business details and contact enquiry section.", "Secure checkout through PayPal; payment is complete only when PayPal confirms the subscription.", "For the first 25 businesses, until January 2, 2027."],
     faqs: [
       ["What do I pay for the Business Launch offer?", "A one-time $99 setup fee, then a $49 monthly hosting subscription. Both are authorized through PayPal at checkout."],
       ["Do I need a website already?", "No. Biz3X builds a custom business landing page from the details you share in the registration form."],

@@ -14,3 +14,10 @@ test("the offer's regular price and hosting match the published prices", () => {
   assert.ok(src.includes(`["Landing Page", "${foundingOffer.regularPrice}"]`));
   assert.ok(src.includes(`Website hosting at ${foundingOffer.hosting}`));
 });
+
+test("every page that sells the $99 offer stops at the same time, and none claims there is no limit", () => {
+  const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+  assert.ok(read("public/web/index.html").includes(`Date.parse('${foundingOffer.endsAt}')`));
+  for (const f of ["src/components/BusinessLaunchPage.jsx", "src/components/ConversionKit.jsx"]) assert.ok(read(f).includes("isFoundingOfferLive()"), f);
+  for (const f of ["src/components/BusinessLaunchPage.jsx", "src/seo/routes.js"]) assert.ok(!read(f).includes("No artificial customer limit"), f);
+});

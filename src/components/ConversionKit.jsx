@@ -3,6 +3,7 @@ import { CalendarCheck, MessageCircle, Mail, X, ArrowRight, Sparkles } from "luc
 import { whatsappHref, CONTACT_EMAIL } from "../lib/contact.js";
 import { track } from "../lib/analytics.js";
 import "./conversion.css";
+import { isFoundingOfferLive } from "../data/foundingOffer.js";
 
 const HIDDEN_PATHS = ["/checkout", "/payment-status", "/unsubscribe", "/business-launch", "/checkout-subscription-test", "/checkout-test"];
 const hiddenHere = () => {
@@ -14,7 +15,7 @@ const hiddenHere = () => {
 // while visitors browse other pages; it sends them to the registration page, never directly
 // to payment, so they can review the offer and explicitly authorize checkout.
 export function PersistentLaunchOfferCta() {
-  if (hiddenHere()) return null;
+  if (hiddenHere() || !isFoundingOfferLive()) return null;
   return (
     <a
       className="b3x-launch-cta"
