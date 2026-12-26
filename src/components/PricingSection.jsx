@@ -1,5 +1,6 @@
 import React from "react";
 import { ArrowRight, Check, Plus, Info } from "lucide-react";
+import { foundingOffer, isFoundingOfferLive } from "../data/foundingOffer.js";
 import "./pricing.css";
 
 const monthlyPackages = [
@@ -123,12 +124,32 @@ const CheckList = ({ items, className = "" }) => (
   </ul>
 );
 
+const FoundingOffer = () => (
+  <aside className="pricing-founding rd-rv" id="founding-25" aria-labelledby="founding-25-title">
+    <div className="pricing-founding-main">
+      <h2 id="founding-25-title">{foundingOffer.name}: your landing page for {foundingOffer.price}</h2>
+      <p>An introductory price for the first {foundingOffer.places} businesses that sign up. You get the same Landing Page we list below at {foundingOffer.regularPrice}, with the same hosting.</p>
+      <p className="pricing-founding-ends">Ends <time dateTime={foundingOffer.endsAt}>{foundingOffer.endsLabel}</time>, or sooner if all {foundingOffer.places} places are taken.</p>
+    </div>
+    <div className="pricing-founding-buy">
+      <p className="pricing-price"><strong>{foundingOffer.price}</strong><span>one-time build</span></p>
+      <p className="pricing-founding-regular">Regular price <s>{foundingOffer.regularPrice}</s></p>
+      <p className="pricing-founding-hosting">Plus required hosting at {foundingOffer.hosting}</p>
+      <a className="rd-btn pricing-cta" href={foundingOffer.href} data-cta="pricing-founding-25">Claim the {foundingOffer.price} offer <ArrowRight size={16} /></a>
+    </div>
+    <p className="pricing-founding-terms">Offer closes at {foundingOffer.endsDetail}. Applies to the one-time Landing Page build only. Hosting is billed monthly, and domain registration is charged separately. All prices are in US dollars.</p>
+  </aside>
+);
+
 export default function PricingSection() {
+  const offerLive = isFoundingOfferLive();
   return (
     <section className="pricing-section" id="pricing" aria-labelledby="pricing-title">
       <div className="rd-wrap">
         <div className="rd-headcard rd-rv"><h1 className="pricing-title" id="pricing-title">Clear pricing. No surprises.</h1>
         <p className="rd-lede">Every package starts with a conversation about your business, so the work fits what you actually need. Monthly support packages, website projects with monthly hosting, and optional add-ons. All prices are in US dollars.</p></div>
+
+        {offerLive && <FoundingOffer />}
 
         {/* Monthly packages */}
         <div className="pricing-group-head">
@@ -212,7 +233,7 @@ export default function PricingSection() {
             <ul className="pricing-price-list">
               {websitePrices.map(([label, price, badge]) => (
                 <li key={label} className={badge === "recommended" ? "pricing-recommended-row" : ""}>
-                  <span>{label}{badge === "recommended" && <em className="pricing-recommended-badge">Recommended Pack</em>}</span>
+                  <span>{label}{badge === "recommended" && <em className="pricing-recommended-badge">Recommended Pack</em>}{offerLive && label === "Landing Page" && <a className="pricing-founding-row" href="#founding-25">{foundingOffer.price} with {foundingOffer.name}, until {foundingOffer.endsLabel}</a>}</span>
                   <b>{price}</b><small>one-time</small>
                 </li>
               ))}
