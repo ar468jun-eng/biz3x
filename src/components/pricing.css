@@ -18,6 +18,20 @@
 .pricing-checklist li{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.55;color:#2D3748}
 .pricing-checklist svg{flex:none;margin-top:3px;color:#007A7A}
 
+/* Founding 25 introductory offer (src/data/foundingOffer.js) */
+.pricing-founding{display:grid;grid-template-columns:1.25fr .75fr;gap:32px 48px;margin:0 0 64px;padding:44px;border-radius:18px;background:#0B1D3A;color:#fff;scroll-margin-top:110px}
+.pricing-founding h2{font:800 clamp(28px,3.4vw,42px)/1.1 'Space Grotesk',sans-serif;letter-spacing:-.04em;color:#fff;margin:0;max-width:15em}
+.pricing-founding p{margin:0}
+.pricing-founding .pricing-founding-main p{font-size:16px;line-height:1.65;color:#C8D3E3;margin-top:18px;max-width:52ch}
+.pricing-founding .pricing-founding-main .pricing-founding-ends{color:#fff;font-weight:600}
+.pricing-founding-buy{align-self:center;padding-left:40px;border-left:1px solid rgba(255,255,255,.16)}
+.pricing-founding .pricing-price strong{font-size:72px;color:#fff}
+.pricing-founding .pricing-price span{font-size:15px;color:#C8D3E3}
+.pricing-founding .pricing-founding-regular{font-size:15px;color:#C8D3E3;margin-top:12px}
+.pricing-founding .pricing-founding-hosting{font-size:15px;font-weight:600;color:#fff;margin-top:4px}
+.pricing-founding .pricing-founding-terms{grid-column:1/-1;padding-top:20px;border-top:1px solid rgba(255,255,255,.16);font-size:13px;line-height:1.6;color:#B8C4D8}
+.pricing-price-list .pricing-founding-row{display:block;width:max-content;max-width:100%;margin-top:4px;font-size:13px;font-weight:600;color:#B4560C;text-decoration:underline;text-underline-offset:3px}
+
 .pricing-package-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
 .pricing-package-col{display:flex;flex-direction:column;gap:12px}
 .pricing-card{flex:1;display:flex;flex-direction:column;border:1px solid #E2E8F0;border-radius:16px;padding:32px;background:#fff}
@@ -85,6 +99,8 @@
 .pricing-custom-grid li:before{content:"";position:absolute;left:0;top:19px;width:7px;height:7px;border-radius:50%;background:#007A7A}
 
 @media(max-width:950px){
+  .pricing-founding{grid-template-columns:minmax(0,1fr)}
+  .pricing-founding-buy{padding:28px 0 0;border-left:0;border-top:1px solid rgba(255,255,255,.16)}
   .pricing-ads,.pricing-onetime-layout,.pricing-hosting{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:700px){
@@ -92,6 +108,7 @@
   .pricing-package-grid,.pricing-totals,.pricing-custom-grid{grid-template-columns:minmax(0,1fr)}
   .pricing-card,.pricing-ads,.pricing-hosting{padding:24px 20px}
   .pricing-onetime{padding:26px 18px}
+  .pricing-founding{padding:28px 22px;margin-bottom:48px}
   .pricing-price strong{font-size:40px}
   .pricing-price-list li{grid-template-columns:1fr auto;padding:15px 16px}
   .pricing-price-list small{display:none}
