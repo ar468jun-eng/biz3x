@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, ShieldCheck, LoaderCircle, MessageCircle, Eye } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { openChat } from "./ConversionKit.jsx";
+import { foundingOffer, isFoundingOfferLive } from "../data/foundingOffer.js";
 import "./business-launch.css";
 import "./business-launch-motion.css";
  
@@ -112,12 +113,13 @@ export default function BusinessLaunchPage() {
     } finally { setBusy(false); }
   }
 
+  const offerLive = isFoundingOfferLive();
   const included = [
     ["A custom business landing page","Built around your business details."],
     ["Works on mobile, tablet and desktop","Customers see a clean page on any screen."],
     ["Business details and a contact enquiry section","Customers can find you and get in touch."],
     ["Secure PayPal checkout","You pay through PayPal, not through us."],
-    ["No artificial customer limit","Hosting is a flat $49 a month."]
+    [`For the first ${foundingOffer.places} businesses`,`Ends ${foundingOffer.endsLabel}, or sooner if all ${foundingOffer.places} places are taken. Hosting is a flat $49 a month.`]
   ];
   const faqs = [
     ["What do I pay?","A one-time $99 setup fee, then $49 per month for hosting. Both are authorized through PayPal at checkout."],
@@ -134,18 +136,19 @@ export default function BusinessLaunchPage() {
          paymentState === "active" ? <section className="bl-status"><CheckCircle2 size={44}/><h1>You're registered with Biz3X.</h1><p>{message}</p><p><strong>Registration reference:</strong> {registrationId}</p><a className="bl-btn bl-amber" href="https://biz3xglobal.com">Return to Biz3X</a></section> :
          paymentState === "cancelled" ? <section className="bl-status"><ShieldCheck size={40}/><h1>PayPal approval cancelled</h1><p>{message}</p><p><strong>Registration reference:</strong> {registrationId}</p><a className="bl-btn bl-amber" href={"https://checkout.biz3xglobal.com/business-launch-checkout?registrationId=" + encodeURIComponent(registrationId)}>Try checkout again</a></section> :
          paymentState === "pending" ? <section className="bl-status"><ShieldCheck size={40}/><h1>Payment verification pending</h1><p>{error}</p><p><strong>Registration reference:</strong> {registrationId}</p><a href="mailto:hello@biz3xglobal.com">Contact Biz3X</a></section> :
+         !offerLive ? <section className="bl-status"><h1>The $99 launch offer has ended</h1><p>Landing pages are now {foundingOffer.regularPrice} one-time plus {foundingOffer.hosting} hosting. You can still see every website package and book a free consultation.</p><a className="bl-btn bl-amber" href="https://biz3xglobal.com/pricing/">See website pricing</a></section> :
         <div className="bl-hero">
           <div>
             <h1>Your business deserves a better first impression.</h1>
             <p className="bl-lede">Get a professional, mobile-ready landing page where customers see what you do and contact you. Share your details, then check out securely with PayPal.</p>
             <div className="bl-price" role="group" aria-label="Pricing"><div className="bl-big"><sup>$</sup>99</div><div className="bl-sub">one-time setup<span>then $49/month hosting</span></div></div>
-            <p className="bl-fine">Both charges are authorized through your PayPal subscription at checkout.</p>
+            <p className="bl-fine">Both charges are authorized through your PayPal subscription at checkout. For the first {foundingOffer.places} businesses, until {foundingOffer.endsDetail}.</p>
             <div className="bl-cta"><a className="bl-btn bl-amber" href="#contact">Register my business</a><button type="button" className="bl-btn bl-ghost" onClick={() => openChat("business-launch")}><MessageCircle size={18} aria-hidden="true"/> Chat with us</button></div>
           </div>
           <div className="bl-mock" aria-hidden="true"><div className="bl-bar"><i/><i/><i/><u>yourbusiness.com</u></div><div className="bl-pg"><h2>Your Business Name</h2><p>What you do, where you are, and how to reach you, on one clean page.</p><div className="bl-row"><b/><b/><b/></div><span className="bl-pill">Contact us</span><div className="bl-meta">Sample layout. Your page is built from your details.</div></div></div>
         </div>}
       </div></header>
-      {paymentState === "ready" && <>
+      {paymentState === "ready" && offerLive && <>
         <section className="bl-inc" aria-labelledby="bl-inc-h"><div className="bl-wrap bl-g"><h2 id="bl-inc-h">What the $99 gets you</h2>
           <ul>{included.map(([t,d]) => <li key={t}><CheckCircle2 className="bl-tick" size={24} aria-hidden="true"/><span>{t}<small>{d}</small></span></li>)}</ul></div></section>
         <section className="bl-how" aria-labelledby="bl-how-h"><div className="bl-wrap"><h2 id="bl-how-h">How it works</h2>
