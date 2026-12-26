@@ -1,5 +1,6 @@
 // Single source of truth for page-level SEO. Used by the build step (scripts/prerender-seo.mjs) to write
 // real HTML for each page, and by the browser (applySeo.js) to keep tags right while visitors navigate.
+import { industryExtras } from "../data/industryExtras.js";
 import { webDesign2027, webDesign2027Sections, virtualAssistant, virtualAssistantSections, WEB_DESIGN_2027_PUBLISHED } from "../data/seoContent.js";
 
 export const SITE = "https://biz3xglobal.com";
@@ -97,6 +98,13 @@ export const routes = [
       ["Can I use my own domain name?", "Enter your preferred domain name in the registration form and the Biz3X team will follow up with you."]
     ] },
 ];
+
+// Industry pages show their FAQs on the page (IndustryExtras.jsx); mirror them here for FAQPage markup.
+routes.forEach((r) => {
+  if (r.type !== "industry" || r.faqs) return;
+  const extras = industryExtras[r.path.slice("/industries/".length)];
+  if (extras) r.faqs = extras.faqs;
+});
 
 // Cloudflare Pages serves each page at its address with a trailing slash and redirects the version without one,
 // so canonical links, the sitemap and structured data all use the slash.

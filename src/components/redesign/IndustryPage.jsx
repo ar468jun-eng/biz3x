@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { ArrowRight, Check, MapPin, Search } from "lucide-react";
 import ConsultationSection from "./ConsultationSection.jsx";
+import IndustryExtras, { IndustryPains } from "./IndustryExtras.jsx";
 import useReveal from "./useReveal.js";
 import { fanServices } from "./ServicesFan.jsx";
 
@@ -126,13 +127,14 @@ export default function IndustryPage({ slug, contactForm }) {
           <div className="rd-hero-row">
             <p className="rd-hero-copy rd-panel rd-rv">{data.lede}</p>
             <div className="rd-ctas rd-rv">
-              <a className="rd-btn" href="#contact">Schedule a consultation <ArrowRight size={18} /></a>
+              <a className="rd-btn" href="#contact">Book a free consultation <ArrowRight size={18} /></a>
               <a className="rd-ul rd-light" href="/pricing">See pricing</a>
             </div>
           </div>
         </div>
       </section>
 
+      <IndustryPains slug={slug} />
 
       <section className="rd-sec" id="get-found">
         <div className="rd-wrap">
@@ -228,13 +230,15 @@ export default function IndustryPage({ slug, contactForm }) {
       </section>
 
 
+      <IndustryExtras slug={slug} />
+
       <section className="rd-pcta rd-ind-cta">
         <div className="rd-wrap">
           <div>
             <h2>Ready to get more from your {data.name.toLowerCase()} business?</h2>
             <p className="rd-ind-cta-p">Schedule a free consultation. We'll listen, learn how your business works and suggest a practical next step, with the scope and price agreed in writing before any work begins.</p>
           </div>
-          <a className="rd-btn" href="#contact">Schedule a consultation <ArrowRight size={18} /></a>
+          <a className="rd-btn" href="#contact">Book a free consultation <ArrowRight size={18} /></a>
         </div>
       </section>
 

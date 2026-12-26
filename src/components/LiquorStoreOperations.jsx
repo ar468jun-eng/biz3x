@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { ArrowRight, ArrowUpRight, Check, ClipboardList, Boxes, ReceiptText, Tags, Instagram, ShoppingBag, Store, Clock3 } from "lucide-react";
+import IndustryExtras from "./redesign/IndustryExtras.jsx";
 import CountrySearchSelect from "./CountrySearchSelect.jsx";
 
 const ink = "#0B1D3A";
@@ -97,7 +98,7 @@ export default function LiquorStoreOperations({ form, update, onSubmit, submitBu
               <h1>Less time on store admin.<br/>More time to <em>run your store.</em></h1>
               <p className="liq-lede">Supplier invoices, new deliveries, POS stock updates, changing prices and social media all take time. Biz3X helps independent liquor stores keep this everyday work organised with reliable remote back-office and digital support.</p>
               <div className="liq-actions">
-                <button className="liq-btn primary" onClick={() => jump("Liquor Store Back-Office & Digital Support")}>Schedule a consultation <ArrowRight size={16}/></button>
+                <button className="liq-btn primary" onClick={() => jump("Liquor Store Back-Office & Digital Support")}>Book a free consultation <ArrowRight size={16}/></button>
                 <a className="liq-btn secondary" href="#liq-services">See how we help <ArrowUpRight size={16}/></a>
               </div>
             </div>
@@ -122,6 +123,7 @@ export default function LiquorStoreOperations({ form, update, onSubmit, submitBu
               <div className="liq-why-grid"><div><Clock3 size={22}/><h3>More time back</h3><p>Hand over repeat admin tasks so you and your staff can focus on customers and the store.</p></div><div><Store size={22}/><h3>Your systems, your process</h3><p>We work with the POS and tools you already use, where access and functionality allow.</p></div><div><Check size={22}/><h3>Clear approval</h3><p>Prices, promotions and other changes are made using instructions and approvals from your team.</p></div></div>
             </div>
           </section>
+          <IndustryExtras slug="liquor-stores" ctaHref="#liquor-enquiry" onCta={() => jump("Liquor Store Back-Office & Digital Support")} />
           <section className="liq-form-section" id="liquor-enquiry">
             <div className="liq-wrap liq-form-layout">
               <div><div className="liq-kicker">LET'S TALK ABOUT YOUR STORE</div><h2>What would make your week easier?</h2><p>Tell us about your store and the tasks you would like help with. We will review your enquiry and get back to you.</p><p><b>Biz3X</b><br/>Remote support for US businesses<br/><a href="mailto:biz3xofficial@gmail.com" style={{color:purple}}>biz3xofficial@gmail.com</a></p></div>
